@@ -90,7 +90,7 @@ export async function withSandboxIdle(
 export async function beginMcpActivity(sandboxId: string): Promise<void> {
   try {
     await prisma.$executeRaw`
-      UPDATE sandbox.records
+      UPDATE public.records
       SET inflight = inflight + 1, updated_at = now()
       WHERE sandbox_id = ${sandboxId}`;
   } catch (error) {
@@ -110,7 +110,7 @@ export async function endMcpActivity(
   const touch = opts?.touch !== false;
   try {
     await prisma.$executeRaw`
-      UPDATE sandbox.records
+      UPDATE public.records
       SET inflight = GREATEST(0, inflight - 1),
           last_activity_at = CASE WHEN ${touch}::boolean THEN now() ELSE last_activity_at END,
           updated_at = now()
@@ -150,7 +150,7 @@ export async function listIdleShutdownCandidates(
     }[]
   >`
     SELECT sandbox_id, owner, region_id, GREATEST(idle_minutes, 5) AS idle_minutes, last_activity_at
-    FROM sandbox.records
+    FROM public.records
     WHERE auto_shutdown = true
       AND state = 'running'
       AND inflight <= 0

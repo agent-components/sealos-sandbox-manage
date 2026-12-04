@@ -64,7 +64,7 @@ export async function requireSessionUser(req?: Request): Promise<PublicUser> {
   return session;
 }
 
-/** 要求系统管理员（sandbox.users.role = ADMIN）。 */
+/** 要求系统管理员（public.users.role = ADMIN）。 */
 export async function requireAdmin(req?: Request): Promise<PublicUser> {
   const session = await requireSessionUser(req);
   if (session.role !== "ADMIN") {

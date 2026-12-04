@@ -8,7 +8,7 @@ apps/server       tRPC + OpenAPI（开发端口 3000）
 packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 ```
 
-控制台走 tRPC。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。登录会话写在 `sandbox.users`。
+控制台走 tRPC。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。登录会话写在 `public.users`。
 
 作为 Harness 子应用时需配置 `HARNESS_ORIGIN` 与 `HARNESS_COMPONENT_ID`：
 
@@ -16,7 +16,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 - 宿主主动调 OpenAPI：宿主 `POST {本组件}/api/auth/sso` 换短期会话，再带 `Authorization: Bearer` 调 `/api/openapi/*`
 - 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
 
-独立运行可不配 `HARNESS_ORIGIN`，仍用账号密码登录。需要本服务自己对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具的目标沙箱统一用普通参数 `sandbox_id` 指定（不使用请求头），认证为该用户 `sandbox.users.token` 的 `Authorization: Bearer`。控制台的“接入 MCP”入口同样跟随该开关，嵌入与独立模式都会显示。嵌入 Harness 时由宿主调用工具，同样传参数 `sandbox_id`，并保持 `MCP_ENABLED` 关闭。
+独立运行可不配 `HARNESS_ORIGIN`，仍用账号密码登录。需要本服务自己对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具的目标沙箱统一用普通参数 `sandbox_id` 指定（不使用请求头），认证为该用户 `public.users.token` 的 `Authorization: Bearer`。控制台的“接入 MCP”入口同样跟随该开关，嵌入与独立模式都会显示。嵌入 Harness 时由宿主调用工具，同样传参数 `sandbox_id`，并保持 `MCP_ENABLED` 关闭。
 
 ## 环境要求
 
@@ -70,7 +70,7 @@ node dist/server/main.js
 
 常见路径：`/sandboxes`、`/sandboxes/{id}`、`/sandboxes/{id}/stop`、`/resume`、`/commands`、`/billing` 等，见 `GET /api/openapi.json`。
 
-OpenAPI 调用会写入 `sandbox.call_logs`；结果正文可选存到 MinIO。
+OpenAPI 调用会写入 `public.call_logs`；结果正文可选存到 MinIO。
 
 ## 数据库
 
@@ -80,4 +80,4 @@ pnpm db:push
 pnpm db:init      # generate + push
 ```
 
-业务表在 schema `sandbox`。登录账号是 `sandbox.users`。
+业务表在 `public` schema。登录账号是 `public.users`。

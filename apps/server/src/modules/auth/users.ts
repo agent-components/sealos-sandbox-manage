@@ -43,7 +43,7 @@ const publicSelect = {
   role: true,
 } as const;
 
-/** 登录名是 sandbox.users.account。停用账号不能登录。密码为 scrypt$salt$hash。 */
+/** 登录名是 public.users.account。停用账号不能登录。密码为 scrypt$salt$hash。 */
 export async function authenticateUser(
   username: string,
   password: string,
@@ -58,7 +58,7 @@ export async function authenticateUser(
   return toPublicUser(row);
 }
 
-/** 当前登录用户写在 sandbox.users.token 上的令牌。 */
+/** 当前登录用户写在 public.users.token 上的令牌。 */
 export async function readUserToken(username: string): Promise<string | null> {
   const row = await prisma.user.findUnique({
     where: { account: username },
@@ -75,7 +75,7 @@ export async function findUser(username: string): Promise<PublicUser | null> {
   return toPublicUser(row);
 }
 
-/** 未过期则复用 sandbox.users.token，否则签发一枚新的。 */
+/** 未过期则复用 public.users.token，否则签发一枚新的。 */
 export async function issueUserToken(username: string): Promise<string> {
   const existing = await prisma.user.findFirst({
     where: {
