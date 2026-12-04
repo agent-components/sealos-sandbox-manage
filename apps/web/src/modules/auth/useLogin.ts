@@ -1,32 +1,35 @@
-import { TRPCClientError } from '@trpc/client';
-import { useEffect, useState } from 'react';
-import { setUnauthorizedHandler } from '../../api/errorLink';
-import { trpc } from '../../api/trpc';
-import { getAppMode } from '../runtime/embed';
+import { TRPCClientError } from "@trpc/client";
+import { useEffect, useRef, useState } from "react";
+import { setUnauthorizedHandler } from "../../api/errorLink";
+import { trpc } from "../../api/trpc";
+import { getAppMode } from "../runtime/embed";
 import {
   exchangeHarnessSsoOnce,
   peekHarnessSsoInflight,
   peekHarnessSsoSuccess,
   takeHarnessSsoCode,
-} from './harness-sso-client';
-import { clearToken, readToken, writeToken, type Session } from './session';
+} from "./harness-sso-client";
+import { clearToken, readToken, writeToken, type Session } from "./session";
 
-const EMBED_OPEN_HINT = '请从 Harness Admin 打开';
+const EMBED_OPEN_HINT = "请从 Harness Admin 打开";
+const SUCCESS_HOLD_MS = 720;
 
 function isUnauthorized(error: unknown) {
-  return error instanceof TRPCClientError && error.data?.code === 'UNAUTHORIZED';
+  return (
+    error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED"
+  );
 }
 
 function loginErrorMessage(error: unknown) {
-  if (!(error instanceof TRPCClientError)) return '登录失败';
+  if (!(error instanceof TRPCClientError)) return "登录失败";
   const message = error.message.trim();
-  if (!message.startsWith('[')) return message || '登录失败';
+  if (!message.startsWith("[")) return message || "登录失败";
 
   try {
     const issues = JSON.parse(message) as { message?: string }[];
-    return issues.find((issue) => issue.message)?.message || '登录失败';
+    return issues.find((issue) => issue.message)?.message || "登录失败";
   } catch {
-    return message || '登录失败';
+    return message || "登录失败";
   }
 }
 
@@ -47,15 +50,17 @@ async function restoreEmbeddedSession() {
 
 export function useLogin() {
   const [session, setSession] = useState<Session | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
   const [ready, setReady] = useState(false);
+  const loginAttempt = useRef(0);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearToken();
       setSession(null);
-      setError('');
+      setError("");
     });
     return () => setUnauthorizedHandler(null);
   }, []);
@@ -65,7 +70,7 @@ export function useLogin() {
     const mode = getAppMode();
 
     async function boot() {
-      if (mode === 'embedded') {
+      if (mode === "embedded") {
         const code = takeHarnessSsoCode();
 
         try {
@@ -73,13 +78,13 @@ export function useLogin() {
             const result = await exchangeHarnessSsoOnce(code);
             if (cancelled) return;
             setSession(result.user);
-            setError('');
+            setError("");
           } else {
             const user = await restoreEmbeddedSession();
             if (cancelled) return;
             if (user) {
               setSession(user);
-              setError('');
+              setError("");
             } else {
               setSession(null);
               setError(EMBED_OPEN_HINT);
@@ -104,7 +109,9 @@ export function useLogin() {
       }
 
       try {
-        const user = await trpc.auth.me.query(undefined, { context: { silent: true } });
+        const user = await trpc.auth.me.query(undefined, {
+          context: { silent: true },
+        });
         if (!cancelled) setSession(user);
       } catch (caught) {
         if (isUnauthorized(caught)) {
@@ -123,21 +130,33 @@ export function useLogin() {
   }, []);
 
   async function login(input: { username: string; password: string }) {
-    if (getAppMode() === 'embedded') {
+    if (getAppMode() === "embedded") {
       setError(EMBED_OPEN_HINT);
       return;
     }
 
-    setError('');
+    const attempt = ++loginAttempt.current;
+    setError("");
+    setSucceeded(false);
     setPending(true);
 
     try {
-      const result = await trpc.auth.login.mutate(input, { context: { silent: true } });
+      const result = await trpc.auth.login.mutate(input, {
+        context: { silent: true },
+      });
+      if (loginAttempt.current !== attempt) return;
       writeToken(result.token);
+      setPending(false);
+      setSucceeded(true);
+      await new Promise((resolve) =>
+        window.setTimeout(resolve, SUCCESS_HOLD_MS)
+      );
+      if (loginAttempt.current !== attempt) return;
       setSession(result.user);
     } catch (caught) {
+      if (loginAttempt.current !== attempt) return;
+      setSucceeded(false);
       setError(loginErrorMessage(caught));
-    } finally {
       setPending(false);
     }
   }
@@ -150,12 +169,23 @@ export function useLogin() {
     }
     clearToken();
     setSession(null);
-    setError('');
+    setError("");
+    setSucceeded(false);
+    setPending(false);
   }
 
   function updateSession(patch: Partial<Session>) {
     setSession((current) => (current ? { ...current, ...patch } : current));
   }
 
-  return { session, error, pending, ready, login, logout, updateSession };
+  return {
+    session,
+    error,
+    pending,
+    succeeded,
+    ready,
+    login,
+    logout,
+    updateSession,
+  };
 }

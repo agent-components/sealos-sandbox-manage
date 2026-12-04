@@ -67,7 +67,7 @@ function PageSuspense({ children }: { children: ReactNode }) {
 function Shell() {
   const appMode = useMemo(() => getAppMode(), []);
   const embedded = appMode === 'embedded';
-  const { session, error, pending, ready, login, logout } = useLogin();
+  const { session, error, pending, succeeded, ready, login, logout } = useLogin();
   const theme = useSandboxTheme();
   const [menuKey, setMenuKey] = useState<MenuKey>(() =>
     typeof window === 'undefined' ? 'sandboxes' : menuKeyFromPath(window.location.pathname),
@@ -131,12 +131,12 @@ function Shell() {
     const items = [
       ...(mcpEnabled
         ? [
-            {
-              key: 'mcp',
-              label: '接入 MCP',
-              onClick: () => setMcpOpen(true),
-            },
-          ]
+          {
+            key: 'mcp',
+            label: '接入 MCP',
+            onClick: () => setMcpOpen(true),
+          },
+        ]
         : []),
       {
         key: 'billing',
@@ -172,7 +172,7 @@ function Shell() {
     }
     return (
       <AntdApp>
-        <LoginPage error={error} pending={pending} onLogin={login} />
+        <LoginPage error={error} pending={pending} succeeded={succeeded} onLogin={login} />
       </AntdApp>
     );
   }
