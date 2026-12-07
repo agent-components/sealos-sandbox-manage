@@ -115,86 +115,86 @@ export function TemplatesPage() {
         aria-label="模板列表"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
-        <div
-          className={cn(
-            "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
-            consoleHairline,
-            TEMPLATE_TABLE_GRID,
-          )}
-        >
-          <span>显示名称</span>
-          <span>模板 ID</span>
-          <span>镜像名</span>
-          <span>沙箱数</span>
-          <span className="max-[1100px]:hidden">更新时间</span>
-          <span className="text-right">操作</span>
-        </div>
+          <div
+            className={cn(
+              "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
+              consoleHairline,
+              TEMPLATE_TABLE_GRID,
+            )}
+          >
+            <span>显示名称</span>
+            <span>模板 ID</span>
+            <span>镜像名</span>
+            <span>沙箱数</span>
+            <span className="max-[1100px]:hidden">更新时间</span>
+            <span className="text-right">操作</span>
+          </div>
 
-        {loading && list.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            加载中…
-          </div>
-        ) : error && list.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            {error}
-          </div>
-        ) : list.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            暂无模板，点击右上角创建。
-          </div>
-        ) : (
-          list.map((item) => {
-            const mine = Boolean(username) && item.owner === username;
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
-                  consoleHairline,
-                  TEMPLATE_TABLE_GRID,
-                )}
-              >
-                <span
-                  className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
-                  title={item.name}
-                >
-                  {item.name}
-                </span>
-                <span
-                  className="overflow-hidden font-console-mono text-xs text-ellipsis whitespace-nowrap text-console-muted"
-                  title={item.id}
-                >
-                  {item.id}
-                </span>
-                <span
-                  className="overflow-hidden font-console-mono text-xs text-ellipsis whitespace-nowrap text-console-muted"
-                  title={item.image}
-                >
-                  {item.image}
-                </span>
-                <span className="font-console-mono text-[13px] text-console-text">
-                  {item.sandboxCount ?? 0}
-                </span>
-                <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
-                  {formatUpdatedAt(item.updatedAt)}
-                </span>
-                <div className="text-right">
-                  {mine ? (
-                    <button
-                      type="button"
-                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
-                      onClick={() => openEdit(item)}
-                    >
-                      编辑
-                    </button>
-                  ) : (
-                    <span className="cursor-default text-console-muted">—</span>
+          {loading && list.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              加载中…
+            </div>
+          ) : error && list.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              {error}
+            </div>
+          ) : list.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              暂无模板，点击右上角创建。
+            </div>
+          ) : (
+            list.map((item) => {
+              const mine = Boolean(username) && item.owner === username;
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                    consoleHairline,
+                    TEMPLATE_TABLE_GRID,
                   )}
+                >
+                  <span
+                    className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
+                    title={item.name}
+                  >
+                    {item.name}
+                  </span>
+                  <span
+                    className="overflow-hidden font-console-mono text-xs text-ellipsis whitespace-nowrap text-console-muted"
+                    title={item.id}
+                  >
+                    {item.id}
+                  </span>
+                  <span
+                    className="overflow-hidden font-console-mono text-xs text-ellipsis whitespace-nowrap text-console-muted"
+                    title={item.image}
+                  >
+                    {item.image}
+                  </span>
+                  <span className="font-console-mono text-[13px] text-console-text">
+                    {item.sandboxCount ?? 0}
+                  </span>
+                  <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
+                    {formatUpdatedAt(item.updatedAt)}
+                  </span>
+                  <div className="text-right">
+                    {mine ? (
+                      <button
+                        type="button"
+                        className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
+                        onClick={() => openEdit(item)}
+                      >
+                        编辑
+                      </button>
+                    ) : (
+                      <span className="cursor-default text-console-muted">—</span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
         </div>
       </section>
 

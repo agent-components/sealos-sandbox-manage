@@ -169,22 +169,22 @@ export function TokensPage() {
         aria-label="令牌列表"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
-        <div
-          className={cn(
-            "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
-            consoleHairline,
-            TOKEN_TABLE_GRID,
-          )}
-        >
-          <span>名称</span>
-          <span>令牌</span>
-          <span>权限</span>
-          <span className="max-[1100px]:hidden">创建时间</span>
-          <span className="max-[1100px]:hidden">最近使用</span>
-          <span className="text-right">操作</span>
-        </div>
+          <div
+            className={cn(
+              "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
+              consoleHairline,
+              TOKEN_TABLE_GRID,
+            )}
+          >
+            <span>名称</span>
+            <span>令牌</span>
+            <span>权限</span>
+            <span className="max-[1100px]:hidden">创建时间</span>
+            <span className="max-[1100px]:hidden">最近使用</span>
+            <span className="text-right">操作</span>
+          </div>
 
-        {loading && list.length === 0 ? (
+          {loading && list.length === 0 ? (
             <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
               加载中…
             </div>

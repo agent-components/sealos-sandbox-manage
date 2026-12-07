@@ -328,113 +328,113 @@ export function SandboxesPage({
         aria-label="沙箱列表"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
-        <div
-          className={cn(
-            "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
-            consoleHairline,
-            SANDBOX_TABLE_GRID,
-          )}
-        >
-          <span>名称</span>
-          <span>状态</span>
-          <span>标签</span>
-          <span>模板</span>
-          <span className="max-[1280px]:hidden">创建时间</span>
-          <span>上次活跃</span>
-          <span className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
-            操作
-          </span>
-        </div>
+          <div
+            className={cn(
+              "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
+              consoleHairline,
+              SANDBOX_TABLE_GRID,
+            )}
+          >
+            <span>名称</span>
+            <span>状态</span>
+            <span>标签</span>
+            <span>模板</span>
+            <span className="max-[1280px]:hidden">创建时间</span>
+            <span>上次活跃</span>
+            <span className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
+              操作
+            </span>
+          </div>
 
-        {loading && rows.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            加载中…
-          </div>
-        ) : error && rows.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            {error}
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-            {filtering
-              ? "没有符合筛选条件的沙箱。"
-              : "暂无沙箱，点击右上角创建。"}
-          </div>
-        ) : (
-          rows.map((item) => {
-            const title = item.name?.trim() || item.id;
-            const templateId = item.templateId || "";
-            const templateName = templateId
-              ? templateNames[templateId] || templateId
-              : "—";
-            return (
-              <div
-                key={item.id}
-                className={cn(
-                  "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
-                  consoleHairline,
-                  SANDBOX_TABLE_GRID,
-                )}
-              >
-                <div className="flex min-w-0 flex-col gap-1">
-                  <span className="overflow-hidden font-console-mono text-[13px] text-ellipsis whitespace-nowrap text-console-text">
-                    {title}
-                  </span>
-                  <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
-                    {item.id}
-                  </span>
-                </div>
-                <div>
-                  <SandboxStatusPill state={item.state} />
-                </div>
-                <div className="flex min-w-0 flex-wrap gap-1.5">
-                  {item.tags.length > 0 ? (
-                    item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex h-6 items-center rounded-console-sm border-0 bg-black/[0.04] py-0 px-2 text-[11px] whitespace-nowrap text-console-text dark:bg-white/[0.08]"
-                      >
-                        {tag}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-console-muted">—</span>
+          {loading && rows.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              加载中…
+            </div>
+          ) : error && rows.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              {error}
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
+              {filtering
+                ? "没有符合筛选条件的沙箱。"
+                : "暂无沙箱，点击右上角创建。"}
+            </div>
+          ) : (
+            rows.map((item) => {
+              const title = item.name?.trim() || item.id;
+              const templateId = item.templateId || "";
+              const templateName = templateId
+                ? templateNames[templateId] || templateId
+                : "—";
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                    consoleHairline,
+                    SANDBOX_TABLE_GRID,
                   )}
+                >
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="overflow-hidden font-console-mono text-[13px] text-ellipsis whitespace-nowrap text-console-text">
+                      {title}
+                    </span>
+                    <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
+                      {item.id}
+                    </span>
+                  </div>
+                  <div>
+                    <SandboxStatusPill state={item.state} />
+                  </div>
+                  <div className="flex min-w-0 flex-wrap gap-1.5">
+                    {item.tags.length > 0 ? (
+                      item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex h-6 items-center rounded-console-sm border-0 bg-black/[0.04] py-0 px-2 text-[11px] whitespace-nowrap text-console-text dark:bg-white/[0.08]"
+                        >
+                          {tag}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-console-muted">—</span>
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="overflow-hidden text-xs text-ellipsis whitespace-nowrap text-console-text">
+                      {templateName}
+                    </span>
+                    <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
+                      {templateId || "—"}
+                    </span>
+                  </div>
+                  <div className="text-xs whitespace-nowrap text-console-muted max-[1280px]:hidden">
+                    {formatCreatedAt(item.createdAt)}
+                  </div>
+                  <div className="text-xs whitespace-nowrap text-console-muted">
+                    {formatCreatedAt(item.lastActivityAt)}
+                  </div>
+                  <div className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
+                    <button
+                      type="button"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-muted hover:text-console-text"
+                      onClick={() => openDetail(item.id, "diagnose")}
+                    >
+                      排查
+                    </button>
+                    <button
+                      type="button"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
+                      onClick={() => openDetail(item.id)}
+                    >
+                      进入
+                    </button>
+                  </div>
                 </div>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <span className="overflow-hidden text-xs text-ellipsis whitespace-nowrap text-console-text">
-                    {templateName}
-                  </span>
-                  <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
-                    {templateId || "—"}
-                  </span>
-                </div>
-                <div className="text-xs whitespace-nowrap text-console-muted max-[1280px]:hidden">
-                  {formatCreatedAt(item.createdAt)}
-                </div>
-                <div className="text-xs whitespace-nowrap text-console-muted">
-                  {formatCreatedAt(item.lastActivityAt)}
-                </div>
-                <div className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
-                  <button
-                    type="button"
-                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-muted hover:text-console-text"
-                    onClick={() => openDetail(item.id, "diagnose")}
-                  >
-                    排查
-                  </button>
-                  <button
-                    type="button"
-                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
-                    onClick={() => openDetail(item.id)}
-                  >
-                    进入
-                  </button>
-                </div>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
         </div>
       </section>
 
