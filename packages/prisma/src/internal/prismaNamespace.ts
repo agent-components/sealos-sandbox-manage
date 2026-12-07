@@ -1189,8 +1189,10 @@ export const ApiTokenScalarFieldEnum = {
   id: 'id',
   account: 'account',
   name: 'name',
+  token: 'token',
   tokenHash: 'tokenHash',
   prefix: 'prefix',
+  permissions: 'permissions',
   lastUsedAt: 'lastUsedAt',
   createdAt: 'createdAt'
 } as const

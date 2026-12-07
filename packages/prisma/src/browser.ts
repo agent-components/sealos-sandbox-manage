@@ -54,6 +54,6 @@ export type UsageSegment = Prisma.UsageSegmentModel
 export type User = Prisma.UserModel
 /**
  * Model ApiToken
- * 用户签发的访问令牌。明文只在创建时返回，库里只存哈希和前缀。
+ * 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI 操作。
  */
 export type ApiToken = Prisma.ApiTokenModel

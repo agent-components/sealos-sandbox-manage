@@ -1,3 +1,4 @@
+import { App } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/api/trpc";
 import { cn } from "@/shared/lib/cn";
@@ -7,12 +8,13 @@ import {
   CreateTokenDialog,
   CreatedTokenDialog,
   DeleteTokenDialog,
+  type TokenPermissionOption,
 } from "./TokenDialogs";
 
 const PAGE_SIZE = 10;
 
 const TOKEN_TABLE_GRID =
-  "grid grid-cols-[minmax(140px,1.2fr)_120px_148px_148px_72px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(120px,1fr)_108px_72px]";
+  "grid grid-cols-[minmax(120px,1fr)_112px_minmax(120px,1.1fr)_148px_148px_96px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(100px,1fr)_100px_minmax(88px,0.8fr)_88px]";
 
 type TokenRow = Awaited<
   ReturnType<typeof trpc.tokens.list.query>
@@ -29,7 +31,17 @@ function formatTime(value?: string | null) {
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
+function permissionText(keys: string[], catalog: TokenPermissionOption[]) {
+  if (keys.length === 0) return "—";
+  const labels = catalog
+    .filter((item) => keys.includes(item.key))
+    .map((item) => item.label);
+  return (labels.length > 0 ? labels : keys).join("、");
+}
+
 export function TokensPage() {
+  const { message } = App.useApp();
+  const [catalog, setCatalog] = useState<TokenPermissionOption[]>([]);
   const [list, setList] = useState<TokenRow[]>([]);
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
@@ -38,6 +50,7 @@ export function TokensPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
+  const [copyingId, setCopyingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<TokenRow | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
@@ -45,12 +58,16 @@ export function TokensPage() {
     setLoading(true);
     setError("");
     try {
-      const result = await trpc.tokens.list.query({
-        current,
-        pageSize: PAGE_SIZE,
-      });
+      const [result, nextCatalog] = await Promise.all([
+        trpc.tokens.list.query({
+          current,
+          pageSize: PAGE_SIZE,
+        }),
+        trpc.tokens.catalog.query(),
+      ]);
       setList(result.list);
       setTotal(result.total);
+      setCatalog(nextCatalog);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "加载令牌失败");
       setList([]);
@@ -69,10 +86,10 @@ export function TokensPage() {
     if (current > totalPages) setCurrent(totalPages);
   }, [current, totalPages]);
 
-  async function createToken(name: string) {
+  async function createToken(name: string, permissions: string[]) {
     setCreating(true);
     try {
-      const created = await trpc.tokens.create.mutate({ name });
+      const created = await trpc.tokens.create.mutate({ name, permissions });
       setCreateOpen(false);
       setCreatedToken(created.token);
       if (current !== 1) setCurrent(1);
@@ -81,6 +98,23 @@ export function TokensPage() {
       // 错误提示由 tRPC 链路弹出。
     } finally {
       setCreating(false);
+    }
+  }
+
+  async function copyToken(id: string) {
+    setCopyingId(id);
+    try {
+      const result = await trpc.tokens.copy.mutate({ id });
+      try {
+        await navigator.clipboard.writeText(result.token);
+        message.success("已复制");
+      } catch {
+        setCreatedToken(result.token);
+      }
+    } catch {
+      // 错误提示由 tRPC 链路弹出。
+    } finally {
+      setCopyingId(null);
     }
   }
 
@@ -126,6 +160,7 @@ export function TokensPage() {
         >
           <span>名称</span>
           <span>令牌</span>
+          <span>权限</span>
           <span className="max-[1100px]:hidden">创建时间</span>
           <span className="max-[1100px]:hidden">最近使用</span>
           <span className="text-right">操作</span>
@@ -144,41 +179,58 @@ export function TokensPage() {
             暂无令牌，点击右上角创建。
           </div>
         ) : (
-          list.map((item) => (
-            <div
-              key={item.id}
-              className={cn(
-                "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
-                consoleHairline,
-                TOKEN_TABLE_GRID,
-              )}
-            >
-              <span
-                className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
-                title={item.name}
+          list.map((item) => {
+            const permissions = permissionText(item.permissions, catalog);
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                  consoleHairline,
+                  TOKEN_TABLE_GRID,
+                )}
               >
-                {item.name}
-              </span>
-              <span className="font-console-mono text-xs text-console-muted">
-                {item.prefix}…
-              </span>
-              <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
-                {formatTime(item.createdAt)}
-              </span>
-              <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
-                {formatTime(item.lastUsedAt)}
-              </span>
-              <div className="text-right">
-                <button
-                  type="button"
-                  className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger hover:opacity-80"
-                  onClick={() => setDeleting(item)}
+                <span
+                  className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
+                  title={item.name}
                 >
-                  删除
-                </button>
+                  {item.name}
+                </span>
+                <span className="font-console-mono text-xs text-console-muted">
+                  {item.prefix}…
+                </span>
+                <span
+                  className="overflow-hidden text-xs text-ellipsis whitespace-nowrap text-console-muted"
+                  title={permissions}
+                >
+                  {permissions}
+                </span>
+                <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
+                  {formatTime(item.createdAt)}
+                </span>
+                <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
+                  {formatTime(item.lastUsedAt)}
+                </span>
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={copyingId === item.id}
+                    onClick={() => void copyToken(item.id)}
+                  >
+                    复制
+                  </button>
+                  <button
+                    type="button"
+                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger hover:opacity-80"
+                    onClick={() => setDeleting(item)}
+                  >
+                    删除
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </section>
 
@@ -191,11 +243,12 @@ export function TokensPage() {
 
       {createOpen ? (
         <CreateTokenDialog
+          catalog={catalog}
           busy={creating}
           onDismiss={() => {
             if (!creating) setCreateOpen(false);
           }}
-          onSubmit={(name) => void createToken(name)}
+          onSubmit={(name, permissions) => void createToken(name, permissions)}
         />
       ) : null}
       {createdToken ? (

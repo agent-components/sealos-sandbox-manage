@@ -141,6 +141,7 @@ export type OpenApiActor = {
 export async function resolveOpenApiActor(secret: string): Promise<OpenApiActor | null> {
   const session = await findUserByToken(secret);
   if (session) return { user: session, apiToken: false, permissions: [] };
+  if (!/^[a-f0-9]{64}$/i.test(secret)) return null;
 
   const row = await db.apiToken.findUnique({
     where: { tokenHash: hashApiToken(secret) },

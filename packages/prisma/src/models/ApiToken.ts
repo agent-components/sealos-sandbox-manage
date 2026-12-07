@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model ApiToken
- * 用户签发的访问令牌。明文只在创建时返回，库里只存哈希和前缀。
+ * 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI 操作。
  */
 export type ApiTokenModel = runtime.Types.Result.DefaultSelection<Prisma.$ApiTokenPayload>
 
@@ -28,6 +28,7 @@ export type ApiTokenMinAggregateOutputType = {
   id: string | null
   account: string | null
   name: string | null
+  token: string | null
   tokenHash: string | null
   prefix: string | null
   lastUsedAt: Date | null
@@ -38,6 +39,7 @@ export type ApiTokenMaxAggregateOutputType = {
   id: string | null
   account: string | null
   name: string | null
+  token: string | null
   tokenHash: string | null
   prefix: string | null
   lastUsedAt: Date | null
@@ -48,8 +50,10 @@ export type ApiTokenCountAggregateOutputType = {
   id: number
   account: number
   name: number
+  token: number
   tokenHash: number
   prefix: number
+  permissions: number
   lastUsedAt: number
   createdAt: number
   _all: number
@@ -60,6 +64,7 @@ export type ApiTokenMinAggregateInputType = {
   id?: true
   account?: true
   name?: true
+  token?: true
   tokenHash?: true
   prefix?: true
   lastUsedAt?: true
@@ -70,6 +75,7 @@ export type ApiTokenMaxAggregateInputType = {
   id?: true
   account?: true
   name?: true
+  token?: true
   tokenHash?: true
   prefix?: true
   lastUsedAt?: true
@@ -80,8 +86,10 @@ export type ApiTokenCountAggregateInputType = {
   id?: true
   account?: true
   name?: true
+  token?: true
   tokenHash?: true
   prefix?: true
+  permissions?: true
   lastUsedAt?: true
   createdAt?: true
   _all?: true
@@ -163,8 +171,10 @@ export type ApiTokenGroupByOutputType = {
   id: string
   account: string
   name: string
+  token: string
   tokenHash: string
   prefix: string
+  permissions: string[]
   lastUsedAt: Date | null
   createdAt: Date
   _count: ApiTokenCountAggregateOutputType | null
@@ -194,8 +204,10 @@ export type ApiTokenWhereInput = {
   id?: Prisma.StringFilter<"ApiToken"> | string
   account?: Prisma.StringFilter<"ApiToken"> | string
   name?: Prisma.StringFilter<"ApiToken"> | string
+  token?: Prisma.StringFilter<"ApiToken"> | string
   tokenHash?: Prisma.StringFilter<"ApiToken"> | string
   prefix?: Prisma.StringFilter<"ApiToken"> | string
+  permissions?: Prisma.StringNullableListFilter<"ApiToken">
   lastUsedAt?: Prisma.DateTimeNullableFilter<"ApiToken"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ApiToken"> | Date | string
 }
@@ -204,14 +216,17 @@ export type ApiTokenOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   account?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  token?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
+  permissions?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type ApiTokenWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  token?: string
   tokenHash?: string
   account_name?: Prisma.ApiTokenAccountNameCompoundUniqueInput
   AND?: Prisma.ApiTokenWhereInput | Prisma.ApiTokenWhereInput[]
@@ -220,16 +235,19 @@ export type ApiTokenWhereUniqueInput = Prisma.AtLeast<{
   account?: Prisma.StringFilter<"ApiToken"> | string
   name?: Prisma.StringFilter<"ApiToken"> | string
   prefix?: Prisma.StringFilter<"ApiToken"> | string
+  permissions?: Prisma.StringNullableListFilter<"ApiToken">
   lastUsedAt?: Prisma.DateTimeNullableFilter<"ApiToken"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ApiToken"> | Date | string
-}, "id" | "tokenHash" | "account_name">
+}, "id" | "token" | "tokenHash" | "account_name">
 
 export type ApiTokenOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   account?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  token?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
+  permissions?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ApiTokenCountOrderByAggregateInput
@@ -244,8 +262,10 @@ export type ApiTokenScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
   account?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
   name?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
+  token?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
   tokenHash?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
   prefix?: Prisma.StringWithAggregatesFilter<"ApiToken"> | string
+  permissions?: Prisma.StringNullableListFilter<"ApiToken">
   lastUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ApiToken"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ApiToken"> | Date | string
 }
@@ -254,8 +274,10 @@ export type ApiTokenCreateInput = {
   id?: string
   account: string
   name: string
+  token: string
   tokenHash: string
   prefix: string
+  permissions?: Prisma.ApiTokenCreatepermissionsInput | string[]
   lastUsedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -264,8 +286,10 @@ export type ApiTokenUncheckedCreateInput = {
   id?: string
   account: string
   name: string
+  token: string
   tokenHash: string
   prefix: string
+  permissions?: Prisma.ApiTokenCreatepermissionsInput | string[]
   lastUsedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -274,8 +298,10 @@ export type ApiTokenUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   account?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  permissions?: Prisma.ApiTokenUpdatepermissionsInput | string[]
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -284,8 +310,10 @@ export type ApiTokenUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   account?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  permissions?: Prisma.ApiTokenUpdatepermissionsInput | string[]
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -294,8 +322,10 @@ export type ApiTokenCreateManyInput = {
   id?: string
   account: string
   name: string
+  token: string
   tokenHash: string
   prefix: string
+  permissions?: Prisma.ApiTokenCreatepermissionsInput | string[]
   lastUsedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -304,8 +334,10 @@ export type ApiTokenUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   account?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  permissions?: Prisma.ApiTokenUpdatepermissionsInput | string[]
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -314,8 +346,10 @@ export type ApiTokenUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   account?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  permissions?: Prisma.ApiTokenUpdatepermissionsInput | string[]
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -329,8 +363,10 @@ export type ApiTokenCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   account?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  token?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
+  permissions?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -339,6 +375,7 @@ export type ApiTokenMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   account?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  token?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
@@ -349,10 +386,20 @@ export type ApiTokenMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   account?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  token?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type ApiTokenCreatepermissionsInput = {
+  set: string[]
+}
+
+export type ApiTokenUpdatepermissionsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 
@@ -361,8 +408,10 @@ export type ApiTokenSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   account?: boolean
   name?: boolean
+  token?: boolean
   tokenHash?: boolean
   prefix?: boolean
+  permissions?: boolean
   lastUsedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["apiToken"]>
@@ -371,8 +420,10 @@ export type ApiTokenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   account?: boolean
   name?: boolean
+  token?: boolean
   tokenHash?: boolean
   prefix?: boolean
+  permissions?: boolean
   lastUsedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["apiToken"]>
@@ -381,8 +432,10 @@ export type ApiTokenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   account?: boolean
   name?: boolean
+  token?: boolean
   tokenHash?: boolean
   prefix?: boolean
+  permissions?: boolean
   lastUsedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["apiToken"]>
@@ -391,13 +444,15 @@ export type ApiTokenSelectScalar = {
   id?: boolean
   account?: boolean
   name?: boolean
+  token?: boolean
   tokenHash?: boolean
   prefix?: boolean
+  permissions?: boolean
   lastUsedAt?: boolean
   createdAt?: boolean
 }
 
-export type ApiTokenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "account" | "name" | "tokenHash" | "prefix" | "lastUsedAt" | "createdAt", ExtArgs["result"]["apiToken"]>
+export type ApiTokenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "account" | "name" | "token" | "tokenHash" | "prefix" | "permissions" | "lastUsedAt" | "createdAt", ExtArgs["result"]["apiToken"]>
 
 export type $ApiTokenPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ApiToken"
@@ -406,8 +461,10 @@ export type $ApiTokenPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     account: string
     name: string
+    token: string
     tokenHash: string
     prefix: string
+    permissions: string[]
     lastUsedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["apiToken"]>
@@ -836,8 +893,10 @@ export interface ApiTokenFieldRefs {
   readonly id: Prisma.FieldRef<"ApiToken", 'String'>
   readonly account: Prisma.FieldRef<"ApiToken", 'String'>
   readonly name: Prisma.FieldRef<"ApiToken", 'String'>
+  readonly token: Prisma.FieldRef<"ApiToken", 'String'>
   readonly tokenHash: Prisma.FieldRef<"ApiToken", 'String'>
   readonly prefix: Prisma.FieldRef<"ApiToken", 'String'>
+  readonly permissions: Prisma.FieldRef<"ApiToken", 'String[]'>
   readonly lastUsedAt: Prisma.FieldRef<"ApiToken", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ApiToken", 'DateTime'>
 }
