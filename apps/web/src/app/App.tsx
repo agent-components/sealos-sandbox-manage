@@ -22,6 +22,7 @@ import { LoginPage } from '@/pages/login/LoginPage';
 import { CallLogListPage } from '@/pages/call-logs/CallLogListPage';
 import { OverviewPage } from '@/pages/overview/OverviewPage';
 import { SandboxListPage } from '@/pages/sandboxes/SandboxListPage';
+import { SandboxesConsolePage } from '@/pages/sandboxes/SandboxesConsolePage';
 import { TemplateListPage } from '@/pages/templates/TemplateListPage';
 
 type EmbeddedMenuKey = 'sandboxes' | 'templates' | 'call-logs';
@@ -216,12 +217,24 @@ function Shell() {
   }
 
   const activeKey = menuKey as ConsoleMenuKey;
-  const consoleContent =
-    activeKey === 'overview' ? (
-      <OverviewPage onNavigate={navigateConsole} />
-    ) : (
-      <ConsolePlaceholder activeKey={activeKey} />
+  let consoleContent: ReactNode;
+  if (activeKey === 'overview') {
+    consoleContent = <OverviewPage onNavigate={navigateConsole} />;
+  } else if (activeKey === 'sandboxes') {
+    consoleContent = (
+      <SandboxesConsolePage
+        initialViewSandboxId={openSandboxViewId}
+        onConsumedInitialView={() => setOpenSandboxViewId(null)}
+        onNavigateTemplates={() => navigateConsole('templates')}
+      />
     );
+  } else if (activeKey === 'templates') {
+    consoleContent = <TemplateListPage />;
+  } else if (activeKey === 'call-logs') {
+    consoleContent = <CallLogListPage />;
+  } else {
+    consoleContent = <ConsolePlaceholder activeKey={activeKey} />;
+  }
 
   return (
     <>
