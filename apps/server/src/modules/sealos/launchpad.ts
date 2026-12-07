@@ -162,8 +162,15 @@ export function createLaunchpadClient(opts: LaunchpadClientOptions) {
       patch: {
         resources?: ResourceSpec;
         env?: { name: string; value: string }[];
+        ports?: Array<{
+          number: number;
+          protocol?: string;
+          isPublic?: boolean;
+        }>;
       },
     ): Promise<LaunchpadApp> {
+      const current =
+        patch.ports !== undefined ? await this.getApp(name) : null;
       const body: Record<string, unknown> = {};
       if (patch.resources) {
         body.quota = {
@@ -183,6 +190,19 @@ export function createLaunchpadClient(opts: LaunchpadClientOptions) {
           name: item.name,
           value: item.value ?? "",
         }));
+      }
+      if (patch.ports !== undefined) {
+        body.ports = patch.ports.map((port) => {
+          const existing = (current?.ports ?? []).find(
+            (item) => item.number === port.number && item.portName,
+          );
+          return {
+            number: port.number,
+            protocol: port.protocol ?? "http",
+            isPublic: port.isPublic ?? true,
+            ...(existing?.portName ? { portName: existing.portName } : {}),
+          };
+        });
       }
       if (Object.keys(body).length === 0) {
         return this.getApp(name);

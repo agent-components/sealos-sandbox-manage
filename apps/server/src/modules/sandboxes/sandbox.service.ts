@@ -228,6 +228,7 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
     }
     app = await client.syncAppFromTemplate(id, existing, template, {
       ...(body.env !== undefined ? { env: body.env } : {}),
+      ...(body.ports !== undefined ? { ports: body.ports } : {}),
       ...(resourcePatch
         ? {
             resources: {
@@ -244,10 +245,11 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
         idleMinutes: template.idleMinutes ?? DEFAULT_IDLE_CONFIG.idleMinutes,
       });
     }
-  } else if (resourcePatch || body.env !== undefined) {
+  } else if (resourcePatch || body.env !== undefined || body.ports !== undefined) {
     app = await client.updateApp(id, {
       ...(resourcePatch ? { resources: resourcePatch } : {}),
       ...(body.env !== undefined ? { env: body.env } : {}),
+      ...(body.ports !== undefined ? { ports: body.ports } : {}),
     });
   }
 

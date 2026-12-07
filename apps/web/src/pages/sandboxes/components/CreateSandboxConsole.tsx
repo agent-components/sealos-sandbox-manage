@@ -1,6 +1,7 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { App as AntdApp } from 'antd';
 import { ConsoleSelect } from '@/components/console/ConsoleSelect';
+import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
 import { trpc } from '@/api/trpc';
 import type { RegionPublic } from '@/modules/api/types';
 import { formatEnvText, parseEnvText } from '@/modules/env-text';
@@ -16,7 +17,6 @@ import {
 import type { Template } from '@/modules/template/schema';
 import { primaryDiskGi } from '@/modules/template/schema';
 import '@/pages/templates/template-form-console.css';
-import '../create-sandbox-console.css';
 
 const SECTIONS = [
   { key: 'basic', label: '基本信息' },
@@ -49,71 +49,6 @@ function Field({
       {children}
       {error ? <div className="template-form-console-error">{error}</div> : null}
       {!error && hint ? <div className="template-form-console-hint">{hint}</div> : null}
-    </div>
-  );
-}
-
-function TagInput({
-  value,
-  disabled,
-  invalid,
-  onChange,
-}: {
-  value: string[];
-  disabled?: boolean;
-  invalid?: boolean;
-  onChange: (next: string[]) => void;
-}) {
-  const [draft, setDraft] = useState('');
-
-  function commit(raw: string) {
-    const parts = raw
-      .split(/[,\n]/)
-      .map((item) => item.trim())
-      .filter(Boolean);
-    if (parts.length === 0) return;
-    const merged = [...value];
-    for (const part of parts) {
-      if (!merged.includes(part)) merged.push(part);
-    }
-    onChange(merged);
-    setDraft('');
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter' || event.key === ',') {
-      event.preventDefault();
-      commit(draft);
-      return;
-    }
-    if (event.key === 'Backspace' && !draft && value.length > 0) {
-      onChange(value.slice(0, -1));
-    }
-  }
-
-  return (
-    <div className={`sandbox-form-console-tags${invalid ? ' is-invalid' : ''}`}>
-      {value.map((tag) => (
-        <span key={tag} className="sandbox-form-console-tag">
-          {tag}
-          <button
-            type="button"
-            aria-label={`移除 ${tag}`}
-            disabled={disabled}
-            onClick={() => onChange(value.filter((item) => item !== tag))}
-          >
-            ×
-          </button>
-        </span>
-      ))}
-      <input
-        value={draft}
-        disabled={disabled}
-        placeholder={value.length ? '继续添加' : '输入后回车，可添加多个'}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={onKeyDown}
-        onBlur={() => commit(draft)}
-      />
     </div>
   );
 }
@@ -383,7 +318,7 @@ export function CreateSandboxConsole({
                 />
               </Field>
               <Field label="标签" hint="输入后回车添加，可用逗号分隔。" error={errors.tags}>
-                <TagInput
+                <ConsoleTagInput
                   value={tags}
                   disabled={creating}
                   invalid={Boolean(errors.tags)}

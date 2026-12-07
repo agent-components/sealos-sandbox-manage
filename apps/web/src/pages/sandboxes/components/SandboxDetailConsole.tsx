@@ -1,9 +1,34 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as AntdApp } from 'antd';
+import { z } from 'zod';
+import { ConsoleSelect } from '@/components/console/ConsoleSelect';
+import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
 import { trpc } from '@/api/trpc';
-import { memoryLabel } from '@/modules/sealos/resources';
-import type { Sandbox } from '@/modules/sandbox/schema';
+import { formatEnvText, parseEnvText } from '@/modules/env-text';
+import {
+  CreateSandboxEnvSchema,
+  TagsSchema,
+  type Sandbox,
+  type SandboxEnv,
+  type SandboxPort,
+} from '@/modules/sandbox/schema';
+import { mergeEnvWithTemplate } from '@/modules/sandbox/sync-from-template';
+import {
+  buildTemplateApplyDiff,
+  draftFromTemplate,
+  normalizeEnv,
+  type TemplateDraft,
+} from '@/modules/sandbox/template-apply-diff';
+import {
+  CPU_OPTIONS,
+  MEMORY_OPTIONS,
+  nearestCpu,
+  nearestMemoryGi,
+  type ResourceSpec,
+} from '@/modules/sealos/resources';
+import { TemplateDiffList } from './TemplateDiffList';
 import { SandboxStatusPill } from './SandboxStatusPill';
+import '@/pages/templates/template-form-console.css';
 import '../sandbox-detail-console.css';
 
 const SECTIONS = [
@@ -17,7 +42,60 @@ const SECTIONS = [
   { key: 'env', label: '环境变量' },
 ] as const;
 
+const PORT_PROTOCOLS = [
+  { value: 'http', label: 'HTTP' },
+  { value: 'grpc', label: 'GRPC' },
+  { value: 'ws', label: 'WS' },
+  { value: 'tcp', label: 'TCP' },
+  { value: 'udp', label: 'UDP' },
+  { value: 'sctp', label: 'SCTP' },
+] as const;
+
 type SectionKey = (typeof SECTIONS)[number]['key'];
+type BusyKind = 'stop' | 'resume' | 'delete' | 'update' | 'sync' | null;
+type PortDraft = SandboxPort & { key: string };
+
+function sameTags(left: string[], right: string[]) {
+  if (left.length !== right.length) return false;
+  return left.every((tag, index) => tag === right[index]);
+}
+
+function sameEnv(left: SandboxEnv[], right: SandboxEnv[]) {
+  const a = normalizeEnv(left);
+  const b = normalizeEnv(right);
+  if (a.length !== b.length) return false;
+  return a.every(
+    (item, index) =>
+      item.name === b[index]?.name && item.value === b[index]?.value,
+  );
+}
+
+function samePorts(left: PortDraft[], right: SandboxPort[]) {
+  if (left.length !== right.length) return false;
+  return left.every((port, index) => {
+    const other = right[index];
+    return (
+      !!other &&
+      port.number === other.number &&
+      (port.protocol || 'http') === (other.protocol || 'http') &&
+      Boolean(port.isPublic) === Boolean(other.isPublic)
+    );
+  });
+}
+
+function portsFromSandbox(ports: SandboxPort[] | undefined): PortDraft[] {
+  const list = ports?.length
+    ? ports
+    : [{ number: 80, protocol: 'http' as const, isPublic: true, publicAddress: null, privateAddress: null }];
+  return list.map((port, index) => ({
+    ...port,
+    protocol: port.protocol || 'http',
+    isPublic: port.isPublic ?? true,
+    publicAddress: port.publicAddress ?? null,
+    privateAddress: port.privateAddress ?? null,
+    key: `port-${index}-${port.number}`,
+  }));
+}
 
 function formatCreatedAt(value?: string) {
   if (!value) return '—';
@@ -47,17 +125,46 @@ export function SandboxDetailConsole({
   const { message, modal } = AntdApp.useApp();
   const [section, setSection] = useState<SectionKey>('basic');
   const [sandbox, setSandbox] = useState<Sandbox | null>(null);
+  const [resources, setResources] = useState<ResourceSpec | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
+  const [ports, setPorts] = useState<PortDraft[]>([]);
+  const [envText, setEnvText] = useState('');
+  const [autoShutdown, setAutoShutdown] = useState(false);
+  const [idleMinutes, setIdleMinutes] = useState(5);
+  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(null);
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
   const [logs, setLogs] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState<'stop' | 'resume' | 'delete' | null>(null);
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState<BusyKind>(null);
+
+  const tagsDirtyRef = useRef(false);
+  const portsDirtyRef = useRef(false);
+  const envDirtyRef = useRef(false);
+  const resourcesDirtyRef = useRef(false);
+  const idleDirtyRef = useRef(false);
+  const applyTemplatePendingRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
       const res = await trpc.sandboxes.get.query({ id: sandboxId });
       setSandbox(res.sandbox);
+      if (!resourcesDirtyRef.current) {
+        setResources({
+          cpu: nearestCpu(res.sandbox.cpu),
+          memoryGi: nearestMemoryGi(res.sandbox.memoryGi),
+          diskGi: res.sandbox.diskGi,
+        });
+      }
+      if (!tagsDirtyRef.current) setTags(res.sandbox.tags);
+      if (!portsDirtyRef.current) setPorts(portsFromSandbox(res.sandbox.ports));
+      if (!envDirtyRef.current) setEnvText(formatEnvText(res.sandbox.env ?? []));
+      if (!idleDirtyRef.current) {
+        setAutoShutdown(res.sandbox.autoShutdown ?? false);
+        setIdleMinutes(res.sandbox.idleMinutes ?? 5);
+      }
       setError('');
       const templateId = res.sandbox.templateId;
       if (templateId) {
@@ -95,6 +202,13 @@ export function SandboxDetailConsole({
   }, [sandboxId]);
 
   useEffect(() => {
+    tagsDirtyRef.current = false;
+    portsDirtyRef.current = false;
+    envDirtyRef.current = false;
+    resourcesDirtyRef.current = false;
+    idleDirtyRef.current = false;
+    applyTemplatePendingRef.current = false;
+    setTemplateDraft(null);
     setLoading(true);
     void load();
     void loadLogs();
@@ -104,6 +218,208 @@ export function SandboxDetailConsole({
     }, 5000);
     return () => window.clearInterval(timer);
   }, [load, loadLogs]);
+
+  const resourceDirty =
+    !!sandbox &&
+    !!resources &&
+    (resources.cpu !== sandbox.cpu ||
+      resources.memoryGi !== sandbox.memoryGi ||
+      resources.diskGi !== sandbox.diskGi);
+  const tagsDirty = !!sandbox && !sameTags(tags, sandbox.tags);
+  const portsDirty = !!sandbox && !samePorts(ports, sandbox.ports ?? []);
+  const parsedEnvText = parseEnvText(envText);
+  const envDirty =
+    !!sandbox &&
+    (parsedEnvText.ok
+      ? !sameEnv(parsedEnvText.env, sandbox.env ?? [])
+      : envText.trim() !== formatEnvText(sandbox.env ?? []).trim());
+  const idleDirty =
+    !!sandbox &&
+    (autoShutdown !== (sandbox.autoShutdown ?? false) ||
+      idleMinutes !== (sandbox.idleMinutes ?? 5));
+  const applyTemplatePending = templateDraft !== null;
+  const dirty =
+    resourceDirty ||
+    tagsDirty ||
+    portsDirty ||
+    envDirty ||
+    idleDirty ||
+    applyTemplatePending;
+
+  const view = sandbox
+    ? {
+      image: templateDraft?.image ?? sandbox.image,
+      imageRegistry: templateDraft
+        ? templateDraft.imageRegistry
+        : sandbox.imageRegistry,
+      launchCommand: templateDraft?.launchCommand ?? sandbox.launchCommand,
+      storage: templateDraft?.storage ?? sandbox.storage ?? [],
+      configMap: templateDraft?.configMap ?? sandbox.configMap ?? [],
+    }
+    : null;
+
+  async function save() {
+    if (!resources || !sandbox) return;
+    const parsedTags = TagsSchema.safeParse(tags);
+    if (!parsedTags.success) {
+      setSection('basic');
+      setFormError(parsedTags.error.issues[0]?.message ?? '标签无效');
+      return;
+    }
+    const parsedText = parseEnvText(envText);
+    if (!parsedText.ok) {
+      setSection('env');
+      setFormError(parsedText.error);
+      return;
+    }
+    const parsedEnv = z.array(CreateSandboxEnvSchema).safeParse(parsedText.env);
+    if (!parsedEnv.success) {
+      setSection('env');
+      setFormError(parsedEnv.error.issues[0]?.message ?? '环境变量无效');
+      return;
+    }
+    if (!ports.length) {
+      setSection('network');
+      setFormError('至少配置一个网络端口');
+      return;
+    }
+    const applyTemplate = applyTemplatePendingRef.current;
+    if (
+      !applyTemplate &&
+      !resourceDirty &&
+      !tagsDirty &&
+      !portsDirty &&
+      !envDirty &&
+      !idleDirty
+    ) {
+      return;
+    }
+
+    setBusy('update');
+    setFormError('');
+    try {
+      const portPayload = ports.map((port) => ({
+        number: port.number,
+        protocol: (port.protocol || 'http') as
+          | 'http'
+          | 'grpc'
+          | 'ws'
+          | 'tcp'
+          | 'udp'
+          | 'sctp',
+        isPublic: port.isPublic ?? true,
+      }));
+      await trpc.sandboxes.update.mutate({
+        id: sandboxId,
+        patch: {
+          ...(applyTemplate || resourceDirty ? resources : {}),
+          ...(applyTemplate || envDirty ? { env: parsedEnv.data } : {}),
+          ...(applyTemplate || portsDirty ? { ports: portPayload } : {}),
+          ...(tagsDirty ? { tags: parsedTags.data } : {}),
+          ...(idleDirty
+            ? { autoShutdown, idleMinutes }
+            : {}),
+          ...(applyTemplate ? { applyTemplate: true } : {}),
+        },
+      });
+      tagsDirtyRef.current = false;
+      portsDirtyRef.current = false;
+      envDirtyRef.current = false;
+      resourcesDirtyRef.current = false;
+      idleDirtyRef.current = false;
+      applyTemplatePendingRef.current = false;
+      setTemplateDraft(null);
+      await load();
+      onChanged();
+      message.success(applyTemplate ? '已保存并同步到 Sealos' : '已保存');
+    } catch (caught) {
+      const text = caught instanceof Error ? caught.message : '保存失败';
+      setFormError(text);
+      message.error(text);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function syncFromTemplate() {
+    if (!sandbox?.templateId || !resources || !view) {
+      message.warning('该沙箱未关联模板');
+      return;
+    }
+    const templateId = sandbox.templateId;
+    const templateLabel = templateName || templateId;
+    setBusy('sync');
+    setFormError('');
+    try {
+      const res = await trpc.templates.get.query({ id: templateId });
+      const template = res.template;
+      const nextDraft = draftFromTemplate(template, resources.diskGi);
+      const currentEnv = parseEnvText(envText);
+      if (!currentEnv.ok) {
+        setSection('env');
+        setFormError(currentEnv.error);
+        message.error(currentEnv.error);
+        return;
+      }
+      const nextEnv = mergeEnvWithTemplate(currentEnv.env, template.env);
+      const nextIdle = {
+        autoShutdown: template.autoShutdown ?? false,
+        idleMinutes: template.idleMinutes ?? 5,
+      };
+      const diffs = buildTemplateApplyDiff({
+        current: {
+          image: view.image,
+          imageRegistry: view.imageRegistry,
+          launchCommand: view.launchCommand,
+          ports: ports.map(({ key: _key, ...port }) => port),
+          storage: view.storage,
+          configMap: view.configMap,
+          env: currentEnv.env,
+          idle: { autoShutdown, idleMinutes },
+        },
+        nextDraft,
+        nextEnv,
+        nextIdle,
+      });
+      if (diffs.length === 0) {
+        message.info('与最新模板一致，无需应用');
+        return;
+      }
+      modal.confirm({
+        title: '应用最新模板？',
+        width: 560,
+        content: (
+          <div>
+            <p style={{ marginBottom: 8 }}>
+              模板「{templateLabel}」与当前配置有 {diffs.length} 处差异。确认后写入表单，点击「保存」才会同步到
+              Sealos。CPU / 内存 / 磁盘 / 实例数保持不变。
+            </p>
+            <TemplateDiffList items={diffs} />
+          </div>
+        ),
+        okText: '应用到表单',
+        cancelText: '取消',
+        onOk: () => {
+          envDirtyRef.current = true;
+          idleDirtyRef.current = true;
+          portsDirtyRef.current = true;
+          applyTemplatePendingRef.current = true;
+          setEnvText(formatEnvText(nextEnv));
+          setAutoShutdown(nextIdle.autoShutdown);
+          setIdleMinutes(nextIdle.idleMinutes);
+          setPorts(portsFromSandbox(nextDraft.ports));
+          setTemplateDraft(nextDraft);
+          message.success('已应用到表单，请点击保存以同步到 Sealos');
+        },
+      });
+    } catch (caught) {
+      const text = caught instanceof Error ? caught.message : '加载模板失败';
+      setFormError(text);
+      message.error(text);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function stopSandbox() {
     setBusy('stop');
@@ -177,21 +493,20 @@ export function SandboxDetailConsole({
     );
   }
 
-  if (!sandbox) return null;
+  if (!sandbox || !resources || !view) return null;
 
   const title = sandbox.name?.trim() || sandbox.id;
   const canStop = sandbox.state === 'running' || sandbox.state === 'starting';
   const canResume = sandbox.state === 'stopped' || sandbox.state === 'error';
-  const envLines = (sandbox.env ?? [])
-    .map((item) => `${item.name}=${item.value ?? ''}`)
-    .join('\n');
+  const saving = busy === 'update';
+  const actionsDisabled = busy !== null;
 
   return (
     <div className="sandbox-detail-console">
       <header className="sandbox-detail-console-header">
         <div className="sandbox-detail-console-header-copy">
           <h1>沙箱详情</h1>
-          <p>查看完整配置、输出，并执行停止、启动或回收。</p>
+          <p>查看并编辑配置、输出，并执行停止、启动或回收。</p>
         </div>
         <button type="button" className="sandbox-detail-console-back" onClick={onBack}>
           返回列表
@@ -213,48 +528,75 @@ export function SandboxDetailConsole({
         </nav>
 
         <div className="sandbox-detail-console-panel">
+          {formError ? (
+            <div className="sandbox-detail-console-form-error">{formError}</div>
+          ) : null}
+
+          <div className="sandbox-detail-console-title-row">
+            <div className="sandbox-detail-console-title">
+              <div className="sandbox-detail-console-name-row">
+                <span className="sandbox-detail-console-name">{title}</span>
+                <SandboxStatusPill state={sandbox.state} />
+              </div>
+              <div className="sandbox-detail-console-id">{sandbox.id}</div>
+            </div>
+            <div className="sandbox-detail-console-actions">
+              {sandbox.templateId ? (
+                <button
+                  type="button"
+                  className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                  disabled={actionsDisabled}
+                  onClick={() => void syncFromTemplate()}
+                >
+                  {busy === 'sync' ? '同步中…' : '应用最新模板'}
+                </button>
+              ) : null}
+              {canStop ? (
+                <button
+                  type="button"
+                  className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                  disabled={actionsDisabled}
+                  onClick={() => void stopSandbox()}
+                >
+                  {busy === 'stop' ? '停止中…' : '停止'}
+                </button>
+              ) : null}
+              {canResume ? (
+                <button
+                  type="button"
+                  className={`sandbox-detail-console-btn ${dirty
+                    ? 'sandbox-detail-console-btn-ghost'
+                    : 'sandbox-detail-console-btn-primary'
+                    }`}
+                  disabled={actionsDisabled}
+                  onClick={() => void resumeSandbox()}
+                >
+                  {busy === 'resume' ? '启动中…' : '启动'}
+                </button>
+              ) : null}
+              {dirty ? (
+                <button
+                  type="button"
+                  className="sandbox-detail-console-btn sandbox-detail-console-btn-primary"
+                  disabled={actionsDisabled}
+                  onClick={() => void save()}
+                >
+                  {saving ? '保存中…' : '保存'}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="sandbox-detail-console-btn sandbox-detail-console-btn-danger"
+                disabled={actionsDisabled}
+                onClick={confirmDelete}
+              >
+                回收
+              </button>
+            </div>
+          </div>
+
           {section === 'basic' ? (
             <>
-              <div className="sandbox-detail-console-title-row">
-                <div className="sandbox-detail-console-title">
-                  <div className="sandbox-detail-console-name-row">
-                    <span className="sandbox-detail-console-name">{title}</span>
-                    <SandboxStatusPill state={sandbox.state} />
-                  </div>
-                  <div className="sandbox-detail-console-id">{sandbox.id}</div>
-                </div>
-                <div className="sandbox-detail-console-actions">
-                  {canStop ? (
-                    <button
-                      type="button"
-                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
-                      disabled={busy !== null}
-                      onClick={() => void stopSandbox()}
-                    >
-                      {busy === 'stop' ? '停止中…' : '停止'}
-                    </button>
-                  ) : null}
-                  {canResume ? (
-                    <button
-                      type="button"
-                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
-                      disabled={busy !== null}
-                      onClick={() => void resumeSandbox()}
-                    >
-                      {busy === 'resume' ? '启动中…' : '启动'}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="sandbox-detail-console-btn sandbox-detail-console-btn-danger"
-                    disabled={busy !== null}
-                    onClick={confirmDelete}
-                  >
-                    回收
-                  </button>
-                </div>
-              </div>
-
               <div className="sandbox-detail-console-meta">
                 <div className="sandbox-detail-console-field">
                   <div className="sandbox-detail-console-label">模板</div>
@@ -284,17 +626,15 @@ export function SandboxDetailConsole({
 
               <div className="sandbox-detail-console-field" style={{ marginBottom: 22 }}>
                 <div className="sandbox-detail-console-label">标签</div>
-                <div className="sandbox-detail-console-tags">
-                  {sandbox.tags.length > 0 ? (
-                    sandbox.tags.map((tag) => (
-                      <span key={tag} className="sandbox-detail-console-tag">
-                        {tag}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="sandbox-detail-console-empty">—</span>
-                  )}
-                </div>
+                <ConsoleTagInput
+                  value={tags}
+                  disabled={actionsDisabled}
+                  onChange={(next) => {
+                    tagsDirtyRef.current = true;
+                    setTags(next);
+                    setFormError('');
+                  }}
+                />
               </div>
 
               <div className="sandbox-detail-console-field">
@@ -317,23 +657,28 @@ export function SandboxDetailConsole({
 
           {section === 'image' ? (
             <div className="sandbox-detail-console-kv">
+              {applyTemplatePending ? (
+                <div className="sandbox-detail-console-hint">
+                  已应用最新模板（未保存）
+                </div>
+              ) : null}
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">镜像名</div>
                 <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
-                  {sandbox.image || '—'}
+                  {view.image || '—'}
                 </div>
               </div>
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">私有镜像仓库</div>
                 <div className="sandbox-detail-console-value">
-                  {sandbox.imageRegistry ? (
+                  {view.imageRegistry ? (
                     <>
                       <div className="sandbox-detail-console-value-mono">
-                        {sandbox.imageRegistry.serverAddress || '已配置'}
+                        {view.imageRegistry.serverAddress || '已配置'}
                       </div>
-                      {sandbox.imageRegistry.username ? (
+                      {view.imageRegistry.username ? (
                         <div className="sandbox-detail-console-empty" style={{ marginTop: 4 }}>
-                          用户 {sandbox.imageRegistry.username}
+                          用户 {view.imageRegistry.username}
                         </div>
                       ) : null}
                     </>
@@ -350,13 +695,13 @@ export function SandboxDetailConsole({
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">Command</div>
                 <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
-                  {sandbox.launchCommand?.command?.trim() || '—'}
+                  {view.launchCommand?.command?.trim() || '—'}
                 </div>
               </div>
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">Args</div>
                 <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
-                  {(sandbox.launchCommand?.args ?? []).join(' ') || '—'}
+                  {(view.launchCommand?.args ?? []).join(' ') || '—'}
                 </div>
               </div>
             </div>
@@ -366,13 +711,39 @@ export function SandboxDetailConsole({
             <div className="sandbox-detail-console-kv">
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">CPU</div>
-                <div className="sandbox-detail-console-value">{sandbox.cpu} 核</div>
+                <ConsoleSelect
+                  value={resources.cpu}
+                  disabled={actionsDisabled}
+                  options={CPU_OPTIONS.map((cpu) => ({
+                    value: cpu,
+                    label: `${cpu} 核`,
+                  }))}
+                  onChange={(cpu) => {
+                    resourcesDirtyRef.current = true;
+                    setResources((current) =>
+                      current ? { ...current, cpu } : current,
+                    );
+                    setFormError('');
+                  }}
+                />
               </div>
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">内存</div>
-                <div className="sandbox-detail-console-value">
-                  {memoryLabel(sandbox.memoryGi)}
-                </div>
+                <ConsoleSelect
+                  value={resources.memoryGi}
+                  disabled={actionsDisabled}
+                  options={MEMORY_OPTIONS.map((item) => ({
+                    value: item.gi,
+                    label: item.label,
+                  }))}
+                  onChange={(memoryGi) => {
+                    resourcesDirtyRef.current = true;
+                    setResources((current) =>
+                      current ? { ...current, memoryGi } : current,
+                    );
+                    setFormError('');
+                  }}
+                />
               </div>
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">实例数</div>
@@ -380,47 +751,161 @@ export function SandboxDetailConsole({
               </div>
               <div className="sandbox-detail-console-kv-item">
                 <div className="sandbox-detail-console-label">空闲关机</div>
-                <div className="sandbox-detail-console-value">
-                  {sandbox.autoShutdown
-                    ? `空闲超过 ${sandbox.idleMinutes} 分钟后关机`
-                    : '未启用'}
+                <div className="template-form-console-switch-row">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={autoShutdown}
+                    className={`template-form-console-switch${autoShutdown ? ' is-on' : ''}`}
+                    disabled={actionsDisabled}
+                    onClick={() => {
+                      idleDirtyRef.current = true;
+                      setAutoShutdown((value) => !value);
+                      setFormError('');
+                    }}
+                  />
+                  <span className="template-form-console-switch-hint">启用空闲自动关机</span>
                 </div>
+                {autoShutdown ? (
+                  <div className="template-form-console-inline" style={{ marginTop: 10 }}>
+                    <span>空闲超过</span>
+                    <input
+                      className="template-form-console-input"
+                      type="number"
+                      min={5}
+                      max={10080}
+                      value={idleMinutes}
+                      disabled={actionsDisabled}
+                      onChange={(e) => {
+                        idleDirtyRef.current = true;
+                        setIdleMinutes(
+                          Math.min(10080, Math.max(5, Number(e.target.value) || 5)),
+                        );
+                        setFormError('');
+                      }}
+                    />
+                    <span>分钟后关机</span>
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}
 
           {section === 'network' ? (
-            (sandbox.ports ?? []).length === 0 ? (
-              <div className="sandbox-detail-console-empty">暂无网络配置</div>
-            ) : (
+            <div className="sandbox-detail-console-kv">
               <div className="sandbox-detail-console-table">
-                <div className="sandbox-detail-console-thead sandbox-detail-console-ports">
-                  <span>端口</span>
+                <div className="sandbox-detail-console-thead sandbox-detail-console-ports-edit">
+                  <span>端口号</span>
                   <span>协议</span>
-                  <span>公网地址</span>
-                  <span>内网地址</span>
+                  <span>公网访问</span>
+                  <span />
                 </div>
-                {(sandbox.ports ?? []).map((port, index) => (
+                {ports.map((port, index) => (
                   <div
-                    key={`${port.number}-${index}`}
-                    className="sandbox-detail-console-row sandbox-detail-console-ports"
+                    key={port.key}
+                    className="sandbox-detail-console-row sandbox-detail-console-ports-edit"
                   >
-                    <span>{port.number}</span>
-                    <span>{(port.protocol || 'http').toUpperCase()}</span>
-                    <span className="sandbox-detail-console-value-mono">
-                      {port.publicAddress || '—'}
-                    </span>
-                    <span className="sandbox-detail-console-value-mono">
-                      {port.privateAddress || '—'}
-                    </span>
+                    <input
+                      className="template-form-console-input"
+                      type="number"
+                      min={1}
+                      max={65535}
+                      value={port.number}
+                      disabled={actionsDisabled}
+                      onChange={(e) => {
+                        portsDirtyRef.current = true;
+                        const next = [...ports];
+                        next[index] = {
+                          ...next[index]!,
+                          number: Number(e.target.value) || 80,
+                        };
+                        setPorts(next);
+                        setFormError('');
+                      }}
+                    />
+                    <ConsoleSelect
+                      value={port.protocol || 'http'}
+                      disabled={actionsDisabled}
+                      options={PORT_PROTOCOLS.map((item) => ({
+                        value: item.value,
+                        label: item.label,
+                      }))}
+                      onChange={(protocol) => {
+                        portsDirtyRef.current = true;
+                        const next = [...ports];
+                        next[index] = {
+                          ...next[index]!,
+                          protocol,
+                        };
+                        setPorts(next);
+                        setFormError('');
+                      }}
+                    />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={port.isPublic ?? true}
+                      className={`template-form-console-switch${port.isPublic ?? true ? ' is-on' : ''
+                        }`}
+                      disabled={actionsDisabled}
+                      onClick={() => {
+                        portsDirtyRef.current = true;
+                        const next = [...ports];
+                        next[index] = {
+                          ...next[index]!,
+                          isPublic: !(next[index]!.isPublic ?? true),
+                        };
+                        setPorts(next);
+                        setFormError('');
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="sandbox-detail-console-link"
+                      disabled={actionsDisabled || ports.length <= 1}
+                      onClick={() => {
+                        portsDirtyRef.current = true;
+                        setPorts(ports.filter((_, i) => i !== index));
+                        setFormError('');
+                      }}
+                    >
+                      删除
+                    </button>
                   </div>
                 ))}
               </div>
-            )
+              <button
+                type="button"
+                className="sandbox-detail-console-add"
+                disabled={actionsDisabled}
+                onClick={() => {
+                  portsDirtyRef.current = true;
+                  setPorts([
+                    ...ports,
+                    {
+                      key: `port-${crypto.randomUUID()}`,
+                      number: 80,
+                      protocol: 'http',
+                      isPublic: true,
+                      publicAddress: null,
+                      privateAddress: null,
+                    },
+                  ]);
+                  setFormError('');
+                }}
+              >
+                添加端口
+              </button>
+              {ports.some((port) => port.publicAddress || port.privateAddress) ? (
+                <div className="sandbox-detail-console-hint">
+                  公网 / 内网地址由平台分配，保存后刷新可见。
+                </div>
+              ) : null}
+            </div>
           ) : null}
 
           {section === 'storage' ? (
-            (sandbox.storage ?? []).length === 0 ? (
+            view.storage.length === 0 ? (
               <div className="sandbox-detail-console-empty">暂无目录映射</div>
             ) : (
               <div className="sandbox-detail-console-table">
@@ -428,7 +913,7 @@ export function SandboxDetailConsole({
                   <span>挂载路径</span>
                   <span>容量</span>
                 </div>
-                {(sandbox.storage ?? []).map((item, index) => (
+                {view.storage.map((item, index) => (
                   <div
                     key={`${item.path}-${index}`}
                     className="sandbox-detail-console-row sandbox-detail-console-storage"
@@ -442,13 +927,15 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'configMap' ? (
-            (sandbox.configMap ?? []).length === 0 ? (
+            view.configMap.length === 0 ? (
               <div className="sandbox-detail-console-empty">暂无文件映射</div>
             ) : (
               <div className="sandbox-detail-console-kv">
-                {(sandbox.configMap ?? []).map((item, index) => (
+                {view.configMap.map((item, index) => (
                   <div key={`${item.path}-${index}`} className="sandbox-detail-console-kv-item">
-                    <div className="sandbox-detail-console-label">{item.path || '未命名路径'}</div>
+                    <div className="sandbox-detail-console-label">
+                      {item.path || '未命名路径'}
+                    </div>
                     <pre className="sandbox-detail-console-output">
                       {item.value || '（空）'}
                     </pre>
@@ -459,11 +946,26 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'env' ? (
-            <pre
-              className={`sandbox-detail-console-output${envLines ? '' : ' is-empty'}`}
-            >
-              {envLines || '暂无环境变量'}
-            </pre>
+            <div className="sandbox-detail-console-kv">
+              <div className="sandbox-detail-console-kv-item">
+                <div className="sandbox-detail-console-label">环境变量</div>
+                <textarea
+                  className="template-form-console-textarea"
+                  value={envText}
+                  disabled={actionsDisabled}
+                  rows={14}
+                  placeholder={'KEY=value\n# comment'}
+                  onChange={(e) => {
+                    envDirtyRef.current = true;
+                    setEnvText(e.target.value);
+                    setFormError('');
+                  }}
+                />
+                <div className="sandbox-detail-console-hint">
+                  每行一个 KEY=VALUE，以 # 开头的行为注释。
+                </div>
+              </div>
+            </div>
           ) : null}
         </div>
       </div>

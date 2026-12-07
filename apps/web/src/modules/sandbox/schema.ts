@@ -185,12 +185,19 @@ export const ArtifactPathSchema = z
 
 export type RunSandboxCommand = z.infer<typeof RunSandboxCommandSchema>;
 
+export const UpdateSandboxPortSchema = z.object({
+  number: z.number().int().min(1).max(65535),
+  protocol: z.enum(["http", "grpc", "ws", "tcp", "udp", "sctp"]).default("http"),
+  isPublic: z.boolean().default(true),
+});
+
 export const UpdateSandboxSchema = z
   .object({
     cpu: ResourceSpecSchema.shape.cpu.optional(),
     memoryGi: ResourceSpecSchema.shape.memoryGi.optional(),
     diskGi: ResourceSpecSchema.shape.diskGi.optional(),
     env: z.array(CreateSandboxEnvSchema).optional(),
+    ports: z.array(UpdateSandboxPortSchema).min(1).optional(),
     tags: TagsSchema.optional(),
     autoShutdown: z.boolean().optional(),
     idleMinutes: IdleMinutesSchema.optional(),
@@ -203,6 +210,7 @@ export const UpdateSandboxSchema = z
       value.memoryGi !== undefined ||
       value.diskGi !== undefined ||
       value.env !== undefined ||
+      value.ports !== undefined ||
       value.tags !== undefined ||
       value.autoShutdown !== undefined ||
       value.idleMinutes !== undefined ||

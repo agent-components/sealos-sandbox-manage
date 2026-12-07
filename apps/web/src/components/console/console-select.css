@@ -58,11 +58,8 @@
 }
 
 .console-select-menu {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
+  position: fixed;
+  z-index: 1000;
   margin: 0;
   padding: 4px;
   list-style: none;
@@ -72,6 +69,7 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   max-height: 260px;
   overflow: auto;
+  box-sizing: border-box;
 }
 
 .console-select-option {

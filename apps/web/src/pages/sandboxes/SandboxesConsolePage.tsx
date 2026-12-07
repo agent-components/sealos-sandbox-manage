@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trpc } from '@/api/trpc';
 import type { Sandbox } from '@/modules/sandbox/schema';
 import { CreateSandboxConsole } from './components/CreateSandboxConsole';
-import { SandboxDetailModal } from './components/SandboxDetailModal';
+import { SandboxDetailConsole } from './components/SandboxDetailConsole';
 import { SandboxesConsolePagination } from './components/SandboxesConsolePagination';
 import { SandboxStatusPill } from './components/SandboxStatusPill';
 import './sandboxes-console.css';
 
 const PAGE_SIZE = 10;
 const REFRESH_MS = 5000;
+const BANNER_MS = 8000;
 
 function formatCreatedAt(value?: string) {
   if (!value) return '—';
@@ -40,9 +41,10 @@ export function SandboxesConsolePage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [templateNames, setTemplateNames] = useState<Record<string, string>>({});
-  const [mode, setMode] = useState<'list' | 'create'>('list');
+  const [mode, setMode] = useState<'list' | 'create' | 'detail'>('list');
   const [createTemplateId, setCreateTemplateId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setLoading(true);
@@ -86,8 +88,15 @@ export function SandboxesConsolePage({
   }, [load, mode]);
 
   useEffect(() => {
+    if (!successBanner) return;
+    const timer = window.setTimeout(() => setSuccessBanner(null), BANNER_MS);
+    return () => window.clearTimeout(timer);
+  }, [successBanner]);
+
+  useEffect(() => {
     if (!initialViewSandboxId) return;
     setDetailId(initialViewSandboxId);
+    setMode('detail');
     onConsumedInitialView?.();
   }, [initialViewSandboxId, onConsumedInitialView]);
 
@@ -115,17 +124,40 @@ export function SandboxesConsolePage({
     setCreateTemplateId(null);
   }
 
+  function openDetail(id: string) {
+    setDetailId(id);
+    setMode('detail');
+  }
+
+  function closeDetail() {
+    setDetailId(null);
+    setMode('list');
+  }
+
   if (mode === 'create') {
     return (
       <CreateSandboxConsole
         key={createTemplateId ?? 'create'}
         initialTemplateId={createTemplateId}
         onCancel={closeCreate}
-        onSaved={() => {
+        onSaved={(created) => {
+          setSuccessBanner(`沙箱 ${created.name} 已开始创建。`);
           closeCreate();
+          setCurrent(1);
           void load();
         }}
         onNavigateTemplates={onNavigateTemplates}
+      />
+    );
+  }
+
+  if (mode === 'detail' && detailId) {
+    return (
+      <SandboxDetailConsole
+        key={detailId}
+        sandboxId={detailId}
+        onBack={closeDetail}
+        onChanged={() => void load({ silent: true })}
       />
     );
   }
@@ -145,6 +177,21 @@ export function SandboxesConsolePage({
           创建沙箱
         </button>
       </header>
+
+      {successBanner ? (
+        <div className="sandboxes-console-banner" role="status">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+            <path
+              d="M13.33 4L6 11.33L2.67 8"
+              stroke="currentColor"
+              strokeWidth="1.33"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>{successBanner}</span>
+        </div>
+      ) : null}
 
       <section className="sandboxes-console-table" aria-label="沙箱列表">
         <div className="sandboxes-console-thead">
@@ -202,7 +249,7 @@ export function SandboxesConsolePage({
                   <button
                     type="button"
                     className="sandboxes-console-enter"
-                    onClick={() => setDetailId(item.id)}
+                    onClick={() => openDetail(item.id)}
                   >
                     进入
                   </button>
@@ -219,15 +266,6 @@ export function SandboxesConsolePage({
         total={total}
         onChange={setCurrent}
       />
-
-      {detailId ? (
-        <SandboxDetailModal
-          sandboxId={detailId}
-          open
-          onClose={() => setDetailId(null)}
-          onChanged={() => void load({ silent: true })}
-        />
-      ) : null}
     </div>
   );
 }
