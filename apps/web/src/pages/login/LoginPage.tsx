@@ -1,3 +1,4 @@
+import { PRODUCT_VERSION } from '@/modules/product';
 import { LoginForm } from './components/LoginForm';
 import './login.css';
 
@@ -59,7 +60,7 @@ export function LoginPage({ error, pending, succeeded, onLogin }: LoginPageProps
         <div className="login-form-frame">
           <header className="login-console-bar">
             <span className="login-console-label">控制台</span>
-            <span className="login-console-version">v3.2.14</span>
+            <span className="login-console-version">{PRODUCT_VERSION}</span>
           </header>
 
           <div className="login-form-main">

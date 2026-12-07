@@ -30,11 +30,13 @@ export function CreateSandboxModal({
   onClose,
   onSaved,
   onNavigateTemplates,
+  initialTemplateId = null,
 }: {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
   onNavigateTemplates?: () => void;
+  initialTemplateId?: string | null;
 }) {
   const { message } = App.useApp();
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -91,7 +93,11 @@ export function CreateSandboxModal({
         const preferred =
           regionRes.list.find((r) => r.isDefault) ?? regionRes.list[0]!;
         setRegionId(preferred.id);
-        applyTemplate(tplRes.list[0]!);
+        const preferredTemplate =
+          (initialTemplateId
+            ? tplRes.list.find((item) => item.id === initialTemplateId)
+            : undefined) ?? tplRes.list[0]!;
+        applyTemplate(preferredTemplate);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
@@ -103,7 +109,7 @@ export function CreateSandboxModal({
     };
     // 浮层挂载时加载一次。列表自动刷新会重渲染，不能把 onClose 放进依赖。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, initialTemplateId]);
 
   function onSelectTemplate(id: string) {
     const tpl = templates.find((t) => t.id === id);

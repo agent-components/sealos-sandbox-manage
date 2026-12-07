@@ -1,6 +1,7 @@
 import { authRouter } from './modules/auth/auth.router';
 import { billingRouter } from './modules/billing/billing.router';
 import { callLogRouter } from './modules/callLogs/call-log.router';
+import { overviewRouter } from './modules/overview/overview.router';
 import { regionRouter } from './modules/regions/region.router';
 import { sandboxRouter } from './modules/sandboxes/sandbox.router';
 import { settingsRouter } from './modules/settings/settings.router';
@@ -13,6 +14,7 @@ export const appRouter = router({
   sandboxes: sandboxRouter,
   templates: templateRouter,
   callLogs: callLogRouter,
+  overview: overviewRouter,
   billing: router({
     get: billingRouter.getReport,
   }),

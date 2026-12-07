@@ -1,15 +1,16 @@
-import {
-  ApiOutlined,
-  AppstoreOutlined,
-  CloudServerOutlined,
-  FileSearchOutlined,
-} from '@ant-design/icons';
+import { ApiOutlined } from '@ant-design/icons';
 import { App as AntdApp, FloatButton } from 'antd';
-import { Layout, useLayoutTabs, type LayoutMenuSection } from 'listpage-components';
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { trpc } from '@/api/trpc';
-import { useSandboxTheme, AntdProvider } from '@/components/AntdProvider';
-import { PRODUCT_NAME } from '@/modules/product';
+import { AntdProvider } from '@/components/AntdProvider';
+import {
+  ConsoleLayout,
+  ConsolePlaceholder,
+  consoleMenuKeyFromPath,
+  CONSOLE_HOME_KEY,
+  type ConsoleMenuKey,
+  type ConsoleProfileItem,
+} from '@/layouts/console';
 import { getAppMode } from '@/modules/runtime/embed';
 import { useLogin } from '@/modules/auth/useLogin';
 import { BillingModal } from './components/BillingModal';
@@ -19,35 +20,17 @@ import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { EmbeddedBlockedPage } from '@/pages/login/EmbeddedBlockedPage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { CallLogListPage } from '@/pages/call-logs/CallLogListPage';
+import { OverviewPage } from '@/pages/overview/OverviewPage';
 import { SandboxListPage } from '@/pages/sandboxes/SandboxListPage';
 import { TemplateListPage } from '@/pages/templates/TemplateListPage';
 
-type MenuKey = 'sandboxes' | 'templates' | 'call-logs';
+type EmbeddedMenuKey = 'sandboxes' | 'templates' | 'call-logs';
 
-const ROUTES = [
-  {
-    key: 'sandboxes' as const,
-    label: '沙箱列表',
-    icon: <CloudServerOutlined />,
-    pinned: true,
-  },
-  {
-    key: 'templates' as const,
-    label: '模板管理',
-    icon: <AppstoreOutlined />,
-  },
-  {
-    key: 'call-logs' as const,
-    label: '调用日志',
-    icon: <FileSearchOutlined />,
-  },
-];
+const EMBEDDED_ROUTES: EmbeddedMenuKey[] = ['sandboxes', 'templates', 'call-logs'];
 
-const TAB_ROUTES = ROUTES.map((route) => ({ ...route, path: `/${route.key}` }));
-
-function menuKeyFromPath(pathname: string): MenuKey {
-  const key = pathname.replace(/^\//, '') as MenuKey;
-  return ROUTES.some((item) => item.key === key) ? key : 'sandboxes';
+function embeddedMenuKeyFromPath(pathname: string): EmbeddedMenuKey {
+  const key = pathname.replace(/^\//, '') as EmbeddedMenuKey;
+  return EMBEDDED_ROUTES.includes(key) ? key : 'sandboxes';
 }
 
 function PageSuspense({ children }: { children: ReactNode }) {
@@ -68,10 +51,14 @@ function Shell() {
   const appMode = useMemo(() => getAppMode(), []);
   const embedded = appMode === 'embedded';
   const { session, error, pending, succeeded, ready, login, logout } = useLogin();
-  const theme = useSandboxTheme();
-  const [menuKey, setMenuKey] = useState<MenuKey>(() =>
-    typeof window === 'undefined' ? 'sandboxes' : menuKeyFromPath(window.location.pathname),
-  );
+  const [menuKey, setMenuKey] = useState<ConsoleMenuKey | EmbeddedMenuKey>(() => {
+    if (typeof window === 'undefined') {
+      return embedded ? 'sandboxes' : CONSOLE_HOME_KEY;
+    }
+    return embedded
+      ? embeddedMenuKeyFromPath(window.location.pathname)
+      : consoleMenuKeyFromPath(window.location.pathname);
+  });
   const [clusterOpen, setClusterOpen] = useState(false);
   const [systemOpen, setSystemOpen] = useState(false);
   const [billingOpen, setBillingOpen] = useState(false);
@@ -98,37 +85,36 @@ function Shell() {
     document.documentElement.dataset.appMode = appMode;
   }, [appMode]);
 
-  const navigateTab = useCallback((path: string) => {
-    const key = menuKeyFromPath(path);
+  const navigateConsole = useCallback((key: ConsoleMenuKey) => {
     setMenuKey(key);
     if (window.location.pathname !== `/${key}`) {
       window.history.replaceState(null, '', `/${key}${window.location.search}`);
     }
   }, []);
 
-  const { tabs, activeKey, activateTab, closeTab, reorderTabs } = useLayoutTabs({
-    routes: TAB_ROUTES,
-    pathname: `/${menuKey}`,
-    navigate: navigateTab,
-    homepageKey: 'sandboxes',
-  });
-
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !session || embedded) return;
     const params = new URLSearchParams(window.location.search);
     const view = params.get('view');
-    if (!view || !session) return;
+    if (!view) return;
     setMenuKey('sandboxes');
     setOpenSandboxViewId(view);
     params.delete('view');
     const qs = params.toString();
-    const next = `/${'sandboxes'}${qs ? `?${qs}` : ''}`;
-    window.history.replaceState(null, '', next);
-  }, [session]);
+    window.history.replaceState(null, '', `/sandboxes${qs ? `?${qs}` : ''}`);
+  }, [embedded, session]);
 
-  const { themeUserProfileItem } = theme;
-  const profileItems = useMemo(() => {
-    const items = [
+  useEffect(() => {
+    if (embedded || typeof window === 'undefined') return;
+    const key = consoleMenuKeyFromPath(window.location.pathname);
+    if (window.location.pathname !== `/${key}`) {
+      window.history.replaceState(null, '', `/${key}${window.location.search}`);
+    }
+    setMenuKey(key);
+  }, [embedded, session]);
+
+  const profileItems = useMemo((): ConsoleProfileItem[] => {
+    const items: ConsoleProfileItem[] = [
       ...(mcpEnabled
         ? [
           {
@@ -143,7 +129,6 @@ function Shell() {
         label: '用量账单',
         onClick: () => setBillingOpen(true),
       },
-      themeUserProfileItem,
     ];
     if (session?.role === 'ADMIN') {
       items.unshift(
@@ -160,7 +145,7 @@ function Shell() {
       );
     }
     return items;
-  }, [mcpEnabled, session?.role, themeUserProfileItem]);
+  }, [mcpEnabled, session?.role]);
 
   if (!ready) {
     return null;
@@ -182,21 +167,6 @@ function Shell() {
     window.history.replaceState(null, '', `/templates${window.location.search}`);
   };
 
-  let content: ReactNode = null;
-  if (menuKey === 'sandboxes') {
-    content = (
-      <SandboxListPage
-        initialViewSandboxId={openSandboxViewId}
-        onConsumedInitialView={() => setOpenSandboxViewId(null)}
-        onNavigateTemplates={goTemplates}
-      />
-    );
-  } else if (menuKey === 'templates') {
-    content = <TemplateListPage />;
-  } else if (menuKey === 'call-logs') {
-    content = <CallLogListPage />;
-  }
-
   const shellModals = (
     <>
       <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
@@ -211,6 +181,22 @@ function Shell() {
   );
 
   if (embedded) {
+    const embeddedKey = embeddedMenuKeyFromPath(`/${menuKey}`);
+    let content: ReactNode = null;
+    if (embeddedKey === 'sandboxes') {
+      content = (
+        <SandboxListPage
+          initialViewSandboxId={openSandboxViewId}
+          onConsumedInitialView={() => setOpenSandboxViewId(null)}
+          onNavigateTemplates={goTemplates}
+        />
+      );
+    } else if (embeddedKey === 'templates') {
+      content = <TemplateListPage />;
+    } else {
+      content = <CallLogListPage />;
+    }
+
     return (
       <>
         <div className="app-embed">
@@ -229,58 +215,26 @@ function Shell() {
     );
   }
 
-  const menuSections: LayoutMenuSection[] = [
-    {
-      key: 'main',
-      items: ROUTES.map((route) => ({
-        key: route.key,
-        label: route.label,
-        icon: route.icon,
-      })),
-    },
-  ];
+  const activeKey = menuKey as ConsoleMenuKey;
+  const consoleContent =
+    activeKey === 'overview' ? (
+      <OverviewPage onNavigate={navigateConsole} />
+    ) : (
+      <ConsolePlaceholder activeKey={activeKey} />
+    );
 
   return (
     <>
-      <Layout
-        title={PRODUCT_NAME}
-        logo={<img src="/logo.png" alt="" className="sandbox-logo" />}
-        height="fill"
-        contentPadding={24}
-        menuVariant="inline"
-        sidebarTheme={theme.sidebarTheme}
-        menuSections={menuSections}
-        selectedMenuKey={menuKey}
-        onMenuChange={(key) => {
-          if (ROUTES.some((item) => item.key === key)) {
-            navigateTab(`/${key}`);
-          }
-        }}
-        userProfile={{
-          name: session.displayName,
-          items: profileItems,
-          logout: {
-            key: 'logout',
-            label: '退出',
-            onClick: () => void logout(),
-          },
-        }}
-        tabs={{
-          items: tabs.map((tab) => ({
-            key: tab.key,
-            label: tab.label,
-            icon: tab.icon,
-            closable: tab.key !== 'sandboxes',
-            pinned: tab.key === 'sandboxes',
-          })),
-          activeKey,
-          onChange: activateTab,
-          onClose: closeTab,
-          onReorder: reorderTabs,
-        }}
+      <ConsoleLayout
+        activeKey={activeKey}
+        username={session.username}
+        displayName={session.displayName || session.username}
+        profileItems={profileItems}
+        onNavigate={navigateConsole}
+        onLogout={() => void logout()}
       >
-        <PageSuspense>{content}</PageSuspense>
-      </Layout>
+        {consoleContent}
+      </ConsoleLayout>
       {shellModals}
     </>
   );

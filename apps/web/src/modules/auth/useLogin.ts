@@ -9,6 +9,11 @@ import {
   peekHarnessSsoSuccess,
   takeHarnessSsoCode,
 } from "./harness-sso-client";
+import {
+  clearSessionStartedAt,
+  ensureSessionStartedAt,
+  markSessionStarted,
+} from "./session-started";
 import { clearToken, readToken, writeToken, type Session } from "./session";
 
 const EMBED_OPEN_HINT = "请从 Harness Admin 打开";
@@ -59,6 +64,7 @@ export function useLogin() {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearToken();
+      clearSessionStartedAt();
       setSession(null);
       setError("");
     });
@@ -77,12 +83,14 @@ export function useLogin() {
           if (code) {
             const result = await exchangeHarnessSsoOnce(code);
             if (cancelled) return;
+            ensureSessionStartedAt();
             setSession(result.user);
             setError("");
           } else {
             const user = await restoreEmbeddedSession();
             if (cancelled) return;
             if (user) {
+              ensureSessionStartedAt();
               setSession(user);
               setError("");
             } else {
@@ -92,6 +100,7 @@ export function useLogin() {
           }
         } catch {
           clearToken();
+          clearSessionStartedAt();
           if (!cancelled) {
             setSession(null);
             setError(EMBED_OPEN_HINT);
@@ -112,10 +121,14 @@ export function useLogin() {
         const user = await trpc.auth.me.query(undefined, {
           context: { silent: true },
         });
-        if (!cancelled) setSession(user);
+        if (!cancelled) {
+          ensureSessionStartedAt();
+          setSession(user);
+        }
       } catch (caught) {
         if (isUnauthorized(caught)) {
           clearToken();
+          clearSessionStartedAt();
           if (!cancelled) setSession(null);
         }
       } finally {
@@ -146,6 +159,7 @@ export function useLogin() {
       });
       if (loginAttempt.current !== attempt) return;
       writeToken(result.token);
+      markSessionStarted();
       setPending(false);
       setSucceeded(true);
       await new Promise((resolve) =>
@@ -168,6 +182,7 @@ export function useLogin() {
       // 接口失败也清掉本地 token。
     }
     clearToken();
+    clearSessionStartedAt();
     setSession(null);
     setError("");
     setSucceeded(false);
