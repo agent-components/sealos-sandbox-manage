@@ -1,7 +1,7 @@
 import { App as AntdApp } from "antd";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { trpc } from "@/api/trpc";
-import { McpConnectModal } from "@/app/components/McpConnectModal";
+import { McpConnectModal } from "@/app/McpConnectModal";
 import { useLogin } from "@/domains/auth/useLogin";
 import {
   ConsoleLayout,
@@ -10,12 +10,12 @@ import {
   type ConsoleMenuKey,
   type ConsoleProfileItem,
 } from "@/layouts/console";
-import { BillingConsolePage } from "@/pages/billing/BillingConsolePage";
+import { BillingPage } from "@/pages/billing/BillingPage";
 import { LoginPage } from "@/pages/login/LoginPage";
 import { OverviewPage } from "@/pages/overview/OverviewPage";
-import { SandboxesConsolePage } from "@/pages/sandboxes/SandboxesConsolePage";
-import { SystemSettingsPage } from "@/pages/settings/SystemSettingsPage";
-import { TemplatesConsolePage } from "@/pages/templates/TemplatesConsolePage";
+import { SandboxesPage } from "@/pages/sandboxes/SandboxesPage";
+import { SettingsPage } from "@/pages/settings/SettingsPage";
+import { TemplatesPage } from "@/pages/templates/TemplatesPage";
 
 function PageSuspense({ children }: { children: ReactNode }) {
   return (
@@ -149,7 +149,7 @@ export function Shell() {
       break;
     case "sandboxes":
       consoleContent = (
-        <SandboxesConsolePage
+        <SandboxesPage
           initialViewSandboxId={openSandboxViewId}
           initialCreate={pendingSandboxCreate}
           onConsumedInitialView={() => setOpenSandboxViewId(null)}
@@ -159,15 +159,15 @@ export function Shell() {
       );
       break;
     case "templates":
-      consoleContent = <TemplatesConsolePage />;
+      consoleContent = <TemplatesPage />;
       break;
     case "billing":
-      consoleContent = <BillingConsolePage />;
+      consoleContent = <BillingPage />;
       break;
     case "settings":
       consoleContent =
         session.role === "ADMIN" ? (
-          <SystemSettingsPage />
+          <SettingsPage />
         ) : (
           <OverviewPage
             onNavigate={navigateConsole}

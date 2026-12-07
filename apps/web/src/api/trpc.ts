@@ -1,7 +1,7 @@
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "server/router";
 import { readToken } from "@/domains/auth/session";
-import { errorToastLink } from "./errorLink";
+import { errorToastLink } from "./error-link";
 
 export const trpc = createTRPCClient<AppRouter>({
   links: [

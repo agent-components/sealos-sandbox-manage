@@ -1,6 +1,6 @@
 import { TRPCClientError } from "@trpc/client";
 import { useEffect, useRef, useState } from "react";
-import { setUnauthorizedHandler } from "@/api/errorLink";
+import { setUnauthorizedHandler } from "@/api/error-link";
 import { trpc } from "@/api/trpc";
 import {
   clearSessionStartedAt,

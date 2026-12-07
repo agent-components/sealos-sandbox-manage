@@ -1,6 +1,6 @@
 import { PRODUCT_NAME, PRODUCT_VERSION } from "@/domains/product";
 import { consoleSurface } from "@/shared/ui/console/control";
-import { LoginForm } from "./components/LoginForm";
+import { LoginForm } from "./LoginForm";
 
 type LoginPageProps = {
   error: string;

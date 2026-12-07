@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/api/trpc";
 import type { ConsoleMenuKey } from "@/layouts/console";
-import { OverviewCallLogPanel } from "./components/OverviewCallLogPanel";
-import { OverviewStatCards } from "./components/OverviewStatCards";
-import { OverviewTemplatePanel } from "./components/OverviewTemplatePanel";
+import { OverviewCallLogPanel } from "./OverviewCallLogPanel";
+import { OverviewStatCards } from "./OverviewStatCards";
+import { OverviewTemplatePanel } from "./OverviewTemplatePanel";
 
 type OverviewData = Awaited<ReturnType<typeof trpc.overview.get.query>>;
 
