@@ -57,7 +57,8 @@ export const ModelName = {
   SystemSetting: 'SystemSetting',
   CallLog: 'CallLog',
   UsageSegment: 'UsageSegment',
-  User: 'User'
+  User: 'User',
+  ApiToken: 'ApiToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -204,6 +205,19 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ApiTokenScalarFieldEnum = {
+  id: 'id',
+  account: 'account',
+  name: 'name',
+  tokenHash: 'tokenHash',
+  prefix: 'prefix',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiTokenScalarFieldEnum = (typeof ApiTokenScalarFieldEnum)[keyof typeof ApiTokenScalarFieldEnum]
 
 
 export const SortOrder = {

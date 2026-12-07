@@ -85,10 +85,31 @@ function TemplatesIcon() {
   );
 }
 
+function TokensIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+      <circle
+        cx="5.25"
+        cy="8"
+        r="2.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M7.35 8H14M11.5 8v2M13.25 8v1.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 const ICONS: Partial<Record<ConsoleMenuKey, () => ReactElement>> = {
   overview: OverviewIcon,
   sandboxes: SandboxesIcon,
   templates: TemplatesIcon,
+  tokens: TokensIcon,
 };
 
 export function ConsoleNavIcon({ menuKey }: { menuKey: ConsoleMenuKey }) {

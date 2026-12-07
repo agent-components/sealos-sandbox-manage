@@ -16,6 +16,7 @@ import { OverviewPage } from "@/pages/overview/OverviewPage";
 import { SandboxesPage } from "@/pages/sandboxes/SandboxesPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { TemplatesPage } from "@/pages/templates/TemplatesPage";
+import { TokensPage } from "@/pages/tokens/TokensPage";
 
 function PageSuspense({ children }: { children: ReactNode }) {
   return (
@@ -160,6 +161,9 @@ export function Shell() {
       break;
     case "templates":
       consoleContent = <TemplatesPage />;
+      break;
+    case "tokens":
+      consoleContent = <TokensPage />;
       break;
     case "billing":
       consoleContent = <BillingPage />;

@@ -2,6 +2,7 @@ export type ConsoleMenuKey =
   | "overview"
   | "sandboxes"
   | "templates"
+  | "tokens"
   | "billing"
   | "settings";
 
@@ -14,6 +15,7 @@ export const CONSOLE_NAV: ConsoleNavItem[] = [
   { key: "overview", label: "总览" },
   { key: "sandboxes", label: "沙箱" },
   { key: "templates", label: "模板" },
+  { key: "tokens", label: "令牌" },
 ];
 
 const CONSOLE_PAGES: ConsoleNavItem[] = [

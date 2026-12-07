@@ -16,7 +16,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 - 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
 - 配置项：`HARNESS_ORIGIN`、`HARNESS_COMPONENT_ID`（仅服务端校验需要时配置）
 
-需要本服务对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为该用户 `public.users.token` 的 `Authorization: Bearer`。控制台「接入 MCP」入口跟随该开关。
+需要本服务对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。控制台「接入 MCP」入口跟随该开关。
 
 ## 环境要求
 
@@ -58,12 +58,13 @@ node dist/server/main.js
 | 总览     | 统计、模板快捷入口、最近调用                         |
 | 沙箱     | 创建、启停、详情、桌面 / IDE、磁盘                   |
 | 模板     | 镜像与默认规格                                       |
+| 令牌     | 访问令牌，用于 OpenAPI 与 MCP                        |
 | 用量账单 | 左下角用户菜单                                       |
 | 系统设置 | 仅 ADMIN：顶栏齿轮。集群区域凭证与单价、日志保留天数 |
 
 ## 对外 OpenAPI
 
-前缀 `/api/openapi`，认证 `Authorization: Bearer <登录 token>`。
+前缀 `/api/openapi`，认证 `Authorization: Bearer <登录 token 或令牌页访问令牌>`。
 
 常见路径：`/sandboxes`、`/sandboxes/{id}`、`/sandboxes/{id}/stop`、`/resume`、`/commands`、`/billing` 等，见 `GET /api/openapi.json`。
 

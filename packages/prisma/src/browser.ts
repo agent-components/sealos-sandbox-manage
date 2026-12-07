@@ -52,3 +52,8 @@ export type UsageSegment = Prisma.UsageSegmentModel
  * 登录账号。登录名是 account。
  */
 export type User = Prisma.UserModel
+/**
+ * Model ApiToken
+ * 用户签发的访问令牌。明文只在创建时返回，库里只存哈希和前缀。
+ */
+export type ApiToken = Prisma.ApiTokenModel
