@@ -1,6 +1,5 @@
 import { randomBytes } from "crypto";
 import type { UserRole } from "@sealos-sandbox-manage/prisma";
-import { hashApiToken } from "../tokens/hash";
 import { verifyPassword } from "./password";
 import { db as prisma } from "../../infrastructure/database";
 
@@ -135,24 +134,7 @@ export async function issueHarnessSessionToken(username: string): Promise<string
   return token;
 }
 
-async function findUserByApiToken(token: string): Promise<PublicUser | null> {
-  const row = await prisma.apiToken.findUnique({
-    where: { tokenHash: hashApiToken(token) },
-    select: { id: true, account: true },
-  });
-  if (!row) return null;
-  const user = await prisma.user.findFirst({
-    where: { account: row.account, status: "ACTIVE" },
-    select: publicSelect,
-  });
-  if (!user) return null;
-  void prisma.apiToken
-    .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })
-    .catch(() => undefined);
-  return toPublicUser(user);
-}
-
-/** 登录会话写在 users.token；访问令牌写在 api_tokens。 */
+/** 控制台登录会话，写在 public.users.token。访问令牌不走这里。 */
 export async function findUserByToken(token: string): Promise<PublicUser | null> {
   if (!isUserToken(token)) return null;
   const row = await prisma.user.findFirst({
@@ -163,9 +145,7 @@ export async function findUserByToken(token: string): Promise<PublicUser | null>
     },
     select: publicSelect,
   });
-  const session = toPublicUser(row);
-  if (session) return session;
-  return findUserByApiToken(token);
+  return toPublicUser(row);
 }
 
 export async function clearUserToken(token: string): Promise<void> {

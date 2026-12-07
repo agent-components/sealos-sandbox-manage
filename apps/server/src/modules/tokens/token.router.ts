@@ -1,12 +1,15 @@
 import { TRPCError } from '@trpc/server';
 import { protectedProcedure, router } from '../../trpc/trpc';
 import { toTrpcError } from '../errors/map';
+import { createTokenInputSchema, listTokensInputSchema, tokenIdInputSchema } from './token.schema';
 import {
-  createTokenInputSchema,
-  deleteTokenInputSchema,
-  listTokensInputSchema,
-} from './token.schema';
-import { TokenError, createToken, deleteToken, listTokens } from './token.service';
+  TokenError,
+  copyToken,
+  createToken,
+  deleteToken,
+  listPermissionCatalog,
+  listTokens,
+} from './token.service';
 
 function rethrow(error: unknown): never {
   if (error instanceof TokenError) {
@@ -20,6 +23,7 @@ function rethrow(error: unknown): never {
 }
 
 export const tokenRouter = router({
+  catalog: protectedProcedure.query(() => listPermissionCatalog()),
   list: protectedProcedure.input(listTokensInputSchema.optional()).query(async ({ ctx, input }) => {
     try {
       return await listTokens(ctx.user.username, input?.current, input?.pageSize);
@@ -29,12 +33,19 @@ export const tokenRouter = router({
   }),
   create: protectedProcedure.input(createTokenInputSchema).mutation(async ({ ctx, input }) => {
     try {
-      return await createToken(ctx.user.username, input.name);
+      return await createToken(ctx.user.username, input.name, input.permissions);
     } catch (error) {
       rethrow(error);
     }
   }),
-  delete: protectedProcedure.input(deleteTokenInputSchema).mutation(async ({ ctx, input }) => {
+  copy: protectedProcedure.input(tokenIdInputSchema).mutation(async ({ ctx, input }) => {
+    try {
+      return await copyToken(ctx.user.username, input.id);
+    } catch (error) {
+      rethrow(error);
+    }
+  }),
+  delete: protectedProcedure.input(tokenIdInputSchema).mutation(async ({ ctx, input }) => {
     try {
       await deleteToken(ctx.user.username, input.id);
       return { ok: true as const };

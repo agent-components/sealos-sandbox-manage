@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { findUserByToken, type PublicUser } from "../auth/users";
+import type { PublicUser } from "../auth/users";
+import { noteApiTokenUse, resolveOpenApiActor } from "../tokens/token.service";
 import { jsonError, jsonOk, sendJson } from "../errors/response";
 import { recordCall } from "../callLogs/audit";
 import { openApiDocument } from "./document";
@@ -36,18 +37,23 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
 }
 
 async function requireOpenApiUser(
-  req: IncomingMessage
+  req: IncomingMessage,
+  operation: string
 ): Promise<{ user: PublicUser; token: string }> {
   const token = readBearerToken(req);
   if (!token) {
     throw new AuthError("请先登录");
   }
-  const user = await findUserByToken(token);
-  if (!user) {
+  const actor = await resolveOpenApiActor(token);
+  if (!actor) {
     throw new AuthError("请先登录");
   }
+  if (actor.apiToken && !actor.permissions.includes(operation)) {
+    throw new AuthError("没有该接口权限", 403);
+  }
+  if (actor.apiToken) noteApiTokenUse(token);
   bindBearerToken(token);
-  return { user, token };
+  return { user: actor.user, token };
 }
 
 type OpenApiRunOpts = {
@@ -67,7 +73,7 @@ async function runOpenApi(
   opts: OpenApiRunOpts
 ): Promise<{ status: number; body?: unknown; stream?: Response }> {
   try {
-    const { user, token } = await requireOpenApiUser(req);
+    const { user, token } = await requireOpenApiUser(req, opts.operation);
     return await opts.run(user, token);
   } catch (error) {
     const mapped = jsonError(error);
@@ -82,7 +88,7 @@ async function runAudited(
 ): Promise<{ status: number; body?: unknown; stream?: Response }> {
   const started = Date.now();
   try {
-    const { user, token } = await requireOpenApiUser(req);
+    const { user, token } = await requireOpenApiUser(req, opts.operation);
     const outcome = await opts.run(user, token);
     try {
       await recordCall({
@@ -106,8 +112,8 @@ async function runAudited(
     try {
       const token = readBearerToken(req);
       if (token) {
-        const user = await findUserByToken(token);
-        username = user?.username;
+        const actor = await resolveOpenApiActor(token);
+        username = actor?.user.username;
       }
     } catch {
       // ignore

@@ -166,15 +166,17 @@ model User {
   @@map("users")
 }
 
-/// 用户签发的访问令牌。明文只在创建时返回，库里只存哈希和前缀。
+/// 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI 操作。
 model ApiToken {
-  id         String    @id @default(uuid())
-  account    String
-  name       String
-  tokenHash  String    @unique @map("token_hash")
-  prefix     String
-  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  id          String    @id @default(uuid())
+  account     String
+  name        String
+  token       String    @unique
+  tokenHash   String    @unique @map("token_hash")
+  prefix      String
+  permissions String[]  @default([])
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@unique([account, name])
   @@index([account, createdAt(sort: Desc)], map: "api_tokens_account_created_idx")
