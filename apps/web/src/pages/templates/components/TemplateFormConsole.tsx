@@ -547,22 +547,22 @@ export function TemplateFormConsole({
                 />
               </Field>
               <Field label="空闲关机">
-                <div className="template-form-console-switch-row">
+                <div className={tfcSwitchRow}>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={form.autoShutdown}
-                    className={`template-form-console-switch${form.autoShutdown ? ' is-on' : ''}`}
+                    className={tfcSwitch(form.autoShutdown)}
                     disabled={saving}
                     onClick={() => patch({ autoShutdown: !form.autoShutdown })}
                   />
-                  <span className="template-form-console-switch-hint">启用空闲自动关机</span>
+                  <span className={tfcSwitchHint}>启用空闲自动关机</span>
                 </div>
                 {form.autoShutdown ? (
-                  <div className="template-form-console-inline" style={{ marginTop: 10 }}>
+                  <div className={cn(tfcInline, 'mt-2.5')}>
                     <span>空闲超过</span>
                     <input
-                      className={tfcInput}
+                      className={tfcInlineInput}
                       type="number"
                       min={5}
                       max={10080}
@@ -594,9 +594,9 @@ export function TemplateFormConsole({
                   <span />
                 </div>
                 {form.ports.map((port, index) => (
-                  <div key={port.key} className="template-form-console-row template-form-console-ports">
+                  <div key={port.key} className={cn(tfcRow, tfcPortsGrid)}>
                     <input
-                      className={tfcInput}
+                      className={cn(tfcInput, 'h-9')}
                       type="number"
                       min={1}
                       max={65535}
@@ -693,10 +693,10 @@ export function TemplateFormConsole({
                   form.storage.map((item, index) => (
                     <div
                       key={item.key}
-                      className="template-form-console-row template-form-console-storage"
+                      className={cn(tfcRow, tfcStorageGrid)}
                     >
                       <input
-                        className={tfcInput}
+                        className={cn(tfcInput, 'h-9')}
                         value={item.path}
                         disabled={saving}
                         placeholder="/data"
@@ -711,7 +711,7 @@ export function TemplateFormConsole({
                         }}
                       />
                       <input
-                        className={tfcInput}
+                        className={cn(tfcInput, 'h-9')}
                         type="number"
                         min={1}
                         max={1000}
@@ -771,8 +771,8 @@ export function TemplateFormConsole({
                 <div className={tfcEmpty}>暂无文件映射</div>
               ) : (
                 form.configMap.map((item, index) => (
-                  <div key={index} className="template-form-console-config-card">
-                    <div className="template-form-console-config-head">
+                  <div key={index} className={tfcConfigCard}>
+                    <div className={tfcConfigHead}>
                       <input
                         className={tfcInput}
                         value={item.path}

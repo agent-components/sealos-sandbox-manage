@@ -1,4 +1,5 @@
 import { Form, InputNumber, Slider, Space } from "antd";
+import { cn } from "@/lib/cn";
 import {
   CPU_OPTIONS,
   MEMORY_OPTIONS,
@@ -16,6 +17,9 @@ type Props = {
   /** form：模板表单 Form.Item；stack：沙箱详情 / 创建弹窗 */
   layout?: "form" | "stack";
 };
+
+const sliderClassName =
+  "my-2.5 ml-2 mr-10 mb-[26px] [&_.ant-slider-dot]:hidden [&_.ant-slider-mark-text]:translate-x-0! [&_.ant-slider-mark-text]:text-left [&_.ant-slider-mark-text]:text-xs [&_.ant-slider-mark-text]:whitespace-nowrap";
 
 function sliderMarks(labels: readonly string[]) {
   return Object.fromEntries(labels.map((label, index) => [index, label]));
@@ -38,7 +42,7 @@ export function ResourceConfig({
 
   const cpuSlider = (
     <Slider
-      className="resource-slider"
+      className={sliderClassName}
       min={0}
       max={CPU_OPTIONS.length - 1}
       step={1}
@@ -57,7 +61,7 @@ export function ResourceConfig({
 
   const memorySlider = (
     <Slider
-      className="resource-slider"
+      className={sliderClassName}
       min={0}
       max={MEMORY_OPTIONS.length - 1}
       step={1}
@@ -97,10 +101,16 @@ export function ResourceConfig({
   if (layout === "form") {
     return (
       <>
-        <Form.Item label="CPU" className="resource-config-form-item">
+        <Form.Item
+          label="CPU"
+          className="[&.ant-row]:items-start [&_.ant-form-item-control-input]:min-h-auto"
+        >
           {cpuSlider}
         </Form.Item>
-        <Form.Item label="内存" className="resource-config-form-item">
+        <Form.Item
+          label="内存"
+          className="[&.ant-row]:items-start [&_.ant-form-item-control-input]:min-h-auto"
+        >
           {memorySlider}
         </Form.Item>
         {showDisk ? (
@@ -112,29 +122,31 @@ export function ResourceConfig({
 
   return (
     <div
-      className="resource-config"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 4,
-        pointerEvents: disabled ? "none" : undefined,
-        opacity: disabled ? 0.55 : 1,
-      }}
+      className={cn(
+        "flex flex-col gap-1",
+        disabled && "pointer-events-none opacity-[0.55]",
+      )}
     >
-      <div className="resource-slider-row">
-        <div className="resource-slider-label">CPU</div>
-        <div className="resource-slider-control">{cpuSlider}</div>
+      <div className="flex items-start gap-3">
+        <div className="h-8 w-[72px] shrink-0 font-medium leading-8 text-[rgba(0,0,0,0.88)]">
+          CPU
+        </div>
+        <div className="min-w-0 flex-1">{cpuSlider}</div>
       </div>
 
-      <div className="resource-slider-row">
-        <div className="resource-slider-label">内存</div>
-        <div className="resource-slider-control">{memorySlider}</div>
+      <div className="flex items-start gap-3">
+        <div className="h-8 w-[72px] shrink-0 font-medium leading-8 text-[rgba(0,0,0,0.88)]">
+          内存
+        </div>
+        <div className="min-w-0 flex-1">{memorySlider}</div>
       </div>
 
       {showDisk ? (
-        <div className="resource-slider-row">
-          <div className="resource-slider-label">本地存储</div>
-          <div className="resource-slider-control">{diskControl}</div>
+        <div className="flex items-start gap-3">
+          <div className="h-8 w-[72px] shrink-0 font-medium leading-8 text-[rgba(0,0,0,0.88)]">
+            本地存储
+          </div>
+          <div className="min-w-0 flex-1">{diskControl}</div>
         </div>
       ) : null}
     </div>

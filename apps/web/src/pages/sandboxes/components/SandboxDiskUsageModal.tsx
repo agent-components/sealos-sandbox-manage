@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { trpc } from '@/api/trpc';
+import { cn } from '@/lib/cn';
 import type { EphemeralDiskReport } from '@/modules/api/types';
-import '../sandbox-disk-usage.css';
 
 const POLL_MS = 8_000;
+
+const DISK_TABLE_GRID =
+  'grid grid-cols-[minmax(0,1fr)_110px_100px_88px] items-center gap-2 px-3';
 
 function formatBytes(bytes: number) {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
@@ -26,9 +29,9 @@ function formatDelta(delta: number) {
 }
 
 function deltaClass(delta: number) {
-  if (delta > 0) return 'is-up';
-  if (delta < 0) return 'is-down';
-  return 'is-flat';
+  if (delta > 0) return 'text-console-danger';
+  if (delta < 0) return 'text-console-accent';
+  return 'text-console-muted';
 }
 
 type DirectoryRow = {
@@ -137,25 +140,28 @@ export function SandboxDiskUsageModal({
 
   return createPortal(
     <div
-      className="sandbox-disk-usage-mask"
+      className="fixed inset-0 z-[1100] flex items-center justify-center bg-[rgba(7,14,20,0.72)] p-6 box-border"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className="sandbox-disk-usage-panel"
+        className="flex max-h-[min(820px,calc(100dvh-48px))] w-[min(720px,100%)] flex-col overflow-hidden border border-console-line bg-console-elevated font-console text-console-text shadow-[0_24px_64px_rgba(0,0,0,0.45)] rounded-[2px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sandbox-disk-usage-title"
       >
-        <header className="sandbox-disk-usage-header">
-          <h2 id="sandbox-disk-usage-title" className="sandbox-disk-usage-title">
+        <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-console-line bg-console-panel py-0 px-4">
+          <h2
+            id="sandbox-disk-usage-title"
+            className="m-0 text-[15px] font-semibold text-console-text"
+          >
             可写层占用 · {sandboxId}
           </h2>
           <button
             type="button"
-            className="sandbox-disk-usage-close"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-console-line bg-transparent p-0 text-lg leading-none text-console-muted rounded-[2px] hover:border-console-muted hover:text-console-text"
             aria-label="关闭"
             onClick={onClose}
           >
@@ -163,17 +169,21 @@ export function SandboxDiskUsageModal({
           </button>
         </header>
 
-        <div className="sandbox-disk-usage-body">
-          <p className="sandbox-disk-usage-lead">
+        <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto p-4">
+          <p className="m-0 text-xs leading-[1.6] text-console-muted">
             只看镜像之上的可写层（不是目录映射 PVC）。Sealos 不允许这层超过 100
             MB，超出后容器可能被清掉。适合容器异常且怀疑装包撑爆临时盘时排查。打开后每
             8 秒检查一次，关闭即停止。
           </p>
 
-          {error ? <div className="sandbox-disk-usage-alert">{error}</div> : null}
+          {error ? (
+            <div className="border border-console-danger bg-[rgba(232,131,111,0.1)] py-2.5 px-3 text-xs leading-normal text-console-danger rounded-[2px]">
+              {error}
+            </div>
+          ) : null}
 
-          <div className="sandbox-disk-usage-summary">
-            <span className="sandbox-disk-usage-metric">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+            <span className="font-console-mono text-base font-semibold text-console-text">
               {report
                 ? `${formatBytes(used)} / ${formatBytes(limit)}`
                 : error
@@ -181,12 +191,14 @@ export function SandboxDiskUsageModal({
                   : '检查中…'}
             </span>
             {usedDelta !== null ? (
-              <span className={`sandbox-disk-usage-delta ${deltaClass(usedDelta)}`}>
+              <span className={cn('font-console-mono text-xs', deltaClass(usedDelta))}>
                 {formatDelta(usedDelta)}
               </span>
             ) : null}
             {report ? (
-              <span className={`sandbox-disk-usage-meta${over ? ' is-over' : ''}`}>
+              <span
+                className={cn('text-xs text-console-muted', over && 'text-console-danger')}
+              >
                 {over ? '已超出上限' : '未超出'}
                 {report.checkedAt ? ` · ${formatTime(report.checkedAt)}` : ''}
                 {loading ? ' · 正在刷新' : ''}
@@ -194,61 +206,81 @@ export function SandboxDiskUsageModal({
             ) : null}
           </div>
 
-          <div className="sandbox-disk-usage-bar" aria-hidden>
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-[rgba(169,184,193,0.16)]"
+            aria-hidden
+          >
             <div
-              className={`sandbox-disk-usage-bar-fill${over ? ' is-over' : ''}`}
+              className={cn(
+                'h-full rounded-[inherit] bg-console-accent transition-[width] duration-200 ease-in-out',
+                over && 'bg-console-danger',
+              )}
               style={{ width: `${report ? percent : 0}%` }}
             />
           </div>
 
           {report && report.usageSource === 'kubelet' ? (
-            <p className="sandbox-disk-usage-note">
+            <p className="m-0 text-[11px] leading-[1.55] text-console-placeholder">
               可写层 {formatBytes(report.writableBytes ?? 0)}
               {report.logBytes ? `，容器日志 ${formatBytes(report.logBytes)}` : ''}
               。目录是 overlay 上层从 entrypoint 启动后新增的磁盘占用，不含镜像原有内容和挂载卷。
             </p>
           ) : report ? (
-            <p className="sandbox-disk-usage-note">
+            <p className="m-0 text-[11px] leading-[1.55] text-console-placeholder">
               节点没有返回可写层统计。上面的数字是 overlay 上层从 entrypoint
               启动后的磁盘占用，不含镜像原有内容和挂载卷。
             </p>
           ) : null}
 
           {report?.detail ? (
-            <div className="sandbox-disk-usage-alert is-warn">{report.detail}</div>
+            <div className="border border-[#d4a04a] bg-[rgba(212,160,74,0.1)] py-2.5 px-3 text-xs leading-normal text-[#e2c07a] rounded-[2px]">
+              {report.detail}
+            </div>
           ) : null}
 
-          <div className="sandbox-disk-usage-table">
-            <div className="sandbox-disk-usage-thead">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden border border-console-line bg-console-panel rounded-[2px]">
+            <div
+              className={`h-9 shrink-0 border-b border-console-line text-xs text-console-muted ${DISK_TABLE_GRID}`}
+            >
               <span>目录</span>
-              <span className="sandbox-disk-usage-num">大小</span>
-              <span className="sandbox-disk-usage-num">较上次</span>
-              <span className="sandbox-disk-usage-num">占上限</span>
+              <span className="text-right font-console-mono">大小</span>
+              <span className="text-right font-console-mono">较上次</span>
+              <span className="text-right font-console-mono">占上限</span>
             </div>
-            <div className="sandbox-disk-usage-rows">
+            <div className="min-h-0 flex-1 overflow-auto">
               {loading && !report ? (
-                <div className="sandbox-disk-usage-empty">检查中…</div>
+                <div className="flex min-h-[140px] items-center justify-center text-[13px] text-console-muted">
+                  检查中…
+                </div>
               ) : rows.length === 0 ? (
-                <div className="sandbox-disk-usage-empty">
+                <div className="flex min-h-[140px] items-center justify-center text-[13px] text-console-muted">
                   {report ? 'overlay 上层还没有新增占用' : '检查中…'}
                 </div>
               ) : (
                 rows.map((row) => (
-                  <div key={row.path} className="sandbox-disk-usage-row">
-                    <span className="sandbox-disk-usage-path" title={row.path}>
+                  <div
+                    key={row.path}
+                    className={`min-h-10 border-b border-[rgba(49,77,94,0.55)] text-xs text-console-text last:border-b-0 ${DISK_TABLE_GRID}`}
+                  >
+                    <span
+                      className="overflow-hidden font-console-mono text-ellipsis whitespace-nowrap text-console-text"
+                      title={row.path}
+                    >
                       {row.path}
                     </span>
-                    <span className="sandbox-disk-usage-num">{formatBytes(row.bytes)}</span>
-                    <span className="sandbox-disk-usage-num">
+                    <span className="text-right font-console-mono text-console-muted">
+                      {formatBytes(row.bytes)}
+                    </span>
+                    <span className="text-right font-console-mono text-console-muted">
                       {row.delta === null ? (
                         '—'
                       ) : (
-                        <span className={`sandbox-disk-usage-delta ${deltaClass(row.delta)}`}>
+                        <span className={cn('font-console-mono text-xs', deltaClass(row.delta))}>
                           {formatDelta(row.delta)}
                         </span>
                       )}
                     </span>
-                    <span className="sandbox-disk-usage-num">
+                    <span className="text-right font-console-mono text-console-muted">
                       {`${Math.round((row.bytes / limit) * 1000) / 10}%`}
                     </span>
                   </div>

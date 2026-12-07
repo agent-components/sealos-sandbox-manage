@@ -11,7 +11,11 @@ import type { CreateTemplateBody } from '@/modules/api/types';
 import { memoryLabel } from "@/modules/sealos/resources";
 import type { Template } from "@/modules/template/schema";
 
+import { cn } from "@/lib/cn";
 import type { TemplateFilters } from '../config/filters';
+
+const templateCardClass =
+  "box-border flex h-full w-full min-w-0 cursor-pointer flex-col gap-3 overflow-hidden rounded-xl border border-[#e6e6e6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] duration-200 ease-in-out hover:border-[#91caff] hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)]";
 
 /** 用列表里已有的模板数据组创建请求，不传 ID，由服务端生成新 ID。 */
 function templateCopyBody(record: Template): CreateTemplateBody {
@@ -127,8 +131,7 @@ function TemplateCard({
       onKeyDown={(event) => {
         if (mine && event.key === "Enter") ctx.showFloat("editor", record);
       }}
-      className="template-card"
-      style={mine ? undefined : { cursor: "default" }}
+      className={cn(templateCardClass, !mine && "cursor-default")}
     >
       <Flex align="flex-start" gap={12}>
         <span

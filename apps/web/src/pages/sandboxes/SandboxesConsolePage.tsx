@@ -7,7 +7,9 @@ import { CreateSandboxConsole } from './components/CreateSandboxConsole';
 import { SandboxDetailConsole } from './components/SandboxDetailConsole';
 import { SandboxesConsolePagination } from './components/SandboxesConsolePagination';
 import { SandboxStatusPill } from './components/SandboxStatusPill';
-import './sandboxes-console.css';
+
+const SANDBOX_TABLE_GRID =
+  'grid grid-cols-[minmax(148px,1.15fr)_96px_minmax(110px,0.8fr)_minmax(140px,0.95fr)_124px_124px_88px] items-center gap-3 px-4 max-[1280px]:grid-cols-[minmax(100px,1.15fr)_76px_minmax(52px,0.5fr)_minmax(88px,0.85fr)_108px_72px] max-[1280px]:gap-2.5';
 
 const PAGE_SIZE = 10;
 const REFRESH_MS = 5000;
@@ -216,15 +218,19 @@ export function SandboxesConsolePage({
   }
 
   return (
-    <div className="sandboxes-console">
-      <header className="sandboxes-console-header">
-        <div className="sandboxes-console-header-copy">
-          <h1>沙箱</h1>
-          <p>根据模板创建和管理沙箱。</p>
+    <div className="flex min-h-full flex-col gap-5">
+      <header className="flex items-start justify-between gap-6">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <h1 className="m-0 text-[22px] font-semibold tracking-[-0.3px] leading-[1.15] text-console-text">
+            沙箱
+          </h1>
+          <p className="m-0 text-[13px] leading-[1.55] text-console-muted">
+            根据模板创建和管理沙箱。
+          </p>
         </div>
         <button
           type="button"
-          className="sandboxes-console-create"
+          className="h-9 shrink-0 cursor-pointer border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-bg rounded-[2px] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-[0.55] disabled:brightness-100"
           onClick={() => openCreate()}
         >
           创建沙箱
@@ -232,7 +238,10 @@ export function SandboxesConsolePage({
       </header>
 
       {successBanner ? (
-        <div className="sandboxes-console-banner" role="status">
+        <div
+          className="flex min-h-10 items-center gap-2.5 border border-console-accent bg-console-faint py-0 px-3 text-[13px] text-console-accent rounded-[2px] [&_svg]:shrink-0"
+          role="status"
+        >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
             <path
               d="M13.33 4L6 11.33L2.67 8"
@@ -246,19 +255,21 @@ export function SandboxesConsolePage({
         </div>
       ) : null}
 
-      <div className="sandboxes-console-filters">
-        <label className="sandboxes-console-filter sandboxes-console-filter-name">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <label className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>名称</span>
           <input
-            className="sandboxes-console-search"
+            className="h-9 w-[180px] border border-console-line bg-console-panel py-0 px-3 font-console-mono text-[13px] text-console-text outline-none box-border rounded-[2px] placeholder:font-console placeholder:text-console-placeholder hover:border-console-muted focus:border-console-accent"
             value={nameInput}
             placeholder="搜索名称"
             onChange={(event) => setNameInput(event.target.value)}
           />
         </label>
-        <label className="sandboxes-console-filter sandboxes-console-filter-state">
+        <label className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>状态</span>
           <ConsoleSelect
+            className="w-[148px]"
+            triggerClassName="h-9 min-h-9"
             value={stateFilter}
             options={STATE_OPTIONS}
             placeholder="全部状态"
@@ -268,9 +279,11 @@ export function SandboxesConsolePage({
             }}
           />
         </label>
-        <label className="sandboxes-console-filter sandboxes-console-filter-template">
+        <label className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>模板</span>
           <ConsoleSelect
+            className="w-[200px]"
+            triggerClassName="h-9 min-h-9"
             value={templateId}
             options={templateOptions}
             placeholder="全部模板"
@@ -280,9 +293,10 @@ export function SandboxesConsolePage({
             }}
           />
         </label>
-        <label className="sandboxes-console-filter sandboxes-console-filter-tags">
+        <label className="flex min-w-0 flex-[1_1_280px] items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>标签</span>
           <ConsoleTagInput
+            className="h-auto min-h-9 min-w-[220px] flex-[1_1_auto] w-full py-1"
             value={filterTags}
             placeholder="输入标签后回车"
             onChange={(next) => {
@@ -293,23 +307,32 @@ export function SandboxesConsolePage({
         </label>
       </div>
 
-      <section className="sandboxes-console-table" aria-label="沙箱列表">
-        <div className="sandboxes-console-thead">
+      <section
+        className="flex flex-col overflow-hidden border border-console-line bg-transparent rounded-[2px]"
+        aria-label="沙箱列表"
+      >
+        <div
+          className={`h-8 border-b border-console-line text-[11px] text-console-muted ${SANDBOX_TABLE_GRID}`}
+        >
           <span>名称</span>
           <span>状态</span>
           <span>标签</span>
           <span>模板</span>
-          <span className="sandboxes-console-col-created">创建时间</span>
-          <span className="sandboxes-console-col-active">上次活跃</span>
-          <span className="sandboxes-console-col-actions">操作</span>
+          <span className="max-[1280px]:hidden">创建时间</span>
+          <span>上次活跃</span>
+          <span className="flex items-center justify-end gap-3 max-[1280px]:gap-2">操作</span>
         </div>
 
         {loading && rows.length === 0 ? (
-          <div className="sandboxes-console-loading">加载中…</div>
+          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+            加载中…
+          </div>
         ) : error && rows.length === 0 ? (
-          <div className="sandboxes-console-empty">{error}</div>
+          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+            {error}
+          </div>
         ) : rows.length === 0 ? (
-          <div className="sandboxes-console-empty">
+          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
             {filtering ? '没有符合筛选条件的沙箱。' : '暂无沙箱，点击右上角创建。'}
           </div>
         ) : (
@@ -320,48 +343,60 @@ export function SandboxesConsolePage({
               ? templateNames[templateId] || templateId
               : '—';
             return (
-              <div key={item.id} className="sandboxes-console-row">
-                <div className="sandboxes-console-name">
-                  <span className="sandboxes-console-name-primary">{title}</span>
-                  <span className="sandboxes-console-name-secondary">{item.id}</span>
+              <div
+                key={item.id}
+                className={`min-h-[52px] border-b border-console-line last:border-b-0 ${SANDBOX_TABLE_GRID}`}
+              >
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="overflow-hidden font-console-mono text-[13px] text-ellipsis whitespace-nowrap text-console-text">
+                    {title}
+                  </span>
+                  <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
+                    {item.id}
+                  </span>
                 </div>
                 <div>
                   <SandboxStatusPill state={item.state} />
                 </div>
-                <div className="sandboxes-console-tags">
+                <div className="flex min-w-0 flex-wrap gap-1.5">
                   {item.tags.length > 0 ? (
                     item.tags.map((tag) => (
-                      <span key={tag} className="sandboxes-console-tag">
+                      <span
+                        key={tag}
+                        className="inline-flex h-5 items-center border border-console-line bg-console-panel py-0 px-2 text-[11px] whitespace-nowrap text-console-text rounded-[2px]"
+                      >
                         {tag}
                       </span>
                     ))
                   ) : (
-                    <span className="sandboxes-console-tag-empty">—</span>
+                    <span className="text-xs text-console-muted">—</span>
                   )}
                 </div>
-                <div className="sandboxes-console-template">
-                  <span className="sandboxes-console-template-name">{templateName}</span>
-                  <span className="sandboxes-console-template-id">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="overflow-hidden text-xs text-ellipsis whitespace-nowrap text-console-text">
+                    {templateName}
+                  </span>
+                  <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
                     {templateId || '—'}
                   </span>
                 </div>
-                <div className="sandboxes-console-time sandboxes-console-col-created">
+                <div className="text-xs whitespace-nowrap text-console-muted max-[1280px]:hidden">
                   {formatCreatedAt(item.createdAt)}
                 </div>
-                <div className="sandboxes-console-time sandboxes-console-col-active">
+                <div className="text-xs whitespace-nowrap text-console-muted">
                   {formatCreatedAt(item.lastActivityAt)}
                 </div>
-                <div className="sandboxes-console-col-actions">
+                <div className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
                   <button
                     type="button"
-                    className="sandboxes-console-link"
+                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-muted hover:text-console-text"
                     onClick={() => openDetail(item.id, 'diagnose')}
                   >
                     排查
                   </button>
                   <button
                     type="button"
-                    className="sandboxes-console-enter"
+                    className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
                     onClick={() => openDetail(item.id)}
                   >
                     进入

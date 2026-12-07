@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { App, Typography } from "antd";
 import { ProDrawer } from "listpage-components/ProDrawer";
 import { trpc } from '@/api/trpc';
+import { cn } from "@/lib/cn";
 import { formatTime, sandboxIdOf } from '../types';
+
+const shellBlockClass =
+  "mt-2 max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-lg bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]";
 
 const ARG_ORDER = [
   "pattern",
@@ -159,12 +163,12 @@ function LogBody({ detail }: { detail: CallLogDetail }) {
       <div>
         <Typography.Text type="secondary">参数</Typography.Text>
         {args.kind === "command" ? (
-          <pre className="sandbox-shell-block">
-            <span className="sandbox-shell-prompt">$ </span>
+          <pre className={shellBlockClass}>
+            <span className="select-none text-[#6a9955]">$ </span>
             {args.text}
           </pre>
         ) : args.text ? (
-          <pre className="sandbox-shell-block">{args.text}</pre>
+          <pre className={shellBlockClass}>{args.text}</pre>
         ) : (
           <Typography.Paragraph type="secondary" style={{ margin: "8px 0 0" }}>
             {emptyArgs}
@@ -174,7 +178,12 @@ function LogBody({ detail }: { detail: CallLogDetail }) {
       <div>
         <Typography.Text type="secondary">结果</Typography.Text>
         {result.text ? (
-          <pre className={result.failed ? "sandbox-shell-block is-error" : "sandbox-shell-block"}>
+          <pre
+            className={cn(
+              shellBlockClass,
+              result.failed && "bg-[#2a1d1d] text-[#f2c1c1]",
+            )}
+          >
             {result.text}
           </pre>
         ) : (
