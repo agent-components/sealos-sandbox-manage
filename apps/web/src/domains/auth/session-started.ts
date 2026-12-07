@@ -41,11 +41,3 @@ export function getSessionDurationParts(startedAt: number, now = Date.now()) {
   const minutes = totalMinutes % 60;
   return { hours, minutes };
 }
-
-export function formatSessionDuration(
-  startedAt: number,
-  now = Date.now()
-): string {
-  const { hours, minutes } = getSessionDurationParts(startedAt, now);
-  return `会话 ${hours} 小时 ${minutes} 分`;
-}

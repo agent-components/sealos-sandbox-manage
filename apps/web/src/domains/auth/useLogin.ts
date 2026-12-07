@@ -125,10 +125,6 @@ export function useLogin() {
     setPending(false);
   }
 
-  function updateSession(patch: Partial<Session>) {
-    setSession((current) => (current ? { ...current, ...patch } : current));
-  }
-
   return {
     session,
     error,
@@ -137,6 +133,5 @@ export function useLogin() {
     ready,
     login,
     logout,
-    updateSession,
   };
 }

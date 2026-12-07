@@ -31,7 +31,7 @@ src/
 - `shared/ui` 引用具体页面路径
 - 把页面业务备注直接渲染到 DOM（见仓库 UI 规则）
 
-本应用为独立控制台，不再作为 Harness iframe 子应用；已移除 `listpage-components` 与 embedded 双模式。
+本应用为独立控制台（非 Harness iframe 子应用）。模块请用 `@/` 直达具体文件，不要依赖 barrel `index.ts`。
 
 ## 路径别名
 
@@ -65,7 +65,7 @@ Console 表单样式与字段走 `shared/ui/console/form-styles` + `ConsoleFormF
 2. `helpers.ts` / `model.ts`：纯函数与表单 model
 3. `useXxx.ts(x)`：状态、请求、副作用
 4. `sections/` 或 `components/`：分区 / Tab UI
-5. 原路径继续 export 公共组件，避免打断引用
+5. 入口文件继续从原路径 export，避免打断引用
 
 ## 新增代码指引
 

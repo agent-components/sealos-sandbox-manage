@@ -5,7 +5,6 @@ import { McpConnectModal } from "@/app/components/McpConnectModal";
 import { useLogin } from "@/domains/auth/useLogin";
 import {
   ConsoleLayout,
-  ConsolePlaceholder,
   consoleMenuKeyFromPath,
   CONSOLE_HOME_KEY,
   type ConsoleMenuKey,
@@ -133,46 +132,49 @@ export function Shell() {
     );
   }
 
+  const openCreateSandbox = (templateId: string) => {
+    setPendingSandboxCreate({ templateId });
+    navigateConsole("sandboxes");
+  };
+
   let consoleContent: ReactNode;
-  if (menuKey === "overview") {
-    consoleContent = (
-      <OverviewPage
-        onNavigate={navigateConsole}
-        onCreateSandbox={(templateId) => {
-          setPendingSandboxCreate({ templateId });
-          navigateConsole("sandboxes");
-        }}
-      />
-    );
-  } else if (menuKey === "sandboxes") {
-    consoleContent = (
-      <SandboxesConsolePage
-        initialViewSandboxId={openSandboxViewId}
-        initialCreate={pendingSandboxCreate}
-        onConsumedInitialView={() => setOpenSandboxViewId(null)}
-        onConsumedInitialCreate={() => setPendingSandboxCreate(null)}
-        onNavigateTemplates={() => navigateConsole("templates")}
-      />
-    );
-  } else if (menuKey === "templates") {
-    consoleContent = <TemplatesConsolePage />;
-  } else if (menuKey === "billing") {
-    consoleContent = <BillingConsolePage />;
-  } else if (menuKey === "settings") {
-    consoleContent =
-      session.role === "ADMIN" ? (
-        <SystemSettingsPage />
-      ) : (
+  switch (menuKey) {
+    case "overview":
+      consoleContent = (
         <OverviewPage
           onNavigate={navigateConsole}
-          onCreateSandbox={(templateId) => {
-            setPendingSandboxCreate({ templateId });
-            navigateConsole("sandboxes");
-          }}
+          onCreateSandbox={openCreateSandbox}
         />
       );
-  } else {
-    consoleContent = <ConsolePlaceholder activeKey={menuKey} />;
+      break;
+    case "sandboxes":
+      consoleContent = (
+        <SandboxesConsolePage
+          initialViewSandboxId={openSandboxViewId}
+          initialCreate={pendingSandboxCreate}
+          onConsumedInitialView={() => setOpenSandboxViewId(null)}
+          onConsumedInitialCreate={() => setPendingSandboxCreate(null)}
+          onNavigateTemplates={() => navigateConsole("templates")}
+        />
+      );
+      break;
+    case "templates":
+      consoleContent = <TemplatesConsolePage />;
+      break;
+    case "billing":
+      consoleContent = <BillingConsolePage />;
+      break;
+    case "settings":
+      consoleContent =
+        session.role === "ADMIN" ? (
+          <SystemSettingsPage />
+        ) : (
+          <OverviewPage
+            onNavigate={navigateConsole}
+            onCreateSandbox={openCreateSandbox}
+          />
+        );
+      break;
   }
 
   return (

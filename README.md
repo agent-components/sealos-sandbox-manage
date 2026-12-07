@@ -8,15 +8,15 @@ apps/server       tRPC + OpenAPI（开发端口 3000）
 packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 ```
 
-控制台走 tRPC。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。登录会话写在 `public.users`。
+控制台走 tRPC，独立登录（账号密码）。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。登录会话写在 `public.users`。
 
-作为 Harness 子应用时需配置 `HARNESS_ORIGIN` 与 `HARNESS_COMPONENT_ID`：
+可选对接 Harness（服务端能力，控制台不再作为 iframe 子应用）：
 
-- 嵌入页：iframe 带 `harness_sso` / `theme`，组件向宿主 `POST /api/sso/exchange` 兑票，并校验返回的 `componentId` 与本组件一致
-- 宿主主动调 OpenAPI：宿主 `POST {本组件}/api/auth/sso` 换短期会话，再带 `Authorization: Bearer` 调 `/api/openapi/*`
+- 宿主主动调 OpenAPI：`POST {本组件}/api/auth/sso` 换短期会话，再带 `Authorization: Bearer` 调 `/api/openapi/*`
 - 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
+- 配置项：`HARNESS_ORIGIN`、`HARNESS_COMPONENT_ID`（仅服务端校验需要时配置）
 
-独立运行可不配 `HARNESS_ORIGIN`，仍用账号密码登录。需要本服务自己对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具的目标沙箱统一用普通参数 `sandbox_id` 指定（不使用请求头），认证为该用户 `public.users.token` 的 `Authorization: Bearer`。控制台的“接入 MCP”入口同样跟随该开关，嵌入与独立模式都会显示。嵌入 Harness 时由宿主调用工具，同样传参数 `sandbox_id`，并保持 `MCP_ENABLED` 关闭。
+需要本服务对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为该用户 `public.users.token` 的 `Authorization: Bearer`。控制台「接入 MCP」入口跟随该开关。
 
 ## 环境要求
 
@@ -33,7 +33,6 @@ cd sealos-sandbox-manage
 cp apps/server/.env.example apps/server/.env
 cp packages/prisma/.env.example packages/prisma/.env
 # 两个文件填同一个 DATABASE_URL；服务端还可填 MinIO（调用日志结果）
-# 嵌入 Harness 时再配 HARNESS_ORIGIN / HARNESS_COMPONENT_ID；独立运行可不配
 
 pnpm install
 pnpm db:init      # 建表并写入初始管理员 admin / admin123
@@ -56,9 +55,9 @@ node dist/server/main.js
 
 | 菜单     | 作用                                                 |
 | -------- | ---------------------------------------------------- |
-| 沙箱列表 | 创建、启停、详情、日志、磁盘                         |
-| 模板管理 | 镜像与默认规格                                       |
-| 调用日志 | OpenAPI 调用记录                                     |
+| 总览     | 统计、模板快捷入口、最近调用                         |
+| 沙箱     | 创建、启停、详情、桌面 / IDE、磁盘                   |
+| 模板     | 镜像与默认规格                                       |
 | 用量账单 | 左下角用户菜单                                       |
 | 系统设置 | 仅 ADMIN：顶栏齿轮。集群区域凭证与单价、日志保留天数 |
 

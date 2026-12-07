@@ -1,5 +1,4 @@
 import type { Sandbox, SandboxEnv } from "@/domains/sandbox/schema";
-import { mergeEnvWithTemplate } from "@/domains/sandbox/sync-from-template";
 import { assignStorageNames } from "@/domains/sealos/storage-name";
 import type { Template } from "@/domains/template/schema";
 

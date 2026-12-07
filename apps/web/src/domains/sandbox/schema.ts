@@ -49,8 +49,6 @@ export const TagsSchema = z
     return unique;
   });
 
-export type SandboxTags = z.infer<typeof TagsSchema>;
-
 /** 空闲自动关机的等待分钟数，至少 5 分钟 */
 export const IdleMinutesSchema = z
   .number()

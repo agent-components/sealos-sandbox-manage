@@ -5,14 +5,6 @@ import {
 } from "@/domains/sandbox/schema";
 import { sealosStorageName } from "@/domains/sealos/storage-name";
 
-const slugSchema = z
-  .string()
-  .min(1)
-  .max(48)
-  .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, {
-    message: "ID 只能包含小写字母、数字和连字符，且首尾为字母或数字",
-  });
-
 /** 对齐 Sealos CreatePortConfigSchema */
 export const TemplatePortSchema = z.object({
   number: z.number().int().min(1).max(65535),
@@ -50,13 +42,6 @@ export const TemplateConfigMapSchema = z.object({
     .string()
     .max(1024 * 512)
     .default(""),
-});
-
-/** 写入模板时的私有镜像账号（完整凭据） */
-export const TemplateImageRegistryWriteSchema = z.object({
-  username: z.string().min(1),
-  password: z.string().min(1),
-  serverAddress: z.string().min(1),
 });
 
 /**

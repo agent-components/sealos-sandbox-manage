@@ -7,7 +7,7 @@ export const consoleControlChrome = cn(
   "outline-none transition-[background-color,box-shadow]",
   spring,
   "hover:bg-black/[0.055]",
-  "dark:bg-white/[0.07] dark:hover:bg-white/[0.1]",
+  "dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
 );
 
 export const consoleControl = cn(
@@ -15,7 +15,7 @@ export const consoleControl = cn(
   "h-11 px-3.5 leading-none",
   "focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
   "dark:focus:bg-[#2c2c2e]",
-  "disabled:cursor-not-allowed disabled:opacity-60",
+  "disabled:cursor-not-allowed disabled:opacity-60"
 );
 
 export const consoleControlOpen =
@@ -25,19 +25,15 @@ export const consoleControlInvalid =
   "shadow-[inset_0_0_0_1px_var(--color-console-danger)] focus:shadow-[inset_0_0_0_1px_var(--color-console-danger),var(--shadow-console-focus-danger)]";
 
 /** 卡片表面：液态玻璃（backdrop-filter + 极弱边缘高光）。 */
-export const consoleSurface = cn(
-  "console-glass rounded-console-lg border-0",
-);
+export const consoleSurface = cn("console-glass rounded-console-lg border-0");
 
 /** 列表行底部分隔：inset hairline。 */
 export const consoleHairline =
   "shadow-[inset_0_-0.5px_0_0_var(--color-console-hairline)] last:shadow-none";
 
-export const consoleDivider = "h-px w-full bg-console-hairline";
-
 /** 弹出菜单：同玻璃材质，略强模糊感靠同一 token。 */
 export const consoleMenu = cn(
-  "console-glass rounded-console-md border-0 p-1.5",
+  "console-glass rounded-console-md border-0 p-1.5"
 );
 
 export const consoleGhostButton = cn(
@@ -48,7 +44,7 @@ export const consoleGhostButton = cn(
   "hover:bg-black/[0.06] active:scale-[0.98]",
   "dark:bg-white/[0.07] dark:hover:bg-white/[0.1]",
   "disabled:cursor-not-allowed disabled:opacity-60",
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent"
 );
 
 export const consoleLinkButton = cn(
@@ -56,7 +52,7 @@ export const consoleLinkButton = cn(
   "text-[15px] font-medium text-console-accent transition-[opacity,transform]",
   spring,
   "hover:opacity-75 active:scale-[0.98]",
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent"
 );
 
 /** 分区侧栏选中项。颜色必须分支互斥（cn 不做 tailwind-merge）。 */
@@ -70,6 +66,6 @@ export function consoleSectionNavItem(active: boolean) {
     "max-[960px]:m-0 max-[960px]:w-auto",
     active
       ? "bg-console-accent-muted font-semibold text-console-accent"
-      : "bg-transparent font-normal text-console-muted hover:bg-black/[0.04] hover:text-console-text dark:hover:bg-white/[0.06]",
+      : "bg-transparent font-normal text-console-muted hover:bg-black/[0.04] hover:text-console-text dark:hover:bg-white/[0.06]"
   );
 }

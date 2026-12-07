@@ -30,7 +30,3 @@ export function consoleMenuKeyFromPath(pathname: string): ConsoleMenuKey {
     ? key
     : CONSOLE_HOME_KEY;
 }
-
-export function consoleNavItem(key: ConsoleMenuKey): ConsoleNavItem {
-  return CONSOLE_PAGES.find((item) => item.key === key) ?? CONSOLE_PAGES[0];
-}

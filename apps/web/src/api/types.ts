@@ -1,15 +1,5 @@
-import type { Sandbox } from '@/domains/sandbox/schema';
-import type { ResourceSpec } from '@/domains/sealos/resources';
-import type { Template } from '@/domains/template/schema';
-
-export type SandboxUser = {
-  username: string;
-  displayName: string;
-  role: 'ADMIN' | 'USER';
-};
-
 export type RegionPublic = {
-  id: 'gzg' | 'hzh' | 'bja';
+  id: "gzg" | "hzh" | "bja";
   name: string;
   isDefault: boolean;
 };
@@ -22,7 +12,7 @@ export type BillingPrices = {
 };
 
 export type RegionAdmin = {
-  id: 'gzg' | 'hzh' | 'bja';
+  id: "gzg" | "hzh" | "bja";
   name: string;
   launchpadBase: string | null;
   configured: boolean;
@@ -30,32 +20,6 @@ export type RegionAdmin = {
   isDefault: boolean;
   prices: BillingPrices;
   updatedAt: string | null;
-};
-
-export type CreateSandboxBody = {
-  templateId: string;
-  regionId?: 'gzg' | 'hzh' | 'bja';
-  name?: string;
-  cpu?: number;
-  memoryGi?: number;
-  diskGi?: number;
-  env?: { name: string; value: string }[];
-  tags?: string[];
-  autoShutdown?: boolean;
-  idleMinutes?: number;
-};
-
-export type UpdateSandboxBody = Partial<ResourceSpec> & {
-  env?: { name: string; value: string }[];
-  tags?: string[];
-  autoShutdown?: boolean;
-  idleMinutes?: number;
-  applyTemplate?: boolean;
-};
-
-export type PageResult<T> = {
-  list: T[];
-  total: number;
 };
 
 export type BillingUsage = {
@@ -72,12 +36,12 @@ export type BillingUsage = {
 
 export type SandboxBillingRow = BillingUsage & {
   sandboxId: string;
-  regionId: 'gzg' | 'hzh' | 'bja';
+  regionId: "gzg" | "hzh" | "bja";
   regionName: string;
 };
 
 export type RegionBillingGroup = BillingUsage & {
-  regionId: 'gzg' | 'hzh' | 'bja';
+  regionId: "gzg" | "hzh" | "bja";
   regionName: string;
   sandboxes: SandboxBillingRow[];
 };
@@ -89,36 +53,13 @@ export type BillingReport = {
   regions: RegionBillingGroup[];
 };
 
-export type CreateTemplateBody = Omit<
-  Template,
-  'id' | 'createdAt' | 'updatedAt' | 'owner' | 'sandboxCount'
-> & { id?: string };
-
-export type UpdateTemplateBody = Partial<Omit<CreateTemplateBody, 'id'>>;
-
-export type SystemSettings = {
-  logRetentionDays: number | null;
-  updatedAt: string | null;
-};
-
 export type EphemeralDiskReport = {
   limitBytes: number;
   usedBytes: number;
   writableBytes: number | null;
   logBytes: number | null;
-  usageSource: 'kubelet' | 'files';
+  usageSource: "kubelet" | "files";
   directories: { path: string; bytes: number }[];
-  checkedAt: string;
-  detail: string | null;
-};
-
-export type StorageUsageReport = {
-  items: Array<{
-    path: string;
-    usedBytes: number | null;
-    totalBytes: number | null;
-    error: string | null;
-  }>;
   checkedAt: string;
   detail: string | null;
 };
@@ -127,7 +68,7 @@ export type CallLogRow = {
   id: string;
   username?: string;
   sandboxId: string;
-  channel?: 'mcp' | 'rest';
+  channel?: "mcp" | "rest";
   operation: string;
   method: string;
   path: string;
@@ -141,5 +82,3 @@ export type CallLogRow = {
   durationMs: number;
   createdAt: string;
 };
-
-export type { Sandbox, Template };

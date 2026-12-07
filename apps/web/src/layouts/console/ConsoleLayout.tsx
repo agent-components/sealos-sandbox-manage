@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ConsolePlaceholder } from "./ConsolePlaceholder";
 import { ConsoleSidebar, type ConsoleProfileItem } from "./ConsoleSidebar";
 import type { ConsoleMenuKey } from "./nav";
 
@@ -11,7 +10,7 @@ type ConsoleLayoutProps = {
   onOpenSystemSettings?: () => void;
   onNavigate: (key: ConsoleMenuKey) => void;
   onLogout: () => void;
-  children?: ReactNode;
+  children: ReactNode;
 };
 
 export function ConsoleLayout({
@@ -35,7 +34,7 @@ export function ConsoleLayout({
         onLogout={onLogout}
       />
       <main className="relative z-[1] min-h-0 min-w-0 overflow-auto bg-console-bg px-8 pt-8 pb-10">
-        {children ?? <ConsolePlaceholder activeKey={activeKey} />}
+        {children}
       </main>
     </div>
   );
