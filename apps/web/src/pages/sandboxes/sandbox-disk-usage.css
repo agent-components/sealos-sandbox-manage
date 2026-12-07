@@ -1,0 +1,231 @@
+.sandbox-disk-usage-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(7, 14, 20, 0.72);
+  box-sizing: border-box;
+}
+
+.sandbox-disk-usage-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: min(820px, calc(100dvh - 48px));
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  background: var(--console-elevated, #14222e);
+  color: var(--console-text, #f3f8fa);
+  font-family: var(--console-sans, "Noto Sans SC", "PingFang SC", sans-serif);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.sandbox-disk-usage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--console-line, #314d5e);
+  background: var(--console-panel, #152531);
+}
+
+.sandbox-disk-usage-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--console-text, #f3f8fa);
+}
+
+.sandbox-disk-usage-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--console-muted, #a9b8c1);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sandbox-disk-usage-close:hover {
+  border-color: var(--console-muted, #a9b8c1);
+  color: var(--console-text, #f3f8fa);
+}
+
+.sandbox-disk-usage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+}
+
+.sandbox-disk-usage-lead {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--console-muted, #a9b8c1);
+}
+
+.sandbox-disk-usage-alert {
+  padding: 10px 12px;
+  border: 1px solid var(--console-danger, #e8836f);
+  border-radius: 2px;
+  background: rgba(232, 131, 111, 0.1);
+  color: var(--console-danger, #e8836f);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sandbox-disk-usage-alert.is-warn {
+  border-color: #d4a04a;
+  background: rgba(212, 160, 74, 0.1);
+  color: #e2c07a;
+}
+
+.sandbox-disk-usage-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.sandbox-disk-usage-metric {
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--console-text, #f3f8fa);
+}
+
+.sandbox-disk-usage-delta {
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.sandbox-disk-usage-delta.is-up {
+  color: var(--console-danger, #e8836f);
+}
+
+.sandbox-disk-usage-delta.is-down {
+  color: var(--console-accent, #45d6c5);
+}
+
+.sandbox-disk-usage-delta.is-flat {
+  color: var(--console-muted, #a9b8c1);
+}
+
+.sandbox-disk-usage-meta {
+  font-size: 12px;
+  color: var(--console-muted, #a9b8c1);
+}
+
+.sandbox-disk-usage-meta.is-over {
+  color: var(--console-danger, #e8836f);
+}
+
+.sandbox-disk-usage-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(169, 184, 193, 0.16);
+}
+
+.sandbox-disk-usage-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--console-accent, #45d6c5);
+  transition: width 0.2s ease;
+}
+
+.sandbox-disk-usage-bar-fill.is-over {
+  background: var(--console-danger, #e8836f);
+}
+
+.sandbox-disk-usage-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--console-placeholder, #7d909b);
+}
+
+.sandbox-disk-usage-table {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  background: var(--console-panel, #152531);
+  overflow: hidden;
+}
+
+.sandbox-disk-usage-thead,
+.sandbox-disk-usage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 100px 88px;
+  gap: 8px;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.sandbox-disk-usage-thead {
+  flex-shrink: 0;
+  height: 36px;
+  border-bottom: 1px solid var(--console-line, #314d5e);
+  color: var(--console-muted, #a9b8c1);
+  font-size: 12px;
+}
+
+.sandbox-disk-usage-rows {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.sandbox-disk-usage-row {
+  min-height: 40px;
+  border-bottom: 1px solid rgba(49, 77, 94, 0.55);
+  color: var(--console-text, #f3f8fa);
+  font-size: 12px;
+}
+
+.sandbox-disk-usage-row:last-child {
+  border-bottom: 0;
+}
+
+.sandbox-disk-usage-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  color: var(--console-text, #f3f8fa);
+}
+
+.sandbox-disk-usage-num {
+  text-align: right;
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  color: var(--console-muted, #a9b8c1);
+}
+
+.sandbox-disk-usage-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  color: var(--console-muted, #a9b8c1);
+  font-size: 13px;
+}

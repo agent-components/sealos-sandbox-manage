@@ -105,16 +105,15 @@ function parseScan(stdout: string): {
 }
 
 export async function inspectEphemeralDisk(
-  id: string,
-  req: Request,
+  id: string
 ): Promise<EphemeralDiskReport> {
-  await requireUser(req);
+  await requireUser();
   const target = await resolveRunningSandbox(id);
   const [usage, scan] = await Promise.all([
     readContainerEphemeralUsage(
       target.kubeconfig,
       target.pod,
-      target.container,
+      target.container
     ).catch(() => null),
     execInPod(target.kubeconfig, {
       pod: target.pod,
@@ -129,9 +128,7 @@ export async function inspectEphemeralDisk(
   const logBytes = usage?.logBytes ?? null;
   const usageSource = kubeletWritable === null ? "files" : "kubelet";
   const usedBytes =
-    kubeletWritable === null
-      ? parsed.total
-      : kubeletWritable + (logBytes ?? 0);
+    kubeletWritable === null ? parsed.total : kubeletWritable + (logBytes ?? 0);
 
   let detail: string | null = null;
   if (parsed.unsupported) {

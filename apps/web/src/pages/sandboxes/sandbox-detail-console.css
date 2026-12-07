@@ -461,11 +461,17 @@
   background: var(--sdc-panel);
 }
 
+.sandbox-detail-console-diagnose-item .sandbox-detail-console-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .sandbox-detail-console-diagnose-copy {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  flex: 1;
 }
 
 .sandbox-detail-console-diagnose-title {

@@ -538,7 +538,7 @@ export async function getEphemeralDisk(
   id: string
 ) {
   bindBearerToken(token);
-  return inspectEphemeralDisk(id, new Request("http://boat.local/"));
+  return inspectEphemeralDisk(id);
 }
 
 export async function getStorageUsage(

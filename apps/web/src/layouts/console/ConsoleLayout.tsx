@@ -10,6 +10,7 @@ type ConsoleLayoutProps = {
   username: string;
   displayName?: string;
   profileItems?: ConsoleProfileItem[];
+  onOpenSystemSettings?: () => void;
   onNavigate: (key: ConsoleMenuKey) => void;
   onLogout: () => void;
   children?: ReactNode;
@@ -20,6 +21,7 @@ export function ConsoleLayout({
   username,
   displayName,
   profileItems,
+  onOpenSystemSettings,
   onNavigate,
   onLogout,
   children,
@@ -41,6 +43,7 @@ export function ConsoleLayout({
           activeKey={activeKey}
           username={displayName || username}
           profileItems={profileItems}
+          onOpenSystemSettings={onOpenSystemSettings}
           onLogout={onLogout}
         />
         <main className="console-content">

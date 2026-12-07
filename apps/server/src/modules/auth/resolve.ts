@@ -7,19 +7,18 @@ import {
   type RegionCredentials,
 } from "../sealos/regions";
 
+/**
+ * 请求级鉴权上下文。
+ *
+ * 写入：只能通过 bindAuthRequest / bindBearerToken。
+ * 读取：requireUser / optionalUser / requireSessionUser / requireAdmin 只读 ALS，
+ * 不再接受 Request 参数，避免 `requireUser(new Request(...))` 冲掉登录态。
+ */
 const authRequest = new AsyncLocalStorage<Request>();
 
-/** 让同一次请求里后续的鉴权调用能读到 Authorization，而不必层层传递 Request。 */
+/** 显式绑定本请求的鉴权上下文。业务代码不要再传 Request 给 require*。 */
 export function bindAuthRequest(req: Request) {
   authRequest.enterWith(req);
-}
-
-function requestOf(req?: Request): Request | null {
-  if (req) {
-    bindAuthRequest(req);
-    return req;
-  }
-  return authRequest.getStore() ?? null;
 }
 
 function bearerToken(header: string | null): string | null {
@@ -28,8 +27,8 @@ function bearerToken(header: string | null): string | null {
   return match?.[1] ?? null;
 }
 
-function tokenFrom(req?: Request): string | null {
-  const current = requestOf(req);
+function tokenFromStore(): string | null {
+  const current = authRequest.getStore() ?? null;
   if (!current) return null;
   return bearerToken(current.headers.get("authorization"));
 }
@@ -45,7 +44,7 @@ export async function resolveDefaultRegion(): Promise<RegionCredentials> {
 }
 
 export async function resolveSandboxRegion(
-  sandboxId: string,
+  sandboxId: string
 ): Promise<RegionCredentials> {
   return resolveRegionForSandbox(sandboxId);
 }
@@ -54,10 +53,10 @@ export type RequestUser = PublicUser;
 
 /**
  * 要求已登录的平台用户：`Authorization: Bearer <users.token>`。
- * 令牌、账单、调用日志走这条路径。
+ * 令牌、账单、调用日志走这条路径。只读 ALS，不接受 Request。
  */
-export async function requireSessionUser(req?: Request): Promise<PublicUser> {
-  const secret = tokenFrom(req);
+export async function requireSessionUser(): Promise<PublicUser> {
+  const secret = tokenFromStore();
   if (!secret) throw new AuthError("请先登录");
   const session = await findUserByToken(secret);
   if (!session) throw new AuthError("请先登录");
@@ -65,8 +64,8 @@ export async function requireSessionUser(req?: Request): Promise<PublicUser> {
 }
 
 /** 要求系统管理员（public.users.role = ADMIN）。 */
-export async function requireAdmin(req?: Request): Promise<PublicUser> {
-  const session = await requireSessionUser(req);
+export async function requireAdmin(): Promise<PublicUser> {
+  const session = await requireSessionUser();
   if (session.role !== "ADMIN") {
     throw new AuthError("需要系统管理员权限", 403);
   }
@@ -75,16 +74,17 @@ export async function requireAdmin(req?: Request): Promise<PublicUser> {
 
 /**
  * 沙箱 / 模板等接口：`Authorization: Bearer` 为登录 token。
+ * 只读 ALS；调用前须 bindBearerToken / bindAuthRequest。
  */
-export async function requireUser(req?: Request): Promise<RequestUser> {
-  const user = await optionalUser(req);
+export async function requireUser(): Promise<RequestUser> {
+  const user = await optionalUser();
   if (user) return user;
   throw new AuthError("请先登录");
 }
 
 /** 与 requireUser 相同解析规则，未登录时返回 null。 */
-export async function optionalUser(req?: Request): Promise<RequestUser | null> {
-  const secret = tokenFrom(req);
+export async function optionalUser(): Promise<RequestUser | null> {
+  const secret = tokenFromStore();
   if (!secret) return null;
 
   const session = await findUserByToken(secret);

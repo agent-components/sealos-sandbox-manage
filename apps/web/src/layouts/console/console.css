@@ -347,6 +347,34 @@
   flex-shrink: 0;
 }
 
+.console-topbar-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  padding: 0;
+  border: 1px solid var(--console-line);
+  border-radius: 2px;
+  background: var(--console-panel);
+  color: var(--console-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.console-topbar-gear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.console-topbar-gear:hover {
+  color: var(--console-accent);
+  border-color: rgba(69, 214, 197, 0.45);
+}
+
 .console-topbar-chip {
   display: inline-flex;
   align-items: center;
@@ -361,11 +389,8 @@
   white-space: nowrap;
 }
 
-.console-topbar-chip:first-child {
-  border-radius: 2px 0 0 2px;
-}
-
 .console-topbar-chip-session {
+  border-radius: 2px 0 0 2px;
   color: var(--console-muted);
   font-family: var(--console-mono);
 }

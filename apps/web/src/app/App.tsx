@@ -136,18 +136,11 @@ function Shell() {
       },
     ];
     if (session?.role === 'ADMIN') {
-      items.unshift(
-        {
-          key: 'system-settings',
-          label: '系统设置',
-          onClick: () => setSystemOpen(true),
-        },
-        {
-          key: 'cluster-settings',
-          label: '集群设置',
-          onClick: () => setClusterOpen(true),
-        },
-      );
+      items.unshift({
+        key: 'cluster-settings',
+        label: '集群设置',
+        onClick: () => setClusterOpen(true),
+      });
     }
     return items;
   }, [mcpEnabled, session?.role]);
@@ -257,6 +250,9 @@ function Shell() {
         username={session.username}
         displayName={session.displayName || session.username}
         profileItems={profileItems}
+        onOpenSystemSettings={
+          session.role === 'ADMIN' ? () => setSystemOpen(true) : undefined
+        }
         onNavigate={navigateConsole}
         onLogout={() => void logout()}
       >

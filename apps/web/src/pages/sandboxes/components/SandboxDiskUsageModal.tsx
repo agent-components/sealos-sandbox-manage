@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Modal, Progress, Table, Typography } from "antd";
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { trpc } from '@/api/trpc';
 import type { EphemeralDiskReport } from '@/modules/api/types';
+import '../sandbox-disk-usage.css';
+
 const POLL_MS = 8_000;
 
 function formatBytes(bytes: number) {
-  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (!Number.isFinite(bytes) || bytes < 0) return '—';
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -13,20 +15,20 @@ function formatBytes(bytes: number) {
 
 function formatTime(value: string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString("zh-CN", { hour12: false });
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString('zh-CN', { hour12: false });
 }
 
 function formatDelta(delta: number) {
-  if (delta === 0) return "持平";
-  const sign = delta > 0 ? "+" : "−";
+  if (delta === 0) return '持平';
+  const sign = delta > 0 ? '+' : '−';
   return `${sign}${formatBytes(Math.abs(delta))}`;
 }
 
-function deltaColor(delta: number) {
-  if (delta > 0) return "#cf1322";
-  if (delta < 0) return "#389e0d";
-  return "rgba(0, 0, 0, 0.45)";
+function deltaClass(delta: number) {
+  if (delta > 0) return 'is-up';
+  if (delta < 0) return 'is-down';
+  return 'is-flat';
 }
 
 type DirectoryRow = {
@@ -49,7 +51,6 @@ function directoryRows(
     return {
       path: item.path,
       bytes: item.bytes,
-      // 只减上一次扫到的该目录大小。上次没有这个目录，就是从 0 增加。
       delta: previous ? item.bytes - (last ?? 0) : null,
     };
   });
@@ -96,7 +97,7 @@ export function SandboxDiskUsageModal({
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "检查失败");
+        setError(err instanceof Error ? err.message : '检查失败');
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -116,6 +117,17 @@ export function SandboxDiskUsageModal({
     };
   }, [open, sandboxId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open || typeof document === 'undefined') return null;
+
   const limit = report?.limitBytes ?? 100 * 1024 * 1024;
   const used = report?.usedBytes ?? 0;
   const over = Boolean(report && used > limit);
@@ -123,106 +135,130 @@ export function SandboxDiskUsageModal({
   const usedDelta = previous ? used - previous.usedBytes : null;
   const rows = report ? directoryRows(report, previous) : [];
 
-  return (
-    <Modal
-      title={`可写层占用 · ${sandboxId}`}
-      open={open}
-      onCancel={onClose}
-      footer={null}
-      width={720}
-      centered
-      destroyOnHidden
+  return createPortal(
+    <div
+      className="sandbox-disk-usage-mask"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <Typography.Paragraph type="secondary" style={{ marginBottom: 16 }}>
-        只看镜像之上的可写层（不是目录映射 PVC）。Sealos 不允许这层超过 100
-        MB，超出后容器可能被清掉。适合容器异常且怀疑装包撑爆临时盘时排查。打开后每 8
-        秒检查一次，关闭即停止。
-      </Typography.Paragraph>
-      {error ? (
-        <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />
-      ) : null}
-      <div style={{ marginBottom: 8 }}>
-        <Typography.Text strong>
-          {report
-            ? `${formatBytes(used)} / ${formatBytes(limit)}`
-            : error
-              ? "检查失败"
-              : "检查中…"}
-        </Typography.Text>
-        {usedDelta !== null ? (
-          <span style={{ marginLeft: 8, color: deltaColor(usedDelta) }}>
-            {formatDelta(usedDelta)}
-          </span>
-        ) : null}
-        {report ? (
-          <Typography.Text type="secondary" style={{ marginLeft: 12 }}>
-            {over ? "已超出上限" : "未超出"}
-            {report.checkedAt ? ` · ${formatTime(report.checkedAt)}` : ""}
-            {loading ? " · 正在刷新" : ""}
-          </Typography.Text>
-        ) : null}
-      </div>
-      <Progress
-        percent={report ? percent : 0}
-        status={over ? "exception" : "active"}
-        showInfo={false}
-      />
-      {report && report.usageSource === "kubelet" ? (
-        <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-          可写层 {formatBytes(report.writableBytes ?? 0)}
-          {report.logBytes ? `，容器日志 ${formatBytes(report.logBytes)}` : ""}
-          。目录是 overlay 上层从 entrypoint 启动后新增的磁盘占用，不含镜像原有内容和挂载卷。
-        </Typography.Paragraph>
-      ) : report ? (
-        <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-          节点没有返回可写层统计。上面的数字是 overlay 上层从 entrypoint 启动后的磁盘占用，不含镜像原有内容和挂载卷。
-        </Typography.Paragraph>
-      ) : null}
-      {report?.detail ? (
-        <Alert type="warning" showIcon title={report.detail} style={{ marginTop: 12 }} />
-      ) : null}
-      <Table
-        style={{ marginTop: 16 }}
-        size="small"
-        rowKey="path"
-        pagination={false}
-        scroll={{ y: 360 }}
-        loading={loading && !report}
-        dataSource={rows}
-        locale={{
-          emptyText: report ? "overlay 上层还没有新增占用" : "检查中…",
-        }}
-        columns={[
-          { title: "目录", dataIndex: "path", ellipsis: true },
-          {
-            title: "大小",
-            dataIndex: "bytes",
-            width: 120,
-            align: "right",
-            render: (bytes: number) => formatBytes(bytes),
-          },
-          {
-            title: "较上次",
-            dataIndex: "delta",
-            width: 110,
-            align: "right",
-            render: (delta: number | null) =>
-              delta === null ? (
-                "—"
+      <div
+        className="sandbox-disk-usage-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sandbox-disk-usage-title"
+      >
+        <header className="sandbox-disk-usage-header">
+          <h2 id="sandbox-disk-usage-title" className="sandbox-disk-usage-title">
+            可写层占用 · {sandboxId}
+          </h2>
+          <button
+            type="button"
+            className="sandbox-disk-usage-close"
+            aria-label="关闭"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="sandbox-disk-usage-body">
+          <p className="sandbox-disk-usage-lead">
+            只看镜像之上的可写层（不是目录映射 PVC）。Sealos 不允许这层超过 100
+            MB，超出后容器可能被清掉。适合容器异常且怀疑装包撑爆临时盘时排查。打开后每
+            8 秒检查一次，关闭即停止。
+          </p>
+
+          {error ? <div className="sandbox-disk-usage-alert">{error}</div> : null}
+
+          <div className="sandbox-disk-usage-summary">
+            <span className="sandbox-disk-usage-metric">
+              {report
+                ? `${formatBytes(used)} / ${formatBytes(limit)}`
+                : error
+                  ? '检查失败'
+                  : '检查中…'}
+            </span>
+            {usedDelta !== null ? (
+              <span className={`sandbox-disk-usage-delta ${deltaClass(usedDelta)}`}>
+                {formatDelta(usedDelta)}
+              </span>
+            ) : null}
+            {report ? (
+              <span className={`sandbox-disk-usage-meta${over ? ' is-over' : ''}`}>
+                {over ? '已超出上限' : '未超出'}
+                {report.checkedAt ? ` · ${formatTime(report.checkedAt)}` : ''}
+                {loading ? ' · 正在刷新' : ''}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="sandbox-disk-usage-bar" aria-hidden>
+            <div
+              className={`sandbox-disk-usage-bar-fill${over ? ' is-over' : ''}`}
+              style={{ width: `${report ? percent : 0}%` }}
+            />
+          </div>
+
+          {report && report.usageSource === 'kubelet' ? (
+            <p className="sandbox-disk-usage-note">
+              可写层 {formatBytes(report.writableBytes ?? 0)}
+              {report.logBytes ? `，容器日志 ${formatBytes(report.logBytes)}` : ''}
+              。目录是 overlay 上层从 entrypoint 启动后新增的磁盘占用，不含镜像原有内容和挂载卷。
+            </p>
+          ) : report ? (
+            <p className="sandbox-disk-usage-note">
+              节点没有返回可写层统计。上面的数字是 overlay 上层从 entrypoint
+              启动后的磁盘占用，不含镜像原有内容和挂载卷。
+            </p>
+          ) : null}
+
+          {report?.detail ? (
+            <div className="sandbox-disk-usage-alert is-warn">{report.detail}</div>
+          ) : null}
+
+          <div className="sandbox-disk-usage-table">
+            <div className="sandbox-disk-usage-thead">
+              <span>目录</span>
+              <span className="sandbox-disk-usage-num">大小</span>
+              <span className="sandbox-disk-usage-num">较上次</span>
+              <span className="sandbox-disk-usage-num">占上限</span>
+            </div>
+            <div className="sandbox-disk-usage-rows">
+              {loading && !report ? (
+                <div className="sandbox-disk-usage-empty">检查中…</div>
+              ) : rows.length === 0 ? (
+                <div className="sandbox-disk-usage-empty">
+                  {report ? 'overlay 上层还没有新增占用' : '检查中…'}
+                </div>
               ) : (
-                <span style={{ color: deltaColor(delta) }}>{formatDelta(delta)}</span>
-              ),
-          },
-          {
-            title: "占上限",
-            dataIndex: "bytes",
-            width: 100,
-            align: "right",
-            render: (bytes: number) =>
-              `${Math.round((bytes / limit) * 1000) / 10}%`,
-          },
-        ]}
-      />
-    </Modal>
+                rows.map((row) => (
+                  <div key={row.path} className="sandbox-disk-usage-row">
+                    <span className="sandbox-disk-usage-path" title={row.path}>
+                      {row.path}
+                    </span>
+                    <span className="sandbox-disk-usage-num">{formatBytes(row.bytes)}</span>
+                    <span className="sandbox-disk-usage-num">
+                      {row.delta === null ? (
+                        '—'
+                      ) : (
+                        <span className={`sandbox-disk-usage-delta ${deltaClass(row.delta)}`}>
+                          {formatDelta(row.delta)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="sandbox-disk-usage-num">
+                      {`${Math.round((row.bytes / limit) * 1000) / 10}%`}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
