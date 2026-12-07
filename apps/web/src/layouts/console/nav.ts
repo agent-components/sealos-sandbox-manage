@@ -3,6 +3,7 @@ export type ConsoleMenuKey =
   | "sandboxes"
   | "templates"
   | "tokens"
+  | "docs"
   | "billing"
   | "settings";
 
@@ -20,6 +21,7 @@ export const CONSOLE_NAV: ConsoleNavItem[] = [
 
 const CONSOLE_PAGES: ConsoleNavItem[] = [
   ...CONSOLE_NAV,
+  { key: "docs", label: "接口文档" },
   { key: "billing", label: "用量账单" },
   { key: "settings", label: "系统设置" },
 ];

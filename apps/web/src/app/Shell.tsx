@@ -10,6 +10,7 @@ import {
   type ConsoleMenuKey,
   type ConsoleProfileItem,
 } from "@/layouts/console";
+import { ApiDocsPage } from "@/pages/api-docs/ApiDocsPage";
 import { BillingPage } from "@/pages/billing/BillingPage";
 import { LoginPage } from "@/pages/login/LoginPage";
 import { OverviewPage } from "@/pages/overview/OverviewPage";
@@ -108,6 +109,11 @@ export function Shell() {
         ]
         : []),
       {
+        key: "docs",
+        label: "接口文档",
+        onClick: () => navigateConsole("docs"),
+      },
+      {
         key: "billing",
         label: "用量账单",
         onClick: () => navigateConsole("billing"),
@@ -164,6 +170,9 @@ export function Shell() {
       break;
     case "tokens":
       consoleContent = <TokensPage />;
+      break;
+    case "docs":
+      consoleContent = <ApiDocsPage />;
       break;
     case "billing":
       consoleContent = <BillingPage />;
