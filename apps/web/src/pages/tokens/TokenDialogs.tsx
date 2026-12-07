@@ -14,16 +14,39 @@ import {
   tfcRequired,
 } from "@/shared/ui/console/form-styles";
 
+export type TokenPermissionOption = {
+  key: string;
+  group: string;
+  label: string;
+  method: string;
+  path: string;
+};
+
+function groupPermissions(catalog: TokenPermissionOption[]) {
+  const groups: { name: string; items: TokenPermissionOption[] }[] = [];
+  for (const item of catalog) {
+    const last = groups[groups.length - 1];
+    if (!last || last.name !== item.group) {
+      groups.push({ name: item.group, items: [item] });
+    } else {
+      last.items.push(item);
+    }
+  }
+  return groups;
+}
+
 function DialogFrame({
   title,
   busy,
   dismissible = true,
+  wide = false,
   onDismiss,
   children,
 }: {
   title: string;
   busy?: boolean;
   dismissible?: boolean;
+  wide?: boolean;
   onDismiss: () => void;
   children: ReactNode;
 }) {
@@ -47,7 +70,11 @@ function DialogFrame({
       }}
     >
       <div
-        className={cn(consoleSurface, "flex w-full max-w-[440px] flex-col gap-5 p-6")}
+        className={cn(
+          consoleSurface,
+          "flex max-h-[min(760px,calc(100vh-48px))] w-full flex-col gap-5 overflow-auto p-6",
+          wide ? "max-w-[640px]" : "max-w-[440px]",
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -65,39 +92,71 @@ function DialogFrame({
 }
 
 export function CreateTokenDialog({
+  catalog,
   busy,
   onDismiss,
   onSubmit,
 }: {
+  catalog: TokenPermissionOption[];
   busy: boolean;
   onDismiss: () => void;
-  onSubmit: (name: string) => void;
+  onSubmit: (name: string, permissions: string[]) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const allRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
-  const [error, setError] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [nameError, setNameError] = useState("");
+  const [permissionError, setPermissionError] = useState("");
+  const groups = groupPermissions(catalog);
+  const allChecked = catalog.length > 0 && catalog.every((item) => selected.has(item.key));
+  const someChecked = catalog.some((item) => selected.has(item.key));
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    if (allRef.current) allRef.current.indeterminate = someChecked && !allChecked;
+  }, [allChecked, someChecked]);
+
+  function toggle(key: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+    if (permissionError) setPermissionError("");
+  }
+
   return (
-    <DialogFrame title="创建令牌" busy={busy} onDismiss={onDismiss}>
+    <DialogFrame title="创建令牌" busy={busy} wide onDismiss={onDismiss}>
       <form
-        className="flex flex-col gap-5"
+        className="flex min-h-0 flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           const next = name.trim();
+          let invalid = false;
           if (!next) {
-            setError("请输入名称");
-            return;
+            setNameError("请输入名称");
+            invalid = true;
+          } else if (next.length > 64) {
+            setNameError("名称过长");
+            invalid = true;
+          } else {
+            setNameError("");
           }
-          if (next.length > 64) {
-            setError("名称过长");
-            return;
+          const permissions = catalog
+            .filter((item) => selected.has(item.key))
+            .map((item) => item.key);
+          if (permissions.length === 0) {
+            setPermissionError("请选择权限");
+            invalid = true;
+          } else {
+            setPermissionError("");
           }
-          setError("");
-          onSubmit(next);
+          if (!invalid) onSubmit(next, permissions);
         }}
       >
         <label className="flex flex-col gap-2">
@@ -107,18 +166,68 @@ export function CreateTokenDialog({
           </span>
           <input
             ref={inputRef}
-            className={cn(consoleControl, "w-full", error && consoleControlInvalid)}
+            className={cn(consoleControl, "w-full", nameError && consoleControlInvalid)}
             value={name}
             maxLength={64}
             disabled={busy}
-            aria-invalid={error ? true : undefined}
+            aria-invalid={nameError ? true : undefined}
             onChange={(event) => {
               setName(event.target.value);
-              if (error) setError("");
+              if (nameError) setNameError("");
             }}
           />
-          {error ? <span className={tfcError}>{error}</span> : null}
+          {nameError ? <span className={tfcError}>{nameError}</span> : null}
         </label>
+        <div className="flex min-h-0 flex-col gap-2">
+          <span className={tfcLabel}>
+            权限
+            <span className={tfcRequired}> *</span>
+          </span>
+          <div className="max-h-[min(420px,calc(100vh-320px))] overflow-auto rounded-console-sm bg-black/[0.04] py-1 dark:bg-white/[0.06]">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3">
+              <input
+                ref={allRef}
+                type="checkbox"
+                className="size-4 shrink-0 accent-console-accent"
+                checked={allChecked}
+                disabled={busy || catalog.length === 0}
+                onChange={() => {
+                  setSelected(allChecked ? new Set() : new Set(catalog.map((item) => item.key)));
+                  if (permissionError) setPermissionError("");
+                }}
+              />
+              <span className="text-[13px] font-medium text-console-text">全选</span>
+            </label>
+            {groups.map((group) => (
+              <div key={group.name}>
+                <div className="px-3 pt-2 pb-1 text-[11px] font-medium text-console-muted">
+                  {group.name}
+                </div>
+                {group.items.map((item) => (
+                  <label
+                    key={item.key}
+                    className="flex min-h-11 cursor-pointer items-center gap-3 px-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 shrink-0 accent-console-accent"
+                      checked={selected.has(item.key)}
+                      disabled={busy}
+                      onChange={() => toggle(item.key)}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] text-console-text">{item.label}</span>
+                      <span className="block truncate font-console-mono text-[11px] text-console-muted">
+                        {item.method} {item.path}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ))}
+          </div>
+          {permissionError ? <span className={tfcError}>{permissionError}</span> : null}
+        </div>
         <div className="flex justify-end gap-2.5">
           <button
             type="button"
