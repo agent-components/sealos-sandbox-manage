@@ -229,8 +229,8 @@ export function SandboxesPage({
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-5">
-      <header className="flex min-h-11 items-center justify-between gap-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <header className="flex min-h-11 shrink-0 items-center justify-between gap-6">
         <h1 className="m-0 text-[28px] font-semibold tracking-[-0.03em] leading-8 text-console-text">
           沙箱
         </h1>
@@ -245,7 +245,7 @@ export function SandboxesPage({
 
       {successBanner ? (
         <div
-          className="flex min-h-11 items-center gap-2.5 rounded-console-sm border-0 bg-console-accent-muted py-0 px-3.5 text-[13px] text-console-accent [&_svg]:shrink-0"
+          className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-console-sm border-0 bg-console-accent-muted py-0 px-3.5 text-[13px] text-console-accent [&_svg]:shrink-0"
           role="status"
         >
           <svg
@@ -267,7 +267,7 @@ export function SandboxesPage({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
         <label className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>名称</span>
           <input
@@ -321,12 +321,16 @@ export function SandboxesPage({
       </div>
 
       <section
-        className={cn(consoleSurface, "flex flex-col overflow-hidden")}
+        className={cn(
+          consoleSurface,
+          "flex min-h-0 flex-1 flex-col overflow-hidden",
+        )}
         aria-label="沙箱列表"
       >
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
         <div
           className={cn(
-            "h-11 bg-black/[0.02] text-[11px] text-console-muted dark:bg-white/[0.03]",
+            "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
             consoleHairline,
             SANDBOX_TABLE_GRID,
           )}
@@ -343,15 +347,15 @@ export function SandboxesPage({
         </div>
 
         {loading && rows.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             加载中…
           </div>
         ) : error && rows.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             {error}
           </div>
         ) : rows.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             {filtering
               ? "没有符合筛选条件的沙箱。"
               : "暂无沙箱，点击右上角创建。"}
@@ -431,6 +435,7 @@ export function SandboxesPage({
             );
           })
         )}
+        </div>
       </section>
 
       <ConsolePagination

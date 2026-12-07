@@ -19,7 +19,8 @@ export class TokenError extends Error {
 
 function isNameConflict(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const code = "code" in error && typeof error.code === "string" ? error.code : "";
+  const code =
+    "code" in error && typeof error.code === "string" ? error.code : "";
   const message = error instanceof Error ? error.message : "";
   const meta = "meta" in error ? error.meta : undefined;
   const targetValue =
@@ -29,8 +30,8 @@ function isNameConflict(error: unknown): boolean {
   const target = Array.isArray(targetValue)
     ? targetValue.map(String).join(" ")
     : typeof targetValue === "string"
-      ? targetValue
-      : "";
+    ? targetValue
+    : "";
   if (
     message.includes("api_tokens_account_name_key") ||
     target.includes("api_tokens_account_name_key") ||
@@ -79,7 +80,11 @@ export async function listTokens(account: string, current = 1, pageSize = 10) {
   };
 }
 
-export async function createToken(account: string, name: string, permissions: string[]) {
+export async function createToken(
+  account: string,
+  name: string,
+  permissions: string[]
+) {
   const allowed = normalizePermissions(permissions);
   if (allowed.length === 0) throw new TokenError("请选择权限", 400);
   const token = randomBytes(32).toString("hex");
@@ -98,7 +103,13 @@ export async function createToken(account: string, name: string, permissions: st
           prefix: token.slice(0, 8),
           permissions: allowed,
         },
-        select: { id: true, name: true, prefix: true, permissions: true, createdAt: true },
+        select: {
+          id: true,
+          name: true,
+          prefix: true,
+          permissions: true,
+          createdAt: true,
+        },
       });
     });
     return {
@@ -126,6 +137,21 @@ export async function copyToken(account: string, id: string) {
   return { token: row.token };
 }
 
+export async function updateTokenPermissions(
+  account: string,
+  id: string,
+  permissions: string[]
+) {
+  const allowed = normalizePermissions(permissions);
+  if (allowed.length === 0) throw new TokenError("请选择权限", 400);
+  const result = await db.apiToken.updateMany({
+    where: { id, account },
+    data: { permissions: allowed },
+  });
+  if (result.count === 0) throw new TokenError("令牌不存在", 404);
+  return { permissions: allowed };
+}
+
 export async function deleteToken(account: string, id: string) {
   const result = await db.apiToken.deleteMany({ where: { id, account } });
   if (result.count === 0) throw new TokenError("令牌不存在", 404);
@@ -138,7 +164,9 @@ export type OpenApiActor = {
 };
 
 /** 登录会话不限接口；访问令牌只带自己的 permissions。 */
-export async function resolveOpenApiActor(secret: string): Promise<OpenApiActor | null> {
+export async function resolveOpenApiActor(
+  secret: string
+): Promise<OpenApiActor | null> {
   const session = await findUserByToken(secret);
   if (session) return { user: session, apiToken: false, permissions: [] };
   if (!/^[a-f0-9]{64}$/i.test(secret)) return null;

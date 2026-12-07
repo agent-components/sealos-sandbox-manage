@@ -96,8 +96,8 @@ export function TemplatesPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-5">
-      <header className="flex min-h-11 items-center justify-between gap-6">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <header className="flex min-h-11 shrink-0 items-center justify-between gap-6">
         <h1 className="m-0 text-[28px] font-semibold tracking-[-0.03em] leading-8 text-console-text">
           模板
         </h1>
@@ -111,12 +111,13 @@ export function TemplatesPage() {
       </header>
 
       <section
-        className={`${consoleSurface} flex flex-col overflow-hidden`}
+        className={`${consoleSurface} flex min-h-0 flex-1 flex-col overflow-hidden`}
         aria-label="模板列表"
       >
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
         <div
           className={cn(
-            "h-11 bg-black/[0.02] text-[11px] text-console-muted dark:bg-white/[0.03]",
+            "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
             consoleHairline,
             TEMPLATE_TABLE_GRID,
           )}
@@ -130,15 +131,15 @@ export function TemplatesPage() {
         </div>
 
         {loading && list.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             加载中…
           </div>
         ) : error && list.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             {error}
           </div>
         ) : list.length === 0 ? (
-          <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
+          <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
             暂无模板，点击右上角创建。
           </div>
         ) : (
@@ -194,6 +195,7 @@ export function TemplatesPage() {
             );
           })
         )}
+        </div>
       </section>
 
       <ConsolePagination

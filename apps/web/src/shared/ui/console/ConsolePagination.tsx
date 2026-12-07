@@ -37,7 +37,7 @@ export function ConsolePagination({
   const items = buildPageItems(current, totalPages);
 
   return (
-    <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-4">
+    <div className="grid min-h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4">
       <div className="text-xs text-console-muted">共 {total} 条</div>
       <div className="inline-flex items-center gap-1.5">
         <button
