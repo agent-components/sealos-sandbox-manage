@@ -8,7 +8,7 @@ apps/server       tRPC + OpenAPI（开发端口 3000）
 packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 ```
 
-控制台走 tRPC，独立登录（账号密码）。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。登录会话写在 `public.users`。
+控制台走 tRPC，独立登录（账号密码）。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。公开全文文档：`GET /api/docs`（Markdown，无需鉴权，便于 AI 阅读）。登录会话写在 `public.users`。
 
 可选对接 Harness（服务端能力，控制台不再作为 iframe 子应用）：
 
@@ -16,7 +16,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 - 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
 - 配置项：`HARNESS_ORIGIN`、`HARNESS_COMPONENT_ID`（仅服务端校验需要时配置）
 
-MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。
+MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。请求头带 `x-sandbox-id` 时进入沙箱内形态：仅文件与命令工具，且 tools 定义中不含 `sandbox_id`。
 
 ## 环境要求
 

@@ -4,6 +4,11 @@ import { PRODUCT_NAME } from "../../infrastructure/product";
 import { harnessTools, type HarnessTool } from "../harness/tools.http";
 import { handleOpenApiHttp } from "../openapi/openapi.http";
 import { mcpDocument } from "./document";
+import {
+  isSandboxScopedToolName,
+  listSandboxScopedMcpTools,
+  sandboxScopedHarnessTools,
+} from "./sandbox-scope";
 
 const defaultProtocol = "2025-06-18";
 const supportedProtocols = new Set([
@@ -12,6 +17,7 @@ const supportedProtocols = new Set([
   defaultProtocol,
 ]);
 const maxBodyBytes = 1_000_000;
+const sandboxIdHeader = "x-sandbox-id";
 
 type RpcId = string | number | null;
 
@@ -25,7 +31,7 @@ const corsHeaders = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "POST, GET, DELETE, OPTIONS",
   "access-control-allow-headers":
-    "content-type, accept, authorization, mcp-protocol-version, mcp-session-id",
+    "content-type, accept, authorization, mcp-protocol-version, mcp-session-id, x-sandbox-id",
   "access-control-expose-headers": "mcp-session-id",
 };
 
@@ -136,12 +142,17 @@ function protocolFrom(params: unknown) {
     : defaultProtocol;
 }
 
-function mcpToolList() {
+function mcpToolList(sandboxId: string | undefined) {
+  if (sandboxId) return listSandboxScopedMcpTools();
   return harnessTools.map((tool) => ({
     name: tool.name,
     description: tool.description,
     inputSchema: tool.inputSchema ?? { type: "object", properties: {} },
   }));
+}
+
+function toolsFor(sandboxId: string | undefined): HarnessTool[] {
+  return sandboxId ? sandboxScopedHarnessTools() : harnessTools;
 }
 
 function toolResult(text: string, isError = false) {
@@ -287,12 +298,14 @@ type RpcOutcome =
 
 async function handleRpc(
   request: RpcRequest,
-  incoming: IncomingMessage
+  incoming: IncomingMessage,
+  sandboxId: string | undefined
 ): Promise<RpcOutcome | undefined> {
   const { method, params } = request;
+  const available = toolsFor(sandboxId);
 
   if (method === "initialize") {
-    const names = harnessTools.map((tool) => tool.name).join(", ");
+    const names = available.map((tool) => tool.name).join(", ");
     return {
       kind: "result",
       result: {
@@ -313,7 +326,7 @@ async function handleRpc(
     if (asObject(params)?.cursor) {
       return { kind: "result", result: { tools: [] } };
     }
-    return { kind: "result", result: { tools: mcpToolList() } };
+    return { kind: "result", result: { tools: mcpToolList(sandboxId) } };
   }
 
   if (method === "tools/call") {
@@ -326,15 +339,21 @@ async function handleRpc(
     if (!args || typeof args !== "object" || Array.isArray(args)) {
       return { kind: "error", code: -32602, message: "工具参数必须是对象" };
     }
-    const tool = harnessTools.find((item) => item.name === name);
+    const tool = available.find((item) => item.name === name);
     if (!tool) {
       return { kind: "result", result: toolResult(`未知工具：${name}`, true) };
     }
-    const outcome = await callHarnessTool(
-      tool,
-      args as Record<string, unknown>,
-      incoming
-    );
+    const callArgs = { ...(args as Record<string, unknown>) };
+    if (sandboxId) {
+      if (!isSandboxScopedToolName(tool.name)) {
+        return {
+          kind: "result",
+          result: toolResult(`未知工具：${name}`, true),
+        };
+      }
+      callArgs.sandbox_id = sandboxId;
+    }
+    const outcome = await callHarnessTool(tool, callArgs, incoming);
     const text =
       typeof outcome.body === "string"
         ? outcome.body
@@ -448,9 +467,11 @@ export async function handleMcpHttp(
     return true;
   }
 
+  const sandboxId = headerValue(req, sandboxIdHeader);
+
   let outcome: RpcOutcome | undefined;
   try {
-    outcome = await handleRpc(request, req);
+    outcome = await handleRpc(request, req, sandboxId);
   } catch {
     sendJson(res, 500, rpcError(request.id, -32603, "内部错误"));
     return true;

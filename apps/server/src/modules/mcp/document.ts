@@ -1,4 +1,8 @@
 import { harnessTools } from "../harness/tools.http";
+import {
+  listSandboxScopedMcpTools,
+  sandboxScopedHarnessTools,
+} from "./sandbox-scope";
 
 const fieldCopy: Record<string, string> = {
   "Sandbox ID": "沙箱 ID",
@@ -86,24 +90,46 @@ const copy: Record<string, { summary: string; description?: string }> = {
   exec: { summary: "在沙箱内执行命令" },
 };
 
+function toolEntry(
+  tool: {
+    name: string;
+    description?: string;
+    inputSchema?: Record<string, unknown>;
+  },
+  descriptionOverride?: string
+) {
+  const text = copy[tool.name];
+  return {
+    name: tool.name,
+    summary: text?.summary ?? tool.name,
+    description:
+      descriptionOverride ?? text?.description ?? tool.description ?? "",
+    inputSchema: localizeSchema(
+      tool.inputSchema ?? { type: "object", properties: {} }
+    ),
+  };
+}
+
 /** 控制台 MCP 文档。工具参数与 harness 工具定义一致。 */
 export function mcpDocument() {
+  const scoped = listSandboxScopedMcpTools();
   return {
     info: {
       title: "MCP",
       description:
-        "无状态 JSON-RPC 2.0。请求头 Authorization: Bearer，使用登录令牌或访问令牌。",
+        "无状态 JSON-RPC 2.0。请求头 Authorization: Bearer，使用登录令牌或访问令牌。若请求头带 x-sandbox-id，仅提供文件与命令工具，且参数中不含 sandbox_id。",
     },
     endpoint: { method: "POST" as const, path: "/api/mcp" },
     transport:
       "不使用会话。GET 与 DELETE 不可用。不支持批量请求。无 id 的通知返回 202 且无正文。请求体上限 1MB。非 initialize 请求若携带不支持的 mcp-protocol-version，返回 400。",
     protocolVersions: [...protocolVersions],
     defaultProtocolVersion: "2025-06-18",
+    sandboxHeader: "x-sandbox-id",
     methods: [
       {
         name: "initialize",
         description:
-          "协商协议版本，返回工具能力与服务信息。客户端给出的版本不在支持列表内时，使用 2025-06-18。说明中会列出工具名，并要求读、写、搜文件使用专用工具，不要用 exec 代替。",
+          "协商协议版本，返回工具能力与服务信息。客户端给出的版本不在支持列表内时，使用 2025-06-18。说明中会列出当前形态下的工具名，并要求读、写、搜文件使用专用工具，不要用 exec 代替。",
       },
       {
         name: "ping",
@@ -111,24 +137,26 @@ export function mcpDocument() {
       },
       {
         name: "tools/list",
-        description: "返回全部工具。带 cursor 时返回空列表。",
+        description:
+          "返回当前形态下的工具。未带 x-sandbox-id 时为全量工具；带 x-sandbox-id 时仅文件与命令工具，且 schema 不含 sandbox_id。带 cursor 时返回空列表。",
       },
       {
         name: "tools/call",
         description:
-          "调用工具。参数为 name 与 arguments。结果是一段文本，内容为对应接口的响应；HTTP 状态大于等于 400 时 isError 为 true。未知工具同样以 isError 返回。",
+          "调用工具。参数为 name 与 arguments。带 x-sandbox-id 时由服务端注入目标沙箱，arguments 中无需也不应依赖 sandbox_id。结果是一段文本，内容为对应接口的响应；HTTP 状态大于等于 400 时 isError 为 true。未知工具同样以 isError 返回。",
       },
     ],
-    tools: harnessTools.map((tool) => {
-      const text = copy[tool.name];
-      return {
-        name: tool.name,
-        summary: text?.summary ?? tool.name,
-        description: text?.description ?? tool.description ?? "",
-        inputSchema: localizeSchema(
-          tool.inputSchema ?? { type: "object", properties: {} }
-        ),
-      };
+    tools: harnessTools.map((tool) => toolEntry(tool)),
+    sandboxTools: sandboxScopedHarnessTools().map((tool) => {
+      const scopedTool = scoped.find((item) => item.name === tool.name);
+      return toolEntry(
+        {
+          name: tool.name,
+          description: scopedTool?.description,
+          inputSchema: scopedTool?.inputSchema,
+        },
+        scopedTool?.description
+      );
     }),
   };
 }

@@ -20,9 +20,13 @@ type McpDocument = {
   endpoint?: { method?: string; path?: string };
   transport?: string;
   protocolVersions?: string[];
+  sandboxHeader?: string;
   methods?: McpMethod[];
   tools?: McpTool[];
+  sandboxTools?: McpTool[];
 };
+
+type DocsMode = "default" | "sandbox";
 
 const CONNECT_ID = "connect";
 
@@ -30,10 +34,23 @@ function isMcpDocument(value: unknown): value is McpDocument {
   return Boolean(value) && typeof value === "object" && "tools" in value;
 }
 
+function modeTab(selected: boolean) {
+  return cn(
+    "min-h-9 cursor-pointer rounded-console-sm border-0 px-3.5 text-[13px] leading-5",
+    "transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+    "active:scale-[0.98]",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+    selected
+      ? "bg-console-panel font-semibold text-console-text"
+      : "bg-transparent font-medium text-console-muted hover:text-console-text",
+  );
+}
+
 export function McpDocs() {
   const [doc, setDoc] = useState<McpDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<DocsMode>("default");
   const [activeId, setActiveId] = useState(CONNECT_ID);
 
   useEffect(() => {
@@ -77,8 +94,9 @@ export function McpDocs() {
 
   if (!doc) return null;
 
-  const tools = doc.tools ?? [];
+  const tools = mode === "sandbox" ? (doc.sandboxTools ?? []) : (doc.tools ?? []);
   const activeTool = tools.find((item) => item.name === activeId);
+  const headerName = doc.sandboxHeader ?? "x-sandbox-id";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
@@ -87,6 +105,37 @@ export function McpDocs() {
           {doc.info.description}
         </p>
       ) : null}
+
+      <div
+        role="tablist"
+        aria-label="MCP 形态"
+        className="inline-flex w-fit shrink-0 gap-0.5 rounded-console-sm bg-black/[0.04] p-1 dark:bg-white/[0.07]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "default"}
+          className={modeTab(mode === "default")}
+          onClick={() => {
+            setMode("default");
+            setActiveId(CONNECT_ID);
+          }}
+        >
+          默认
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "sandbox"}
+          className={modeTab(mode === "sandbox")}
+          onClick={() => {
+            setMode("sandbox");
+            setActiveId(CONNECT_ID);
+          }}
+        >
+          {headerName}
+        </button>
+      </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
         <nav
@@ -115,7 +164,7 @@ export function McpDocs() {
           {activeTool ? (
             <ToolDetail tool={activeTool} />
           ) : (
-            <ConnectDetail doc={doc} />
+            <ConnectDetail doc={doc} mode={mode} />
           )}
         </article>
       </div>
@@ -149,10 +198,17 @@ function NavButton({
   );
 }
 
-function ConnectDetail({ doc }: { doc: McpDocument }) {
+function ConnectDetail({
+  doc,
+  mode,
+}: {
+  doc: McpDocument;
+  mode: DocsMode;
+}) {
   const method = doc.endpoint?.method ?? "POST";
   const path = doc.endpoint?.path ?? "/api/mcp";
   const versions = doc.protocolVersions ?? [];
+  const headerName = doc.sandboxHeader ?? "x-sandbox-id";
 
   return (
     <div className="flex max-w-[520px] flex-col gap-5">
@@ -166,6 +222,11 @@ function ConnectDetail({ doc }: { doc: McpDocument }) {
         </p>
         {doc.transport ? (
           <p className="m-0 text-[13px] leading-6 text-console-muted">{doc.transport}</p>
+        ) : null}
+        {mode === "sandbox" ? (
+          <p className="m-0 font-console-mono text-[13px] leading-5 text-console-text">
+            {headerName}
+          </p>
         ) : null}
       </header>
 
