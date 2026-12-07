@@ -1,4 +1,5 @@
-import { cn } from '@/lib/cn';
+import { cn } from "@/shared/lib/cn";
+import { consoleSurface } from "@/shared/ui/console/control";
 
 type OverviewStats = {
   sandboxTotal: number;
@@ -13,60 +14,66 @@ type OverviewStats = {
 export function OverviewStatCards({ stats }: { stats: OverviewStats }) {
   const cards = [
     {
-      key: 'running',
-      label: '运行中',
+      key: "running",
+      label: "运行中",
       value: stats.running,
-      valueClass: 'text-console-accent',
-      foot: `共 ${stats.sandboxTotal} 个沙箱`,
+      valueClass: "text-console-accent",
+      foot: `${stats.sandboxTotal}`,
     },
     {
-      key: 'error',
-      label: '异常',
+      key: "error",
+      label: "异常",
       value: stats.error,
-      valueClass: 'text-console-danger',
-      foot:
-        stats.error > 0
-          ? `${stats.errorSampleName || '沙箱'} 需要处理`
-          : '暂无异常沙箱',
+      valueClass: "text-console-danger",
+      foot: stats.error > 0 ? stats.errorSampleName || undefined : undefined,
     },
     {
-      key: 'templates',
-      label: '模板',
+      key: "templates",
+      label: "模板",
       value: stats.templateTotal,
-      valueClass: '',
-      foot: '可直接用来创建沙箱',
+      valueClass: "",
+      foot: undefined,
     },
     {
-      key: 'calls',
-      label: '今日调用',
+      key: "calls",
+      label: "今日调用",
       value: stats.todayCalls,
-      valueClass: '',
-      foot: `失败 ${stats.todayFailures} 条`,
+      valueClass: "",
+      foot: `${stats.todayFailures}`,
     },
   ];
 
   return (
-    <div className="grid grid-cols-4 gap-3 max-[1100px]:grid-cols-2 max-[720px]:grid-cols-1">
+    <div className="grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[720px]:grid-cols-1">
       {cards.map((card) => (
         <article
           key={card.key}
-          className="min-h-[119px] rounded-[2px] border border-console-line bg-console-panel p-4"
+          className={cn(
+            consoleSurface,
+            "flex min-h-[128px] flex-col justify-between p-5",
+          )}
         >
-          <p className="m-0 mb-3 text-xs leading-none text-console-muted">{card.label}</p>
+          <p className="m-0 text-[13px] leading-4 font-medium text-console-muted">
+            {card.label}
+          </p>
           <p
             className={cn(
-              'm-0 mb-6 font-console-mono text-[28px] font-medium leading-none text-console-text',
+              "m-0 text-[40px] font-semibold leading-none tracking-[-0.04em] text-console-text tabular-nums",
               card.valueClass,
             )}
           >
             {card.value}
           </p>
-          <p
-            className="m-0 truncate text-[11px] leading-[1.3] text-console-muted"
-            title={card.foot}
-          >
-            {card.foot}
-          </p>
+          {card.foot ? (
+            <p
+              className="m-0 truncate text-[13px] leading-4 text-console-muted tabular-nums"
+              title={card.foot}
+            >
+              {card.foot}
+            </p>
+          ) : (
+            <span className="h-4" aria-hidden />
+          )}
         </article>
       ))}
     </div>

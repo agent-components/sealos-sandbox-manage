@@ -1,0 +1,41 @@
+---
+description: Apple HIG 风格 Web UI：布局、字体、圆角、图标、色彩、材质、动画与组件约束
+globs: apps/web/**/*.{tsx,ts,css,html}
+alwaysApply: false
+---
+
+# Apple HIG Web UI
+
+做网页 UI 时对齐苹果官网 / 系统界面质感。只用 Web 技术（HTML / CSS / Tailwind / 少量 JS），禁止 SwiftUI。
+
+## 必须遵守
+
+1. **布局**：8px 网格；充足留白；对齐工整；可点击区域 ≥ 44px。
+2. **字体**：优先 `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif`；标题与正文字号/字重分明；支持 light / dark。
+3. **圆角**：接近连续曲率 squircle；卡片圆角统一；避免生硬小圆角（如 `2px`）。
+4. **图标**：SF Symbols 或同风格线性图标；线宽统一；不用花哨填充图标。
+5. **色彩**：克制、低饱和、语义分层；自动适配 light / dark；保证文字对比度；禁止自定义渐变、大面积高饱和渐变与霓虹光效。
+6. **材质与阴影**：浮层 / 卡片用液态玻璃（`backdrop-filter` + 半透明底）；只加极弱 inset 边缘高光，禁止再叠白色反光层或自定义渐变。阴影保持轻接触；少用实线边框，用 hairline / 玻璃边缘分层。
+7. **动画**：缓动柔和、接近轻弹簧；轻量；避免夸张位移、闪烁、强发光。
+8. **组件**：优先原生语义标签；结构干净；不加多余装饰节点。
+
+## 禁止
+
+粗描边、卡通质感、杂乱光晕、厚重/发黑/多层外阴影、自定义渐变装饰、多余装饰元素。
+
+## 实现约定
+
+- 默认 **HTML + Tailwind**（用户未要求换框架时保持）。
+- 圆角用 `rounded-console-sm/md/lg`（连续曲率阶梯），避免随意 `rounded-[Npx]` / `rounded-lg`。
+- 玻璃表面用 `console-glass` / `consoleSurface` / `consoleMenu`，勿手写白色渐变反光层。
+- 阴影优先 token（`--shadow-console-soft` / `--shadow-console-glass`），勿手写高不透明度外阴影。
+- 深浅色用 `prefers-color-scheme` 或既有主题机制，同一套语义色。
+- 交付代码整洁；说明简短；不输出 SwiftUI。
+
+```tsx
+// ❌ BAD：硬边框 + 假白色反光层 + 厚阴影
+<div className="rounded-lg border bg-white shadow-[0_12px_32px_rgba(0,0,0,0.45)] before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/80" />
+
+// ✅ GOOD：液态玻璃 + 连续圆角 + 轻阴影
+<section className="console-glass rounded-console-lg px-5 py-4" />
+```

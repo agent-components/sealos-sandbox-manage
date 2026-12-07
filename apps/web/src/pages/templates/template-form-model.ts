@@ -1,17 +1,17 @@
-import { formatEnvText } from "@/modules/env-text";
+import { formatEnvText } from "@/domains/env-text";
 import {
   DEFAULT_RESOURCES,
   nearestCpu,
   nearestMemoryGi,
   type ResourceSpec,
-} from "@/modules/sealos/resources";
-import { sealosStorageName } from "@/modules/sealos/storage-name";
+} from "@/domains/sealos/resources";
+import { sealosStorageName } from "@/domains/sealos/storage-name";
 import type {
   Template,
   TemplatePort,
   TemplateStorage,
-} from "@/modules/template/schema";
-import { defaultTemplatePorts, primaryDiskGi } from "@/modules/template/schema";
+} from "@/domains/template/schema";
+import { defaultTemplatePorts, primaryDiskGi } from "@/domains/template/schema";
 
 export type PortDraft = TemplatePort & { key: string };
 export type StorageDraft = TemplateStorage & { key: string };

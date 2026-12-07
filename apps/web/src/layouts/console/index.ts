@@ -8,4 +8,4 @@ export {
   type ConsoleMenuKey,
   type ConsoleNavItem,
 } from "./nav";
-export type { ConsoleProfileItem } from "./ConsoleTopbar";
+export type { ConsoleProfileItem } from "./ConsoleSidebar";

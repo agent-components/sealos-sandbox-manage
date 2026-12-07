@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "@/shared/lib/cn";
 import {
   App,
   Button,
@@ -15,29 +15,29 @@ import {
 } from "antd";
 import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import { ProDrawer } from "listpage-components/ProDrawer";
-import { EnvTextEditor } from "@/components/EnvTextEditor";
-import { IdleShutdownConfig } from "@/components/IdleShutdownConfig";
-import { ResourceConfig } from "@/components/ResourceConfig";
-import { trpc } from '@/api/trpc';
-import { formatEnvText, parseEnvText } from "@/modules/env-text";
+import { EnvTextEditor } from "@/shared/ui/EnvTextEditor";
+import { IdleShutdownConfig } from "@/shared/ui/IdleShutdownConfig";
+import { ResourceConfig } from "@/shared/ui/ResourceConfig";
+import { trpc } from "@/api/trpc";
+import { formatEnvText, parseEnvText } from "@/domains/env-text";
 import {
   DEFAULT_RESOURCES,
   nearestCpu,
   nearestMemoryGi,
   type ResourceSpec,
-} from "@/modules/sealos/resources";
-import { sealosStorageName } from "@/modules/sealos/storage-name";
+} from "@/domains/sealos/resources";
+import { sealosStorageName } from "@/domains/sealos/storage-name";
 import type {
   Template,
   TemplatePort,
   TemplateStorage,
-} from "@/modules/template/schema";
+} from "@/domains/template/schema";
 import {
   defaultTemplatePorts,
   formatSizeGi,
   parseSizeToGi,
   primaryDiskGi,
-} from "@/modules/template/schema";
+} from "@/domains/template/schema";
 type PortDraft = TemplatePort & { key: string };
 type StorageDraft = TemplateStorage & { key: string };
 
@@ -130,10 +130,7 @@ function fromTemplate(tpl: Template): FormState {
 }
 
 function toPayload(form: FormState) {
-  const args = form.argsText
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const args = form.argsText.trim().split(/\s+/).filter(Boolean);
 
   return {
     name: form.name.trim(),
@@ -173,7 +170,7 @@ const templateDrawerPanelClass =
   "box-border max-w-[560px] px-6 pt-5 pb-6 [&>.ant-btn]:mt-3 [&>.ant-typography+.ant-btn]:mt-3 [&_.ant-form-item-control-input+.ant-form-item-extra]:mt-1 [&_.ant-form-item-control-input]:min-h-8 [&_.ant-form-item-extra]:mt-1 [&_.ant-form-item-extra]:text-xs [&_.ant-form-item-label>label]:h-8 [&_.ant-form-item-label>label]:leading-8 [&_.ant-form-item-label>label]:font-medium [&_.ant-form-item-label]:p-0! [&_.ant-form-item:last-child]:mb-0 [&_.ant-form-item]:mb-[18px] [&_.resource-config-form-item_.ant-form-item-control-input]:min-h-auto [&_.resource-config-form-item.ant-row]:items-start [&_.resource-config]:mt-1";
 
 const templateDrawerEditTableClass =
-  "overflow-hidden rounded-lg border border-[#f0f0f0] [&+_.ant-btn]:mt-3 [&_.ant-table-placeholder_.ant-table-cell]:px-3 [&_.ant-table-placeholder_.ant-table-cell]:py-6 [&_.ant-table-tbody>tr>td]:px-3 [&_.ant-table-tbody>tr>td]:py-2.5 [&_.ant-table-tbody>tr>td]:align-middle [&_.ant-table-thead>tr>th]:bg-[#fafafa] [&_.ant-table-thead>tr>th]:px-3 [&_.ant-table-thead>tr>th]:py-2.5 [&_.ant-table-thead>tr>th]:text-xs [&_.ant-table-thead>tr>th]:font-medium [&_.ant-table-thead>tr>th]:text-[#595959] [&_.ant-table]:m-0";
+  "console-glass overflow-hidden rounded-console-md border-0 [&+_.ant-btn]:mt-3 [&_.ant-table-placeholder_.ant-table-cell]:px-3 [&_.ant-table-placeholder_.ant-table-cell]:py-6 [&_.ant-table-tbody>tr>td]:px-3 [&_.ant-table-tbody>tr>td]:py-2.5 [&_.ant-table-tbody>tr>td]:align-middle [&_.ant-table-thead>tr>th]:bg-black/[0.02] [&_.ant-table-thead>tr>th]:px-3 [&_.ant-table-thead>tr>th]:py-2.5 [&_.ant-table-thead>tr>th]:text-xs [&_.ant-table-thead>tr>th]:font-medium [&_.ant-table-thead>tr>th]:text-console-muted [&_.ant-table]:m-0 dark:[&_.ant-table-thead>tr>th]:bg-white/[0.04]";
 
 const replicaStepperClass =
   "w-[148px] [&_.ant-btn]:w-9 [&_.ant-btn]:px-0 [&_.ant-input-number-input]:text-center [&_.ant-input-number]:w-auto [&_.ant-input-number]:flex-1";
@@ -227,7 +224,7 @@ export function TemplateEditor({
   const [saving, setSaving] = useState(false);
   const [drawerSession, setDrawerSession] = useState(0);
   const [form, setForm] = useState<FormState>(emptyForm);
-  const openKey = open ? editingId ?? "create" : "";
+  const openKey = open ? (editingId ?? "create") : "";
   const [syncedKey, setSyncedKey] = useState("");
   if (open && syncedKey !== openKey) {
     setSyncedKey(openKey);
@@ -484,9 +481,7 @@ export function TemplateEditor({
               <ResourceConfig
                 layout="form"
                 value={form.resources}
-                onChange={(resources) =>
-                  setForm((f) => ({ ...f, resources }))
-                }
+                onChange={(resources) => setForm((f) => ({ ...f, resources }))}
                 disabled={saving}
                 showDisk={false}
               />
@@ -715,9 +710,7 @@ export function TemplateEditor({
                         onClick={() =>
                           setForm((f) => ({
                             ...f,
-                            storage: f.storage.filter(
-                              (_, i) => i !== index,
-                            ),
+                            storage: f.storage.filter((_, i) => i !== index),
                           }))
                         }
                       >
@@ -758,11 +751,7 @@ export function TemplateEditor({
           label: "文件映射",
           children: (
             <TemplateForm saving={saving} wide>
-              <Space
-                orientation="vertical"
-                size={12}
-                style={{ width: "100%" }}
-              >
+              <Space orientation="vertical" size={12} style={{ width: "100%" }}>
                 {form.configMap.map((item, index) => (
                   <div
                     key={index}
@@ -839,10 +828,7 @@ export function TemplateEditor({
                   onClick={() =>
                     setForm((f) => ({
                       ...f,
-                      configMap: [
-                        ...f.configMap,
-                        { path: "", value: "" },
-                      ],
+                      configMap: [...f.configMap, { path: "", value: "" }],
                     }))
                   }
                 >
@@ -860,7 +846,9 @@ export function TemplateEditor({
               <EnvTextEditor
                 value={form.envText}
                 disabled={saving}
-                onChange={(envText) => setForm((current) => ({ ...current, envText }))}
+                onChange={(envText) =>
+                  setForm((current) => ({ ...current, envText }))
+                }
               />
             </TemplateForm>
           ),

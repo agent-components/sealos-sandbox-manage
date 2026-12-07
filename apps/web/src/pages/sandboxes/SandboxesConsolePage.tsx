@@ -1,37 +1,43 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { trpc } from '@/api/trpc';
-import { ConsoleSelect } from '@/components/console/ConsoleSelect';
-import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
-import type { Sandbox, SandboxState } from '@/modules/sandbox/schema';
-import { CreateSandboxConsole } from './components/CreateSandboxConsole';
-import { SandboxDetailConsole } from './components/SandboxDetailConsole';
-import { SandboxesConsolePagination } from './components/SandboxesConsolePagination';
-import { SandboxStatusPill } from './components/SandboxStatusPill';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { trpc } from "@/api/trpc";
+import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
+import { ConsoleTagInput } from "@/shared/ui/console/ConsoleTagInput";
+import {
+  consoleControl,
+  consoleHairline,
+  consoleSurface,
+} from "@/shared/ui/console/control";
+import { cn } from "@/shared/lib/cn";
+import type { Sandbox, SandboxState } from "@/domains/sandbox/schema";
+import { CreateSandboxConsole } from "./components/CreateSandboxConsole";
+import { SandboxDetailConsole } from "./components/SandboxDetailConsole";
+import { ConsolePagination } from "@/shared/ui/console/ConsolePagination";
+import { SandboxStatusPill } from "./components/SandboxStatusPill";
 
 const SANDBOX_TABLE_GRID =
-  'grid grid-cols-[minmax(148px,1.15fr)_96px_minmax(110px,0.8fr)_minmax(140px,0.95fr)_124px_124px_88px] items-center gap-3 px-4 max-[1280px]:grid-cols-[minmax(100px,1.15fr)_76px_minmax(52px,0.5fr)_minmax(88px,0.85fr)_108px_72px] max-[1280px]:gap-2.5';
+  "grid grid-cols-[minmax(148px,1.15fr)_96px_minmax(110px,0.8fr)_minmax(140px,0.95fr)_124px_124px_88px] items-center gap-3 px-4 max-[1280px]:grid-cols-[minmax(100px,1.15fr)_76px_minmax(52px,0.5fr)_minmax(88px,0.85fr)_108px_72px] max-[1280px]:gap-2.5";
 
 const PAGE_SIZE = 10;
 const REFRESH_MS = 5000;
 const BANNER_MS = 8000;
 const NAME_SEARCH_MS = 300;
 
-const STATE_OPTIONS: Array<{ value: '' | SandboxState; label: string }> = [
-  { value: '', label: '全部状态' },
-  { value: 'running', label: '运行中' },
-  { value: 'stopped', label: '已停止' },
-  { value: 'error', label: '异常' },
-  { value: 'starting', label: '创建中' },
+const STATE_OPTIONS: Array<{ value: "" | SandboxState; label: string }> = [
+  { value: "", label: "全部状态" },
+  { value: "running", label: "运行中" },
+  { value: "stopped", label: "已停止" },
+  { value: "error", label: "异常" },
+  { value: "starting", label: "创建中" },
 ];
 
 function formatCreatedAt(value?: string) {
-  if (!value) return '—';
+  if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return "—";
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
@@ -52,54 +58,59 @@ export function SandboxesConsolePage({
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [templates, setTemplates] = useState<Array<{ id: string; name: string }>>([]);
-  const [templateId, setTemplateId] = useState('');
+  const [error, setError] = useState("");
+  const [templates, setTemplates] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
+  const [templateId, setTemplateId] = useState("");
   const [filterTags, setFilterTags] = useState<string[]>([]);
-  const [stateFilter, setStateFilter] = useState<'' | SandboxState>('');
-  const [nameInput, setNameInput] = useState('');
-  const [nameKeyword, setNameKeyword] = useState('');
-  const [mode, setMode] = useState<'list' | 'create' | 'detail'>('list');
+  const [stateFilter, setStateFilter] = useState<"" | SandboxState>("");
+  const [nameInput, setNameInput] = useState("");
+  const [nameKeyword, setNameKeyword] = useState("");
+  const [mode, setMode] = useState<"list" | "create" | "detail">("list");
   const [createTemplateId, setCreateTemplateId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailSection, setDetailSection] = useState<
-    'basic' | 'diagnose' | undefined
+    "basic" | "diagnose" | undefined
   >(undefined);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
-  const load = useCallback(async (opts?: { silent?: boolean }) => {
-    if (!opts?.silent) setLoading(true);
-    setError('');
-    try {
-      const [sandboxesRes, templatesRes] = await Promise.all([
-        trpc.sandboxes.list.query({
-          current,
-          pageSize: PAGE_SIZE,
-          ...(templateId ? { templateId } : {}),
-          ...(filterTags.length > 0 ? { tag: filterTags } : {}),
-          ...(stateFilter ? { state: stateFilter } : {}),
-          ...(nameKeyword ? { name: nameKeyword } : {}),
-        }),
-        trpc.templates.list.query(),
-      ]);
-      setList(sandboxesRes.list);
-      setTotal(sandboxesRes.total);
-      setTemplates(
-        templatesRes.list.map((item) => ({
-          id: item.id,
-          name: item.name || item.id,
-        })),
-      );
-    } catch (caught) {
-      if (!opts?.silent) {
-        setError(caught instanceof Error ? caught.message : '加载沙箱失败');
-        setList([]);
-        setTotal(0);
+  const load = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!opts?.silent) setLoading(true);
+      setError("");
+      try {
+        const [sandboxesRes, templatesRes] = await Promise.all([
+          trpc.sandboxes.list.query({
+            current,
+            pageSize: PAGE_SIZE,
+            ...(templateId ? { templateId } : {}),
+            ...(filterTags.length > 0 ? { tag: filterTags } : {}),
+            ...(stateFilter ? { state: stateFilter } : {}),
+            ...(nameKeyword ? { name: nameKeyword } : {}),
+          }),
+          trpc.templates.list.query(),
+        ]);
+        setList(sandboxesRes.list);
+        setTotal(sandboxesRes.total);
+        setTemplates(
+          templatesRes.list.map((item) => ({
+            id: item.id,
+            name: item.name || item.id,
+          })),
+        );
+      } catch (caught) {
+        if (!opts?.silent) {
+          setError(caught instanceof Error ? caught.message : "加载沙箱失败");
+          setList([]);
+          setTotal(0);
+        }
+      } finally {
+        if (!opts?.silent) setLoading(false);
       }
-    } finally {
-      if (!opts?.silent) setLoading(false);
-    }
-  }, [current, filterTags, nameKeyword, stateFilter, templateId]);
+    },
+    [current, filterTags, nameKeyword, stateFilter, templateId],
+  );
 
   useEffect(() => {
     const next = nameInput.trim();
@@ -116,7 +127,7 @@ export function SandboxesConsolePage({
   }, [load]);
 
   useEffect(() => {
-    if (mode !== 'list') return;
+    if (mode !== "list") return;
     const timer = window.setInterval(() => {
       void load({ silent: true });
     }, REFRESH_MS);
@@ -132,14 +143,14 @@ export function SandboxesConsolePage({
   useEffect(() => {
     if (!initialViewSandboxId) return;
     setDetailId(initialViewSandboxId);
-    setMode('detail');
+    setMode("detail");
     onConsumedInitialView?.();
   }, [initialViewSandboxId, onConsumedInitialView]);
 
   useEffect(() => {
     if (!initialCreate) return;
     setCreateTemplateId(initialCreate.templateId);
-    setMode('create');
+    setMode("create");
     onConsumedInitialCreate?.();
   }, [initialCreate, onConsumedInitialCreate]);
 
@@ -160,7 +171,7 @@ export function SandboxesConsolePage({
   );
   const templateOptions = useMemo(
     () => [
-      { value: '', label: '全部模板' },
+      { value: "", label: "全部模板" },
       ...templates.map((item) => ({ value: item.id, label: item.name })),
     ],
     [templates],
@@ -168,30 +179,30 @@ export function SandboxesConsolePage({
 
   function openCreate(templateId?: string | null) {
     setCreateTemplateId(templateId ?? null);
-    setMode('create');
+    setMode("create");
   }
 
   function closeCreate() {
-    setMode('list');
+    setMode("list");
     setCreateTemplateId(null);
   }
 
-  function openDetail(id: string, section?: 'basic' | 'diagnose') {
+  function openDetail(id: string, section?: "basic" | "diagnose") {
     setDetailId(id);
     setDetailSection(section);
-    setMode('detail');
+    setMode("detail");
   }
 
   function closeDetail() {
     setDetailId(null);
     setDetailSection(undefined);
-    setMode('list');
+    setMode("list");
   }
 
-  if (mode === 'create') {
+  if (mode === "create") {
     return (
       <CreateSandboxConsole
-        key={createTemplateId ?? 'create'}
+        key={createTemplateId ?? "create"}
         initialTemplateId={createTemplateId}
         onCancel={closeCreate}
         onSaved={(created) => {
@@ -205,10 +216,10 @@ export function SandboxesConsolePage({
     );
   }
 
-  if (mode === 'detail' && detailId) {
+  if (mode === "detail" && detailId) {
     return (
       <SandboxDetailConsole
-        key={`${detailId}-${detailSection ?? 'basic'}`}
+        key={`${detailId}-${detailSection ?? "basic"}`}
         sandboxId={detailId}
         initialSection={detailSection}
         onBack={closeDetail}
@@ -219,18 +230,13 @@ export function SandboxesConsolePage({
 
   return (
     <div className="flex min-h-full flex-col gap-5">
-      <header className="flex items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <h1 className="m-0 text-[22px] font-semibold tracking-[-0.3px] leading-[1.15] text-console-text">
-            沙箱
-          </h1>
-          <p className="m-0 text-[13px] leading-[1.55] text-console-muted">
-            根据模板创建和管理沙箱。
-          </p>
-        </div>
+      <header className="flex min-h-11 items-center justify-between gap-6">
+        <h1 className="m-0 text-[28px] font-semibold tracking-[-0.03em] leading-8 text-console-text">
+          沙箱
+        </h1>
         <button
           type="button"
-          className="h-9 shrink-0 cursor-pointer border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-bg rounded-[2px] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-[0.55] disabled:brightness-100"
+          className="h-11 shrink-0 cursor-pointer rounded-console-sm border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-[0.55]"
           onClick={() => openCreate()}
         >
           创建沙箱
@@ -239,10 +245,16 @@ export function SandboxesConsolePage({
 
       {successBanner ? (
         <div
-          className="flex min-h-10 items-center gap-2.5 border border-console-accent bg-console-faint py-0 px-3 text-[13px] text-console-accent rounded-[2px] [&_svg]:shrink-0"
+          className="flex min-h-11 items-center gap-2.5 rounded-console-sm border-0 bg-console-accent-muted py-0 px-3.5 text-[13px] text-console-accent [&_svg]:shrink-0"
           role="status"
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden
+          >
             <path
               d="M13.33 4L6 11.33L2.67 8"
               stroke="currentColor"
@@ -259,7 +271,10 @@ export function SandboxesConsolePage({
         <label className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>名称</span>
           <input
-            className="h-9 w-[180px] border border-console-line bg-console-panel py-0 px-3 font-console-mono text-[13px] text-console-text outline-none box-border rounded-[2px] placeholder:font-console placeholder:text-console-placeholder hover:border-console-muted focus:border-console-accent"
+            className={cn(
+              consoleControl,
+              "w-[180px] font-console-mono placeholder:font-console placeholder:text-console-placeholder",
+            )}
             value={nameInput}
             placeholder="搜索名称"
             onChange={(event) => setNameInput(event.target.value)}
@@ -269,7 +284,6 @@ export function SandboxesConsolePage({
           <span>状态</span>
           <ConsoleSelect
             className="w-[148px]"
-            triggerClassName="h-9 min-h-9"
             value={stateFilter}
             options={STATE_OPTIONS}
             placeholder="全部状态"
@@ -283,7 +297,6 @@ export function SandboxesConsolePage({
           <span>模板</span>
           <ConsoleSelect
             className="w-[200px]"
-            triggerClassName="h-9 min-h-9"
             value={templateId}
             options={templateOptions}
             placeholder="全部模板"
@@ -296,7 +309,7 @@ export function SandboxesConsolePage({
         <label className="flex min-w-0 flex-[1_1_280px] items-center gap-2.5 text-[13px] leading-none text-console-muted [&>span]:shrink-0">
           <span>标签</span>
           <ConsoleTagInput
-            className="h-auto min-h-9 min-w-[220px] flex-[1_1_auto] w-full py-1"
+            className="min-w-[220px] w-full flex-[1_1_auto]"
             value={filterTags}
             placeholder="输入标签后回车"
             onChange={(next) => {
@@ -308,11 +321,15 @@ export function SandboxesConsolePage({
       </div>
 
       <section
-        className="flex flex-col overflow-hidden border border-console-line bg-transparent rounded-[2px]"
+        className={cn(consoleSurface, "flex flex-col overflow-hidden")}
         aria-label="沙箱列表"
       >
         <div
-          className={`h-8 border-b border-console-line text-[11px] text-console-muted ${SANDBOX_TABLE_GRID}`}
+          className={cn(
+            "h-11 bg-black/[0.02] text-[11px] text-console-muted dark:bg-white/[0.03]",
+            consoleHairline,
+            SANDBOX_TABLE_GRID,
+          )}
         >
           <span>名称</span>
           <span>状态</span>
@@ -320,7 +337,9 @@ export function SandboxesConsolePage({
           <span>模板</span>
           <span className="max-[1280px]:hidden">创建时间</span>
           <span>上次活跃</span>
-          <span className="flex items-center justify-end gap-3 max-[1280px]:gap-2">操作</span>
+          <span className="flex items-center justify-end gap-3 max-[1280px]:gap-2">
+            操作
+          </span>
         </div>
 
         {loading && rows.length === 0 ? (
@@ -333,19 +352,25 @@ export function SandboxesConsolePage({
           </div>
         ) : rows.length === 0 ? (
           <div className="flex min-h-[180px] items-center justify-center text-[13px] text-console-muted">
-            {filtering ? '没有符合筛选条件的沙箱。' : '暂无沙箱，点击右上角创建。'}
+            {filtering
+              ? "没有符合筛选条件的沙箱。"
+              : "暂无沙箱，点击右上角创建。"}
           </div>
         ) : (
           rows.map((item) => {
             const title = item.name?.trim() || item.id;
-            const templateId = item.templateId || '';
+            const templateId = item.templateId || "";
             const templateName = templateId
               ? templateNames[templateId] || templateId
-              : '—';
+              : "—";
             return (
               <div
                 key={item.id}
-                className={`min-h-[52px] border-b border-console-line last:border-b-0 ${SANDBOX_TABLE_GRID}`}
+                className={cn(
+                  "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                  consoleHairline,
+                  SANDBOX_TABLE_GRID,
+                )}
               >
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="overflow-hidden font-console-mono text-[13px] text-ellipsis whitespace-nowrap text-console-text">
@@ -363,7 +388,7 @@ export function SandboxesConsolePage({
                     item.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex h-5 items-center border border-console-line bg-console-panel py-0 px-2 text-[11px] whitespace-nowrap text-console-text rounded-[2px]"
+                        className="inline-flex h-6 items-center rounded-console-sm border-0 bg-black/[0.04] py-0 px-2 text-[11px] whitespace-nowrap text-console-text dark:bg-white/[0.08]"
                       >
                         {tag}
                       </span>
@@ -377,7 +402,7 @@ export function SandboxesConsolePage({
                     {templateName}
                   </span>
                   <span className="overflow-hidden font-console-mono text-[10px] text-ellipsis whitespace-nowrap text-console-muted">
-                    {templateId || '—'}
+                    {templateId || "—"}
                   </span>
                 </div>
                 <div className="text-xs whitespace-nowrap text-console-muted max-[1280px]:hidden">
@@ -390,7 +415,7 @@ export function SandboxesConsolePage({
                   <button
                     type="button"
                     className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-muted hover:text-console-text"
-                    onClick={() => openDetail(item.id, 'diagnose')}
+                    onClick={() => openDetail(item.id, "diagnose")}
                   >
                     排查
                   </button>
@@ -408,7 +433,7 @@ export function SandboxesConsolePage({
         )}
       </section>
 
-      <SandboxesConsolePagination
+      <ConsolePagination
         current={current}
         pageSize={PAGE_SIZE}
         total={total}

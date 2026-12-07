@@ -1,14 +1,14 @@
-import { useMemo } from 'react';
-import { PlusOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
-import { ListPage } from 'listpage-components';
-import { AutoRefreshList } from '@/components/list-page';
-import type { Sandbox } from '@/modules/sandbox/schema';
-import { OpenInitialView } from './components/OpenInitialView';
-import { SandboxTable } from './components/SandboxTable';
-import { sandboxFilters, type SandboxFilters } from './config/filters';
-import { createSandboxFloats } from './config/floats';
-import { sandboxRequest } from './config/request';
+import { useMemo } from "react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button } from "antd";
+import { ListPage } from "listpage-components";
+import { AutoRefreshList } from "@/shared/ui/list-page";
+import type { Sandbox } from "@/domains/sandbox/schema";
+import { OpenInitialView } from "./components/OpenInitialView";
+import { SandboxTable } from "./components/SandboxTable";
+import { sandboxFilters, type SandboxFilters } from "./config/filters";
+import { createSandboxFloats } from "./config/floats";
+import { sandboxRequest } from "./config/request";
 
 export function SandboxListPage({
   initialViewSandboxId = null,
@@ -31,7 +31,7 @@ export function SandboxListPage({
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          onClick={() => ctx.showFloat('create')}
+          onClick={() => ctx.showFloat("create")}
         >
           新建沙箱
         </Button>

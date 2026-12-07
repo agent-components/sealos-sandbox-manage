@@ -1,21 +1,37 @@
 import { useEffect, useState } from "react";
-import { CodeSandboxOutlined, MoreOutlined, UserOutlined } from "@ant-design/icons";
-import { App, Button, Col, Dropdown, Empty, Flex, Pagination, Row, Tag, Tooltip, Typography } from "antd";
+import {
+  CodeSandboxOutlined,
+  MoreOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import {
+  App,
+  Button,
+  Col,
+  Dropdown,
+  Empty,
+  Flex,
+  Pagination,
+  Row,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
 import {
   useListPageContext,
   type ListPageContextValue,
-} from 'listpage-components';
-import { listPagination } from "@/components/list-page";
-import { trpc } from '@/api/trpc';
-import type { CreateTemplateBody } from '@/modules/api/types';
-import { memoryLabel } from "@/modules/sealos/resources";
-import type { Template } from "@/modules/template/schema";
+} from "listpage-components";
+import { listPagination } from "@/shared/ui/list-page";
+import { trpc } from "@/api/trpc";
+import type { CreateTemplateBody } from "@/api/types";
+import { memoryLabel } from "@/domains/sealos/resources";
+import type { Template } from "@/domains/template/schema";
 
-import { cn } from "@/lib/cn";
-import type { TemplateFilters } from '../config/filters';
+import { cn } from "@/shared/lib/cn";
+import type { TemplateFilters } from "../config/filters";
 
 const templateCardClass =
-  "box-border flex h-full w-full min-w-0 cursor-pointer flex-col gap-3 overflow-hidden rounded-xl border border-[#e6e6e6] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] duration-200 ease-in-out hover:border-[#91caff] hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)]";
+  "console-glass box-border flex h-full w-full min-w-0 cursor-pointer flex-col gap-3 overflow-hidden rounded-console-lg border-0 p-4 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-black/[0.015] active:scale-[0.995] dark:hover:bg-white/[0.03]";
 
 /** 用列表里已有的模板数据组创建请求，不传 ID，由服务端生成新 ID。 */
 function templateCopyBody(record: Template): CreateTemplateBody {
@@ -50,9 +66,11 @@ function TemplateActions({
   async function copyTemplate() {
     setCopying(true);
     try {
-      await trpc.templates.create.mutate(templateCopyBody(record) as Parameters<
-        typeof trpc.templates.create.mutate
-      >[0]);
+      await trpc.templates.create.mutate(
+        templateCopyBody(record) as Parameters<
+          typeof trpc.templates.create.mutate
+        >[0],
+      );
       message.success(`已复制模板「${record.name}」`);
       ctx.refreshTable();
     } catch (err) {
@@ -102,11 +120,19 @@ function TemplateActions({
   );
 }
 
-const avatarColors = ["#1677ff", "#13c2c2", "#722ed1", "#eb2f96", "#fa8c16", "#52c41a"];
+const avatarColors = [
+  "#1677ff",
+  "#13c2c2",
+  "#722ed1",
+  "#eb2f96",
+  "#fa8c16",
+  "#52c41a",
+];
 
 function avatarColor(name: string) {
   let hash = 0;
-  for (const char of name) hash = (hash + char.charCodeAt(0)) % avatarColors.length;
+  for (const char of name)
+    hash = (hash + char.charCodeAt(0)) % avatarColors.length;
   return avatarColors[hash] ?? avatarColors[0];
 }
 
@@ -155,7 +181,11 @@ function TemplateCard({
         <div style={{ minWidth: 0, flex: 1 }}>
           <Flex align="flex-start" justify="space-between" gap={8}>
             <div style={{ minWidth: 0 }}>
-              <Typography.Text strong ellipsis={{ tooltip: record.name }} style={{ fontSize: 16 }}>
+              <Typography.Text
+                strong
+                ellipsis={{ tooltip: record.name }}
+                style={{ fontSize: 16 }}
+              >
                 {record.name}
               </Typography.Text>
               <Typography.Text
@@ -173,7 +203,9 @@ function TemplateCard({
             ) : null}
           </Flex>
           <Flex gap={6} wrap style={{ marginTop: 6 }}>
-            <Tag style={{ marginInlineEnd: 0, borderRadius: 999 }}>CPU {record.cpu} 核</Tag>
+            <Tag style={{ marginInlineEnd: 0, borderRadius: 999 }}>
+              CPU {record.cpu} 核
+            </Tag>
             <Tag style={{ marginInlineEnd: 0, borderRadius: 999 }}>
               内存 {memoryLabel(record.memoryGi)}
             </Tag>
@@ -226,7 +258,11 @@ export function TemplateCardList() {
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description={
-            ctx.loading ? "加载中…" : filtering ? "没有匹配的模板" : "还没有模板"
+            ctx.loading
+              ? "加载中…"
+              : filtering
+                ? "没有匹配的模板"
+                : "还没有模板"
           }
         />
       ) : (

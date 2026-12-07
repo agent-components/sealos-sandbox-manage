@@ -1,17 +1,30 @@
 import { useEffect, useState } from "react";
-import { EditOutlined, EllipsisOutlined, SyncOutlined } from "@ant-design/icons";
-import { App, Button, Dropdown, Space, Switch, Tag, Tooltip, Typography } from "antd";
+import {
+  EditOutlined,
+  EllipsisOutlined,
+  SyncOutlined,
+} from "@ant-design/icons";
+import {
+  App,
+  Button,
+  Dropdown,
+  Space,
+  Switch,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
 import type {
   ListPageColumnType,
   ListPageContextValue,
 } from "listpage-components";
 import { StateBadge } from "../components/StateBadge";
 import { TemplateDiffList } from "../components/TemplateDiffList";
-import { trpc } from '@/api/trpc';
-import { cursorIdeUrl } from "@/modules/sandbox/ide";
-import { previewTemplateApply } from "@/modules/sandbox/template-apply-diff";
-import type { Sandbox } from "@/modules/sandbox/schema";
-import type { SandboxFilters } from './filters';
+import { trpc } from "@/api/trpc";
+import { cursorIdeUrl } from "@/domains/sandbox/ide";
+import { previewTemplateApply } from "@/domains/sandbox/template-apply-diff";
+import type { Sandbox } from "@/domains/sandbox/schema";
+import type { SandboxFilters } from "./filters";
 
 let templateNames: Map<string, string> | null = null;
 
@@ -31,7 +44,7 @@ function TemplateNameCell({ id }: { id?: string }) {
   if (!id) return <>—</>;
   const name = templateNames?.get(id);
   return (
-    <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
+    <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>
       {name || id}
     </Typography.Text>
   );
@@ -62,8 +75,7 @@ function PowerSwitch({
   const { message } = App.useApp();
   const [busy, setBusy] = useState(false);
   const poweredOn = canStop(record.state);
-  const disabled =
-    busy || (!canStop(record.state) && !canStart(record.state));
+  const disabled = busy || (!canStop(record.state) && !canStart(record.state));
 
   async function onChange(checked: boolean) {
     setBusy(true);
@@ -127,7 +139,8 @@ function SandboxActions({
         content: (
           <div>
             <p style={{ marginBottom: 8 }}>
-              与最新模板有 {diffs.length} 处差异。确认后会立即同步到 Sealos。资源配置（CPU / 内存 / 磁盘 / 实例数）保持不变。
+              与最新模板有 {diffs.length} 处差异。确认后会立即同步到
+              Sealos。资源配置（CPU / 内存 / 磁盘 / 实例数）保持不变。
             </p>
             <TemplateDiffList items={diffs} />
           </div>
@@ -154,7 +167,10 @@ function SandboxActions({
       // exec 进容器时 cwd 即镜像 WORKDIR
       let workdir = "/";
       try {
-        const cmd = await trpc.sandboxes.runCommand.mutate({ id: record.id, body: { command: "pwd" } });
+        const cmd = await trpc.sandboxes.runCommand.mutate({
+          id: record.id,
+          body: { command: "pwd" },
+        });
         if (cmd.ok) {
           const line = cmd.stdout.trim().split(/\r?\n/).filter(Boolean).at(-1);
           if (line) workdir = line;
@@ -243,9 +259,7 @@ export function createSandboxColumns(): ListPageColumnType<
       width: 72,
       fixed: "left",
       align: "center",
-      component: ({ record, ctx }) => (
-        <PowerSwitch record={record} ctx={ctx} />
-      ),
+      component: ({ record, ctx }) => <PowerSwitch record={record} ctx={ctx} />,
     },
     {
       title: "名称",
@@ -301,9 +315,7 @@ export function createSandboxColumns(): ListPageColumnType<
               <Tag
                 key={tag}
                 style={{ marginInlineEnd: 0, cursor: "pointer" }}
-                onClick={() =>
-                  ctx.submitFilters({ ...ctx.filters, tag })
-                }
+                onClick={() => ctx.submitFilters({ ...ctx.filters, tag })}
               >
                 {tag}
               </Tag>

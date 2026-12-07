@@ -1,4 +1,6 @@
-import type { TemplateDiffItem } from '@/modules/sandbox/template-apply-diff';
+import type { TemplateDiffItem } from "@/domains/sandbox/template-apply-diff";
+import { consoleSurface } from "@/shared/ui/console/control";
+import { cn } from "@/shared/lib/cn";
 
 export function TemplateDiffList({ items }: { items: TemplateDiffItem[] }) {
   return (
@@ -6,20 +8,24 @@ export function TemplateDiffList({ items }: { items: TemplateDiffItem[] }) {
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-lg border border-[#f0f0f0] bg-[#fafafa] px-3 py-2.5"
+          className={cn(consoleSurface, "rounded-console-md px-3.5 py-3")}
         >
-          <div className="mb-2 font-medium text-[rgba(0,0,0,0.88)]">{item.label}</div>
+          <div className="mb-2 text-[13px] font-medium text-console-text">
+            {item.label}
+          </div>
           <div className="mt-1 flex items-start gap-2 text-[13px] leading-normal">
-            <span className="min-w-9 shrink-0 text-xs leading-5 text-[rgba(0,0,0,0.45)]">
+            <span className="min-w-9 shrink-0 text-xs leading-5 text-console-muted">
               当前
             </span>
-            <span className="min-w-0 break-all font-mono text-xs text-[rgba(0,0,0,0.88)]">
+            <span className="min-w-0 break-all font-mono text-xs text-console-text">
               {item.before}
             </span>
           </div>
           <div className="mt-1 flex items-start gap-2 text-[13px] leading-normal">
-            <span className="min-w-9 shrink-0 text-xs leading-5 text-[#1677ff]">模板</span>
-            <span className="min-w-0 break-all font-mono text-xs text-[rgba(0,0,0,0.88)]">
+            <span className="min-w-9 shrink-0 text-xs leading-5 text-console-accent">
+              模板
+            </span>
+            <span className="min-w-0 break-all font-mono text-xs text-console-text">
               {item.after}
             </span>
           </div>

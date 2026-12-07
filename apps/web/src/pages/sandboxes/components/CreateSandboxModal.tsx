@@ -9,21 +9,21 @@ import {
   Space,
   Typography,
 } from "antd";
-import { EnvTextEditor } from "@/components/EnvTextEditor";
-import { IdleShutdownConfig } from "@/components/IdleShutdownConfig";
-import { ResourceConfig } from "@/components/ResourceConfig";
-import { trpc } from '@/api/trpc';
-import type { RegionPublic } from '@/modules/api/types';
-import { formatEnvText, parseEnvText } from "@/modules/env-text";
-import { TagsSchema } from "@/modules/sandbox/schema";
+import { EnvTextEditor } from "@/shared/ui/EnvTextEditor";
+import { IdleShutdownConfig } from "@/shared/ui/IdleShutdownConfig";
+import { ResourceConfig } from "@/shared/ui/ResourceConfig";
+import { trpc } from "@/api/trpc";
+import type { RegionPublic } from "@/api/types";
+import { formatEnvText, parseEnvText } from "@/domains/env-text";
+import { TagsSchema } from "@/domains/sandbox/schema";
 import {
   DEFAULT_RESOURCES,
   nearestCpu,
   nearestMemoryGi,
   type ResourceSpec,
-} from "@/modules/sealos/resources";
-import type { Template } from "@/modules/template/schema";
-import { primaryDiskGi } from "@/modules/template/schema";
+} from "@/domains/sealos/resources";
+import type { Template } from "@/domains/template/schema";
+import { primaryDiskGi } from "@/domains/template/schema";
 
 export function CreateSandboxModal({
   open,
@@ -71,10 +71,7 @@ export function CreateSandboxModal({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    void Promise.all([
-      trpc.templates.list.query(),
-      trpc.regions.list.query(),
-    ])
+    void Promise.all([trpc.templates.list.query(), trpc.regions.list.query()])
       .then(([tplRes, regionRes]) => {
         if (cancelled) return;
         if (tplRes.list.length === 0) {
@@ -84,7 +81,9 @@ export function CreateSandboxModal({
           return;
         }
         if (regionRes.list.length === 0) {
-          message.error("尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写");
+          message.error(
+            "尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写",
+          );
           onClose();
           return;
         }
@@ -249,7 +248,11 @@ export function CreateSandboxModal({
               key: "advanced",
               label: "高级配置",
               children: (
-                <Space orientation="vertical" size={20} style={{ width: "100%" }}>
+                <Space
+                  orientation="vertical"
+                  size={20}
+                  style={{ width: "100%" }}
+                >
                   <div>
                     <Typography.Text
                       strong

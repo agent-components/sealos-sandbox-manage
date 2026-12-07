@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { trpc } from '@/api/trpc';
-import type { ConsoleMenuKey } from '@/layouts/console';
-import { OverviewCallLogPanel } from './components/OverviewCallLogPanel';
-import { OverviewStatCards } from './components/OverviewStatCards';
-import { OverviewTemplatePanel } from './components/OverviewTemplatePanel';
+import { useCallback, useEffect, useState } from "react";
+import { trpc } from "@/api/trpc";
+import type { ConsoleMenuKey } from "@/layouts/console";
+import { OverviewCallLogPanel } from "./components/OverviewCallLogPanel";
+import { OverviewStatCards } from "./components/OverviewStatCards";
+import { OverviewTemplatePanel } from "./components/OverviewTemplatePanel";
 
 type OverviewData = Awaited<ReturnType<typeof trpc.overview.get.query>>;
 
@@ -16,16 +16,16 @@ export function OverviewPage({
 }) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const next = await trpc.overview.get.query();
       setData(next);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '加载总览失败');
+      setError(caught instanceof Error ? caught.message : "加载总览失败");
       setData(null);
     } finally {
       setLoading(false);
@@ -38,7 +38,7 @@ export function OverviewPage({
 
   if (loading && !data) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center text-[13px] text-console-muted">
+      <div className="flex min-h-[280px] items-center justify-center text-[15px] text-console-muted">
         加载中…
       </div>
     );
@@ -46,7 +46,7 @@ export function OverviewPage({
 
   if (error && !data) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center text-[13px] text-console-danger">
+      <div className="flex min-h-[280px] items-center justify-center text-[15px] text-console-danger">
         {error}
       </div>
     );
@@ -54,29 +54,26 @@ export function OverviewPage({
 
   if (!data) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center text-[13px] text-console-muted">
+      <div className="flex min-h-[280px] items-center justify-center text-[15px] text-console-muted">
         暂无数据
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-5">
-      <header className="flex max-w-[720px] flex-col gap-2.5">
-        <h1 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8">
+      <header>
+        <h1 className="m-0 text-[34px] font-semibold leading-10 tracking-[-0.03em] text-console-text">
           总览
         </h1>
-        <p className="m-0 text-[13px] leading-[1.55] text-console-muted">
-          查看沙箱运行情况、可用模板和近期调用。
-        </p>
       </header>
 
       <OverviewStatCards stats={data.stats} />
 
-      <div className="grid min-h-[360px] flex-auto grid-cols-2 gap-3 max-[1100px]:grid-cols-1">
+      <div className="grid grid-cols-2 gap-5 max-[1100px]:grid-cols-1">
         <OverviewTemplatePanel
           templates={data.templates}
-          onViewAll={() => onNavigate('templates')}
+          onViewAll={() => onNavigate("templates")}
           onCreate={onCreateSandbox}
         />
         <OverviewCallLogPanel calls={data.recentCalls} />

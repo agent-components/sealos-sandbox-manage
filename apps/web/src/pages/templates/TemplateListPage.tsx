@@ -1,15 +1,12 @@
-import { useMemo } from 'react';
-import { PlusOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
-import { ListPage } from 'listpage-components';
-import type { Template } from '@/modules/template/schema';
-import { TemplateCardList } from './components/TemplateCardList';
-import {
-  createTemplateFloats,
-  templateEditorFloatKey,
-} from './config/floats';
-import { templateFilters, type TemplateFilters } from './config/filters';
-import { templateRequest } from './config/request';
+import { useMemo } from "react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button } from "antd";
+import { ListPage } from "listpage-components";
+import type { Template } from "@/domains/template/schema";
+import { TemplateCardList } from "./components/TemplateCardList";
+import { createTemplateFloats, templateEditorFloatKey } from "./config/floats";
+import { templateFilters, type TemplateFilters } from "./config/filters";
+import { templateRequest } from "./config/request";
 
 export function TemplateListPage() {
   const floats = useMemo(() => createTemplateFloats(), []);

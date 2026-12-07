@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { App, Typography } from "antd";
 import { ProDrawer } from "listpage-components/ProDrawer";
-import { trpc } from '@/api/trpc';
-import { cn } from "@/lib/cn";
-import { formatTime, sandboxIdOf } from '../types';
+import { trpc } from "@/api/trpc";
+import { cn } from "@/shared/lib/cn";
+import { formatTime, sandboxIdOf } from "@/domains/call-log/format";
 
 const shellBlockClass =
-  "mt-2 max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-lg bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]";
+  "mt-2 max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-console-md bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]";
 
 const ARG_ORDER = [
   "pattern",
@@ -29,11 +29,13 @@ const ARG_ORDER = [
 ];
 
 function formatArg(key: string, value: unknown) {
-  if (value === undefined || value === null || value === "" || value === false) return "";
+  if (value === undefined || value === null || value === "" || value === false)
+    return "";
   if (typeof value === "string") {
     return value.includes("\n") ? `${key}:\n${value}` : `${key}: ${value}`;
   }
-  if (typeof value === "number" || typeof value === "boolean") return `${key}: ${String(value)}`;
+  if (typeof value === "number" || typeof value === "boolean")
+    return `${key}: ${String(value)}`;
   return `${key}: ${JSON.stringify(value)}`;
 }
 
@@ -47,7 +49,10 @@ function argumentView(args: Record<string, unknown> | undefined) {
   const ranked = new Map(ARG_ORDER.map((key, index) => [key, index]));
   const lines = Object.entries(args)
     .filter(([key]) => key !== "id")
-    .sort(([a], [b]) => (ranked.get(a) ?? 100) - (ranked.get(b) ?? 100) || a.localeCompare(b))
+    .sort(
+      ([a], [b]) =>
+        (ranked.get(a) ?? 100) - (ranked.get(b) ?? 100) || a.localeCompare(b),
+    )
     .map(([key, value]) => formatArg(key, value))
     .filter(Boolean);
   return { kind: "text" as const, text: lines.join("\n") };
@@ -77,7 +82,8 @@ function commandResultOf(value: unknown) {
   ) {
     return null;
   }
-  const exitCode = typeof body.exitCode === "number" ? body.exitCode : undefined;
+  const exitCode =
+    typeof body.exitCode === "number" ? body.exitCode : undefined;
   const ok = typeof body.ok === "boolean" ? body.ok : exitCode === 0;
   return {
     ok,
@@ -111,8 +117,10 @@ function fileResultOf(value: unknown, args: Record<string, unknown>) {
   if (errorText) return { failed: true, text: errorText };
   if (typeof body.data === "string") {
     if (body.encoding === "base64") {
-      const media = typeof body.mediaType === "string" ? body.mediaType : "二进制";
-      const bytes = typeof body.bytes === "number" ? `，${body.bytes} 字节` : "";
+      const media =
+        typeof body.mediaType === "string" ? body.mediaType : "二进制";
+      const bytes =
+        typeof body.bytes === "number" ? `，${body.bytes} 字节` : "";
       return { failed: false, text: `${media}${bytes}` };
     }
     const wholeFile =
@@ -123,7 +131,8 @@ function fileResultOf(value: unknown, args: Record<string, unknown>) {
     const note = wholeFile ? `\n\n(共 ${body.totalLines} 行)` : "";
     return { failed: false, text: `${body.data}${note}` };
   }
-  if (typeof body.text === "string" && body.text) return { failed: false, text: body.text };
+  if (typeof body.text === "string" && body.text)
+    return { failed: false, text: body.text };
   return { failed: false, text: JSON.stringify(body, null, 2) };
 }
 
@@ -131,7 +140,7 @@ function resultView(detail: CallLogDetail) {
   if (detail.resultLoadError) {
     return { failed: true, text: detail.resultLoadError };
   }
-  const operation = detail.log.operation ?? '';
+  const operation = detail.log.operation ?? "";
   const isExec =
     operation === "exec" || typeof detail.log.arguments.command === "string";
   if (isExec) {
@@ -140,7 +149,8 @@ function resultView(detail: CallLogDetail) {
       if (command.ok) return { failed: false, text: command.stdout };
       const errorText = command.stderr.trim() ? command.stderr : command.stdout;
       if (errorText.trim()) return { failed: true, text: errorText };
-      const code = command.exitCode == null ? "" : `，退出码 ${command.exitCode}`;
+      const code =
+        command.exitCode == null ? "" : `，退出码 ${command.exitCode}`;
       return { failed: true, text: `命令失败${code}` };
     }
   }
@@ -148,7 +158,8 @@ function resultView(detail: CallLogDetail) {
   if (file) return file;
   const errorText = errorTextOf(detail.result);
   if (errorText) return { failed: true, text: errorText };
-  if (detail.log.resultError) return { failed: true, text: detail.log.resultError };
+  if (detail.log.resultError)
+    return { failed: true, text: detail.log.resultError };
   if (!detail.log.ok) return { failed: true, text: "调用失败" };
   return { failed: false, text: "" };
 }
@@ -156,10 +167,17 @@ function resultView(detail: CallLogDetail) {
 function LogBody({ detail }: { detail: CallLogDetail }) {
   const args = argumentView(detail.log.arguments);
   const result = resultView(detail);
-  const operation = detail.log.operation ?? '';
+  const operation = detail.log.operation ?? "";
   const emptyArgs = operation === "exec" ? "无命令" : "无参数";
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "16px 20px 24px" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 20,
+        padding: "16px 20px 24px",
+      }}
+    >
       <div>
         <Typography.Text type="secondary">参数</Typography.Text>
         {args.kind === "command" ? (
@@ -215,8 +233,8 @@ export function CallLogDetailDrawer({
     let cancelled = false;
     setDetailLoading(true);
     setDetail(null);
-    void trpc
-      .callLogs.get.query({ id: logId })
+    void trpc.callLogs.get
+      .query({ id: logId })
       .then((res) => {
         if (!cancelled) setDetail(res);
       })
@@ -254,7 +272,9 @@ export function CallLogDetailDrawer({
               }}
             >
               {formatTime(
-                detail.log.startedAt || detail.log.completedAt || detail.log.createdAt,
+                detail.log.startedAt ||
+                detail.log.completedAt ||
+                detail.log.createdAt,
               )}
             </div>
           ) : null}

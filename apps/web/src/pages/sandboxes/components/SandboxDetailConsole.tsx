@@ -1,115 +1,136 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { App as AntdApp } from 'antd';
-import { z } from 'zod';
-import { ConsoleSelect } from '@/components/console/ConsoleSelect';
-import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
-import { trpc } from '@/api/trpc';
-import { formatEnvText, parseEnvText } from '@/modules/env-text';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { App as AntdApp } from "antd";
+import { z } from "zod";
+import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
+import { ConsoleTagInput } from "@/shared/ui/console/ConsoleTagInput";
+import {
+  consoleControl,
+  consoleControlChrome,
+  consoleGhostButton,
+  consoleHairline,
+  consoleSectionNavItem,
+  consoleSurface,
+} from "@/shared/ui/console/control";
+import { trpc } from "@/api/trpc";
+import { formatEnvText, parseEnvText } from "@/domains/env-text";
 import {
   CreateSandboxEnvSchema,
   TagsSchema,
   type Sandbox,
   type SandboxEnv,
   type SandboxPort,
-} from '@/modules/sandbox/schema';
-import { mergeEnvWithTemplate } from '@/modules/sandbox/sync-from-template';
+} from "@/domains/sandbox/schema";
+import { mergeEnvWithTemplate } from "@/domains/sandbox/sync-from-template";
 import {
   buildTemplateApplyDiff,
   draftFromTemplate,
   normalizeEnv,
   type TemplateDraft,
-} from '@/modules/sandbox/template-apply-diff';
+} from "@/domains/sandbox/template-apply-diff";
 import {
   CPU_OPTIONS,
   MEMORY_OPTIONS,
   nearestCpu,
   nearestMemoryGi,
   type ResourceSpec,
-} from '@/modules/sealos/resources';
-import { TemplateDiffList } from './TemplateDiffList';
-import { SandboxStatusPill } from './SandboxStatusPill';
-import { SandboxDesktopModal } from './SandboxDesktopModal';
-import { SandboxDiskUsageModal } from './SandboxDiskUsageModal';
-import { CallLogDetailDrawer } from '@/pages/call-logs/components/CallLogDetailDrawer';
-import { cursorIdeUrl } from '@/modules/sandbox/ide';
-import { operationLabel } from '@/modules/operations';
-import type { CallLogRow } from '@/modules/api/types';
-import { formatDuration, formatTime } from '@/pages/call-logs/types';
-import { cn } from '@/lib/cn';
+} from "@/domains/sealos/resources";
+import { TemplateDiffList } from "./TemplateDiffList";
+import { SandboxStatusPill } from "./SandboxStatusPill";
+import { SandboxDesktopModal } from "./SandboxDesktopModal";
+import { SandboxDiskUsageModal } from "./SandboxDiskUsageModal";
+import { CallLogDetailDrawer } from "@/pages/call-logs/components/CallLogDetailDrawer";
+import { cursorIdeUrl } from "@/domains/sandbox/ide";
+import { operationLabel } from "@/domains/operations";
+import type { CallLogRow } from "@/api/types";
+import { formatDuration, formatTime } from "@/domains/call-log/format";
+import { cn } from "@/shared/lib/cn";
 
-const sdcRoot = 'flex min-h-full flex-col gap-5 text-console-text';
-const sdcBack =
-  'h-9 shrink-0 cursor-pointer rounded-[2px] border border-console-line bg-console-panel px-4 text-[13px] font-medium text-console-text hover:border-console-muted';
+const sdcRoot = "flex min-h-full flex-col gap-5 text-console-text";
+const sdcBack = cn(consoleGhostButton, "h-11 shrink-0 px-4 text-[13px]");
 const sdcBtn =
-  'h-9 cursor-pointer rounded-[2px] px-4 text-[13px] font-medium leading-none disabled:cursor-not-allowed disabled:opacity-[0.55]';
-const sdcBtnGhost = cn(
-  sdcBtn,
-  'border border-console-line bg-console-panel text-console-text hover:border-console-muted',
-);
+  "inline-flex min-h-11 cursor-pointer items-center rounded-console-sm px-4 text-[13px] font-medium leading-none disabled:cursor-not-allowed disabled:opacity-[0.55]";
+const sdcBtnGhost = cn(sdcBtn, consoleGhostButton);
 const sdcBtnPrimary = cn(
   sdcBtn,
-  'border-0 bg-console-accent font-semibold text-console-bg hover:brightness-105',
+  "border-0 bg-console-accent font-semibold text-console-on-accent hover:opacity-90",
 );
 const sdcBtnDanger = cn(
   sdcBtn,
-  'border border-console-danger bg-console-panel text-console-danger hover:bg-[rgba(224,112,90,0.08)]',
+  "border-0 bg-[rgba(255,59,48,0.1)] text-console-danger hover:bg-[rgba(255,59,48,0.16)]",
 );
-const sdcNavItem = (active: boolean) =>
-  cn(
-    'relative mx-1 flex h-9 cursor-pointer items-center rounded-[2px] border-0 bg-transparent px-3 text-left text-[13px] text-console-muted hover:text-console-text max-[960px]:m-0',
-    active &&
-    'bg-console-panel font-medium text-console-text before:absolute before:top-2 before:left-0 before:h-5 before:w-0.5 before:bg-console-accent before:content-[""] max-[960px]:before:hidden',
-  );
+const sdcNavItem = consoleSectionNavItem;
 const consoleFieldInput = cn(
-  'box-border w-full rounded-[2px] border border-console-line bg-console-panel px-3 font-console-mono text-[13px] text-console-text outline-none placeholder:font-console placeholder:text-console-placeholder focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-70',
+  consoleControl,
+  "w-full font-console-mono placeholder:font-console placeholder:text-console-placeholder",
 );
 const consoleTextarea = cn(
-  consoleFieldInput,
-  'min-h-[120px] resize-y py-2.5 leading-normal',
+  consoleControlChrome,
+  "min-h-[120px] w-full resize-y px-3.5 py-2.5 font-console-mono text-[13px] leading-normal",
+  "placeholder:font-console placeholder:text-console-placeholder",
+  "focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
+  "dark:focus:bg-[#2c2c2e] ",
+  "disabled:cursor-not-allowed disabled:opacity-70",
 );
 const consoleSwitch = (on: boolean) =>
   cn(
-    'relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-xl border-2 border-console-placeholder bg-console-line p-0 transition-[background,border-color] duration-150 ease-in-out after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.45)] after:transition-transform after:duration-150 after:ease-in-out after:content-[""]',
-    on && 'border-console-accent bg-console-accent after:translate-x-5',
+    'relative box-border h-7 w-12 shrink-0 cursor-pointer rounded-full border-0 bg-black/[0.12] p-0 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:top-0.5 after:left-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,0.06)] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[""] dark:bg-white/[0.18]',
+    on && "bg-console-accent after:translate-x-5",
   );
-const sdcTableHead =
-  'grid h-9 items-center gap-3 border-b border-console-line px-3 text-[11px] text-console-muted';
-const sdcTableRow =
-  'grid min-h-11 items-center gap-3 border-b border-console-line px-3 text-[13px] text-console-text last:border-b-0';
-const sdcKv = 'flex max-w-[964px] flex-col gap-4';
-const sdcKvItem = 'flex flex-col gap-2';
-const sdcLabel = 'text-[11px] text-console-muted';
-const sdcValue = 'text-[13px] break-words text-console-text';
-const sdcHint = 'text-[11px] text-console-muted';
-const sdcTableWrap = 'flex flex-col overflow-hidden rounded-[2px] border border-console-line';
-const sdcOutputBox =
-  'max-h-80 min-h-[140px] overflow-auto rounded-[2px] border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap text-console-accent';
-const sdcPortsEditGrid = 'grid-cols-[120px_140px_100px_64px]';
+const sdcTableHead = cn(
+  "grid h-11 items-center gap-3 px-3 text-[11px] text-console-muted",
+  consoleHairline,
+);
+const sdcTableRow = cn(
+  "grid min-h-[68px] items-center gap-3 px-3 py-2.5 text-[13px] text-console-text",
+  consoleHairline,
+);
+const sdcKv = "flex max-w-[964px] flex-col gap-4";
+const sdcKvItem = "flex flex-col gap-2";
+const sdcLabel = "text-[11px] text-console-muted";
+const sdcValue = "text-[13px] break-words text-console-text";
+const sdcHint = "text-[11px] text-console-muted";
+const sdcTableWrap = cn(
+  consoleSurface,
+  "flex flex-col overflow-hidden rounded-console-md",
+);
+const sdcOutputBox = cn(
+  consoleSurface,
+  "max-h-80 min-h-[140px] overflow-auto rounded-console-md p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap text-console-accent",
+);
+const sdcPortsEditGrid = "grid-cols-[120px_140px_100px_64px]";
+const sdcAlert =
+  "mb-4 rounded-console-sm border-0 bg-[rgba(255,59,48,0.1)] px-3.5 py-2.5 text-[13px] text-console-danger";
+const sdcToolCard = cn(
+  consoleSurface,
+  "flex items-center justify-between gap-4 rounded-console-md px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start",
+);
+const sdcAddRow =
+  "mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-console-sm border-0 bg-black/[0.04] text-[13px] text-console-muted transition-[background-color,color] hover:bg-console-accent-muted hover:text-console-accent disabled:cursor-not-allowed disabled:opacity-[0.55] dark:bg-white/[0.08]";
 
 const SECTIONS = [
-  { key: 'basic', label: '基本信息' },
-  { key: 'image', label: '镜像配置' },
-  { key: 'command', label: '运行命令' },
-  { key: 'resources', label: '资源配置' },
-  { key: 'network', label: '网络配置' },
-  { key: 'storage', label: '目录映射' },
-  { key: 'configMap', label: '文件映射' },
-  { key: 'env', label: '环境变量' },
-  { key: 'callLogs', label: '调用日志' },
-  { key: 'diagnose', label: '排查工具' },
+  { key: "basic", label: "基本信息" },
+  { key: "image", label: "镜像配置" },
+  { key: "command", label: "运行命令" },
+  { key: "resources", label: "资源配置" },
+  { key: "network", label: "网络配置" },
+  { key: "storage", label: "目录映射" },
+  { key: "configMap", label: "文件映射" },
+  { key: "env", label: "环境变量" },
+  { key: "callLogs", label: "调用日志" },
+  { key: "diagnose", label: "排查工具" },
 ] as const;
 
 const PORT_PROTOCOLS = [
-  { value: 'http', label: 'HTTP' },
-  { value: 'grpc', label: 'GRPC' },
-  { value: 'ws', label: 'WS' },
-  { value: 'tcp', label: 'TCP' },
-  { value: 'udp', label: 'UDP' },
-  { value: 'sctp', label: 'SCTP' },
+  { value: "http", label: "HTTP" },
+  { value: "grpc", label: "GRPC" },
+  { value: "ws", label: "WS" },
+  { value: "tcp", label: "TCP" },
+  { value: "udp", label: "UDP" },
+  { value: "sctp", label: "SCTP" },
 ] as const;
 
-type SectionKey = (typeof SECTIONS)[number]['key'];
-type BusyKind = 'stop' | 'resume' | 'delete' | 'update' | 'sync' | null;
+type SectionKey = (typeof SECTIONS)[number]["key"];
+type BusyKind = "stop" | "resume" | "delete" | "update" | "sync" | null;
 type PortDraft = SandboxPort & { key: string };
 
 function sameTags(left: string[], right: string[]) {
@@ -134,7 +155,7 @@ function samePorts(left: PortDraft[], right: SandboxPort[]) {
     return (
       !!other &&
       port.number === other.number &&
-      (port.protocol || 'http') === (other.protocol || 'http') &&
+      (port.protocol || "http") === (other.protocol || "http") &&
       Boolean(port.isPublic) === Boolean(other.isPublic)
     );
   });
@@ -143,10 +164,18 @@ function samePorts(left: PortDraft[], right: SandboxPort[]) {
 function portsFromSandbox(ports: SandboxPort[] | undefined): PortDraft[] {
   const list = ports?.length
     ? ports
-    : [{ number: 80, protocol: 'http' as const, isPublic: true, publicAddress: null, privateAddress: null }];
+    : [
+      {
+        number: 80,
+        protocol: "http" as const,
+        isPublic: true,
+        publicAddress: null,
+        privateAddress: null,
+      },
+    ];
   return list.map((port, index) => ({
     ...port,
-    protocol: port.protocol || 'http',
+    protocol: port.protocol || "http",
     isPublic: port.isPublic ?? true,
     publicAddress: port.publicAddress ?? null,
     privateAddress: port.privateAddress ?? null,
@@ -155,20 +184,20 @@ function portsFromSandbox(ports: SandboxPort[] | undefined): PortDraft[] {
 }
 
 function formatCreatedAt(value?: string) {
-  if (!value) return '—';
+  if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return "—";
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
 function formatRunningDuration(startedAt?: string | null, nowMs = Date.now()) {
-  if (!startedAt) return '—';
+  if (!startedAt) return "—";
   const start = Date.parse(startedAt);
-  if (!Number.isFinite(start)) return '—';
+  if (!Number.isFinite(start)) return "—";
   const totalSec = Math.max(0, Math.floor((nowMs - start) / 1000));
   const hours = Math.floor(totalSec / 3600);
   const minutes = Math.floor((totalSec % 3600) / 60);
@@ -190,16 +219,16 @@ function formatStorageUsedPercent(
     usedBytes < 0 ||
     totalBytes <= 0
   ) {
-    return '—';
+    return "—";
   }
   const percent = (usedBytes / totalBytes) * 100;
-  if (percent > 0 && percent < 0.1) return '<0.1%';
+  if (percent > 0 && percent < 0.1) return "<0.1%";
   return `${percent.toFixed(percent >= 10 ? 0 : 1)}%`;
 }
 
 export function SandboxDetailConsole({
   sandboxId,
-  initialSection = 'basic',
+  initialSection = "basic",
   onBack,
   onChanged,
 }: {
@@ -218,26 +247,30 @@ export function SandboxDetailConsole({
   const [callLogs, setCallLogs] = useState<CallLogRow[]>([]);
   const [callLogsTotal, setCallLogsTotal] = useState(0);
   const [callLogsLoading, setCallLogsLoading] = useState(false);
-  const [callLogsError, setCallLogsError] = useState('');
-  const [selectedCallLogId, setSelectedCallLogId] = useState<string | null>(null);
+  const [callLogsError, setCallLogsError] = useState("");
+  const [selectedCallLogId, setSelectedCallLogId] = useState<string | null>(
+    null,
+  );
   const [resources, setResources] = useState<ResourceSpec | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [ports, setPorts] = useState<PortDraft[]>([]);
-  const [envText, setEnvText] = useState('');
+  const [envText, setEnvText] = useState("");
   const [autoShutdown, setAutoShutdown] = useState(false);
   const [idleMinutes, setIdleMinutes] = useState(5);
-  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(null);
-  const [templateName, setTemplateName] = useState('');
-  const [templateDescription, setTemplateDescription] = useState('');
-  const [logs, setLogs] = useState('');
+  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(
+    null,
+  );
+  const [templateName, setTemplateName] = useState("");
+  const [templateDescription, setTemplateDescription] = useState("");
+  const [logs, setLogs] = useState("");
   const [storageUsedByPath, setStorageUsedByPath] = useState<
     Record<string, { usedBytes: number | null; totalBytes: number | null }>
   >({});
   const [storageUsageLoading, setStorageUsageLoading] = useState(false);
-  const [storageUsageHint, setStorageUsageHint] = useState('');
+  const [storageUsageHint, setStorageUsageHint] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [formError, setFormError] = useState('');
+  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState<BusyKind>(null);
 
   const tagsDirtyRef = useRef(false);
@@ -260,30 +293,31 @@ export function SandboxDetailConsole({
       }
       if (!tagsDirtyRef.current) setTags(res.sandbox.tags);
       if (!portsDirtyRef.current) setPorts(portsFromSandbox(res.sandbox.ports));
-      if (!envDirtyRef.current) setEnvText(formatEnvText(res.sandbox.env ?? []));
+      if (!envDirtyRef.current)
+        setEnvText(formatEnvText(res.sandbox.env ?? []));
       if (!idleDirtyRef.current) {
         setAutoShutdown(res.sandbox.autoShutdown ?? false);
         setIdleMinutes(res.sandbox.idleMinutes ?? 5);
       }
-      setError('');
+      setError("");
       const templateId = res.sandbox.templateId;
       if (templateId) {
         void trpc.templates.get
           .query({ id: templateId })
           .then((tplRes) => {
             setTemplateName(tplRes.template.name || templateId);
-            setTemplateDescription(tplRes.template.description ?? '');
+            setTemplateDescription(tplRes.template.description ?? "");
           })
           .catch(() => {
             setTemplateName(templateId);
-            setTemplateDescription('');
+            setTemplateDescription("");
           });
       } else {
-        setTemplateName('');
-        setTemplateDescription('');
+        setTemplateName("");
+        setTemplateDescription("");
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '加载失败');
+      setError(caught instanceof Error ? caught.message : "加载失败");
     } finally {
       setLoading(false);
     }
@@ -295,17 +329,17 @@ export function SandboxDetailConsole({
         id: sandboxId,
         tailLines: 200,
       });
-      setLogs(res.logs?.trim() || '');
+      setLogs(res.logs?.trim() || "");
     } catch {
-      setLogs('');
+      setLogs("");
     }
   }, [sandboxId]);
 
   const loadStorageUsage = useCallback(async () => {
-    if (!sandbox || sandbox.state !== 'running') {
+    if (!sandbox || sandbox.state !== "running") {
       setStorageUsedByPath({});
       setStorageUsageHint(
-        sandbox && sandbox.state !== 'running' ? '沙箱运行后可查看占用' : '',
+        sandbox && sandbox.state !== "running" ? "沙箱运行后可查看占用" : "",
       );
       setStorageUsageLoading(false);
       return;
@@ -324,11 +358,11 @@ export function SandboxDetailConsole({
         };
       }
       setStorageUsedByPath(next);
-      setStorageUsageHint(res.detail?.trim() || '');
+      setStorageUsageHint(res.detail?.trim() || "");
     } catch (caught) {
       setStorageUsedByPath({});
       setStorageUsageHint(
-        caught instanceof Error ? caught.message : '读取占用失败',
+        caught instanceof Error ? caught.message : "读取占用失败",
       );
     } finally {
       setStorageUsageLoading(false);
@@ -363,20 +397,22 @@ export function SandboxDetailConsole({
       });
       setCallLogs(res.list);
       setCallLogsTotal(res.total);
-      setCallLogsError('');
+      setCallLogsError("");
     } catch (caught) {
       setCallLogs([]);
       setCallLogsTotal(0);
-      setCallLogsError(caught instanceof Error ? caught.message : '加载调用日志失败');
+      setCallLogsError(
+        caught instanceof Error ? caught.message : "加载调用日志失败",
+      );
     } finally {
       setCallLogsLoading(false);
     }
   }, [sandboxId]);
 
   useEffect(() => {
-    if (section !== 'storage') return;
+    if (section !== "storage") return;
     void loadStorageUsage();
-    if (sandbox?.state !== 'running') return;
+    if (sandbox?.state !== "running") return;
     const timer = window.setInterval(() => {
       void loadStorageUsage();
     }, 15_000);
@@ -384,7 +420,7 @@ export function SandboxDetailConsole({
   }, [section, sandbox?.state, loadStorageUsage]);
 
   useEffect(() => {
-    if (section !== 'callLogs') return;
+    if (section !== "callLogs") return;
     void loadCallLogs();
     const timer = window.setInterval(() => {
       void loadCallLogs();
@@ -393,7 +429,7 @@ export function SandboxDetailConsole({
   }, [section, loadCallLogs]);
 
   useEffect(() => {
-    if (sandbox?.state !== 'running' || !sandbox.runningStartedAt) return;
+    if (sandbox?.state !== "running" || !sandbox.runningStartedAt) return;
     setNowMs(Date.now());
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -442,25 +478,25 @@ export function SandboxDetailConsole({
     if (!resources || !sandbox) return;
     const parsedTags = TagsSchema.safeParse(tags);
     if (!parsedTags.success) {
-      setSection('basic');
-      setFormError(parsedTags.error.issues[0]?.message ?? '标签无效');
+      setSection("basic");
+      setFormError(parsedTags.error.issues[0]?.message ?? "标签无效");
       return;
     }
     const parsedText = parseEnvText(envText);
     if (!parsedText.ok) {
-      setSection('env');
+      setSection("env");
       setFormError(parsedText.error);
       return;
     }
     const parsedEnv = z.array(CreateSandboxEnvSchema).safeParse(parsedText.env);
     if (!parsedEnv.success) {
-      setSection('env');
-      setFormError(parsedEnv.error.issues[0]?.message ?? '环境变量无效');
+      setSection("env");
+      setFormError(parsedEnv.error.issues[0]?.message ?? "环境变量无效");
       return;
     }
     if (!ports.length) {
-      setSection('network');
-      setFormError('至少配置一个网络端口');
+      setSection("network");
+      setFormError("至少配置一个网络端口");
       return;
     }
     const applyTemplate = applyTemplatePendingRef.current;
@@ -475,18 +511,13 @@ export function SandboxDetailConsole({
       return;
     }
 
-    setBusy('update');
-    setFormError('');
+    setBusy("update");
+    setFormError("");
     try {
       const portPayload = ports.map((port) => ({
         number: port.number,
-        protocol: (port.protocol || 'http') as
-          | 'http'
-          | 'grpc'
-          | 'ws'
-          | 'tcp'
-          | 'udp'
-          | 'sctp',
+        protocol: (port.protocol || "http") as
+          "http" | "grpc" | "ws" | "tcp" | "udp" | "sctp",
         isPublic: port.isPublic ?? true,
       }));
       await trpc.sandboxes.update.mutate({
@@ -496,9 +527,7 @@ export function SandboxDetailConsole({
           ...(applyTemplate || envDirty ? { env: parsedEnv.data } : {}),
           ...(applyTemplate || portsDirty ? { ports: portPayload } : {}),
           ...(tagsDirty ? { tags: parsedTags.data } : {}),
-          ...(idleDirty
-            ? { autoShutdown, idleMinutes }
-            : {}),
+          ...(idleDirty ? { autoShutdown, idleMinutes } : {}),
           ...(applyTemplate ? { applyTemplate: true } : {}),
         },
       });
@@ -511,9 +540,9 @@ export function SandboxDetailConsole({
       setTemplateDraft(null);
       await load();
       onChanged();
-      message.success(applyTemplate ? '已保存并同步到 Sealos' : '已保存');
+      message.success(applyTemplate ? "已保存并同步到 Sealos" : "已保存");
     } catch (caught) {
-      const text = caught instanceof Error ? caught.message : '保存失败';
+      const text = caught instanceof Error ? caught.message : "保存失败";
       setFormError(text);
       message.error(text);
     } finally {
@@ -523,20 +552,20 @@ export function SandboxDetailConsole({
 
   async function syncFromTemplate() {
     if (!sandbox?.templateId || !resources || !view) {
-      message.warning('该沙箱未关联模板');
+      message.warning("该沙箱未关联模板");
       return;
     }
     const templateId = sandbox.templateId;
     const templateLabel = templateName || templateId;
-    setBusy('sync');
-    setFormError('');
+    setBusy("sync");
+    setFormError("");
     try {
       const res = await trpc.templates.get.query({ id: templateId });
       const template = res.template;
       const nextDraft = draftFromTemplate(template, resources.diskGi);
       const currentEnv = parseEnvText(envText);
       if (!currentEnv.ok) {
-        setSection('env');
+        setSection("env");
         setFormError(currentEnv.error);
         message.error(currentEnv.error);
         return;
@@ -562,23 +591,24 @@ export function SandboxDetailConsole({
         nextIdle,
       });
       if (diffs.length === 0) {
-        message.info('与最新模板一致，无需应用');
+        message.info("与最新模板一致，无需应用");
         return;
       }
       modal.confirm({
-        title: '应用最新模板？',
+        title: "应用最新模板？",
         width: 560,
         content: (
           <div>
             <p style={{ marginBottom: 8 }}>
-              模板「{templateLabel}」与当前配置有 {diffs.length} 处差异。确认后写入表单，点击「保存」才会同步到
-              Sealos。CPU / 内存 / 磁盘 / 实例数保持不变。
+              模板「{templateLabel}」与当前配置有 {diffs.length}{" "}
+              处差异。确认后写入表单，点击「保存」才会同步到 Sealos。CPU / 内存
+              / 磁盘 / 实例数保持不变。
             </p>
             <TemplateDiffList items={diffs} />
           </div>
         ),
-        okText: '应用到表单',
-        cancelText: '取消',
+        okText: "应用到表单",
+        cancelText: "取消",
         onOk: () => {
           envDirtyRef.current = true;
           idleDirtyRef.current = true;
@@ -589,11 +619,11 @@ export function SandboxDetailConsole({
           setIdleMinutes(nextIdle.idleMinutes);
           setPorts(portsFromSandbox(nextDraft.ports));
           setTemplateDraft(nextDraft);
-          message.success('已应用到表单，请点击保存以同步到 Sealos');
+          message.success("已应用到表单，请点击保存以同步到 Sealos");
         },
       });
     } catch (caught) {
-      const text = caught instanceof Error ? caught.message : '加载模板失败';
+      const text = caught instanceof Error ? caught.message : "加载模板失败";
       setFormError(text);
       message.error(text);
     } finally {
@@ -602,28 +632,28 @@ export function SandboxDetailConsole({
   }
 
   async function stopSandbox() {
-    setBusy('stop');
+    setBusy("stop");
     try {
       await trpc.sandboxes.stop.mutate({ id: sandboxId });
-      message.success('已停止');
+      message.success("已停止");
       await load();
       onChanged();
     } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : '停止失败');
+      message.error(caught instanceof Error ? caught.message : "停止失败");
     } finally {
       setBusy(null);
     }
   }
 
   async function resumeSandbox() {
-    setBusy('resume');
+    setBusy("resume");
     try {
       await trpc.sandboxes.resume.mutate({ id: sandboxId });
-      message.success('已启动');
+      message.success("已启动");
       await load();
       onChanged();
     } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : '启动失败');
+      message.error(caught instanceof Error ? caught.message : "启动失败");
     } finally {
       setBusy(null);
     }
@@ -633,11 +663,11 @@ export function SandboxDetailConsole({
     if (!sandbox) return;
     setIdeOpening(true);
     try {
-      let workdir = '/';
+      let workdir = "/";
       try {
         const cmd = await trpc.sandboxes.runCommand.mutate({
           id: sandboxId,
-          body: { command: 'pwd' },
+          body: { command: "pwd" },
         });
         if (cmd.ok) {
           const line = cmd.stdout.trim().split(/\r?\n/).filter(Boolean).at(-1);
@@ -653,7 +683,7 @@ export function SandboxDetailConsole({
       }
       window.location.href = result.url;
     } catch (caught) {
-      message.error(caught instanceof Error ? caught.message : '打开 IDE 失败');
+      message.error(caught instanceof Error ? caught.message : "打开 IDE 失败");
     } finally {
       setIdeOpening(false);
     }
@@ -661,20 +691,20 @@ export function SandboxDetailConsole({
 
   function confirmDelete() {
     modal.confirm({
-      title: '回收沙箱？',
-      content: '回收后不可恢复，请确认。',
-      okText: '回收',
+      title: "回收沙箱？",
+      content: "回收后不可恢复，请确认。",
+      okText: "回收",
       okButtonProps: { danger: true },
-      cancelText: '取消',
+      cancelText: "取消",
       onOk: async () => {
-        setBusy('delete');
+        setBusy("delete");
         try {
           await trpc.sandboxes.delete.mutate({ id: sandboxId });
-          message.success('已回收');
+          message.success("已回收");
           onChanged();
           onBack();
         } catch (caught) {
-          message.error(caught instanceof Error ? caught.message : '回收失败');
+          message.error(caught instanceof Error ? caught.message : "回收失败");
           throw caught;
         } finally {
           setBusy(null);
@@ -699,7 +729,9 @@ export function SandboxDetailConsole({
             <h1 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text">
               沙箱详情
             </h1>
-            <p className="m-0 text-[13px] leading-[1.55] text-console-danger">{error}</p>
+            <p className="m-0 text-[13px] leading-[1.55] text-console-danger">
+              {error}
+            </p>
           </div>
           <button type="button" className={sdcBack} onClick={onBack}>
             返回
@@ -712,10 +744,10 @@ export function SandboxDetailConsole({
   if (!sandbox || !resources || !view) return null;
 
   const title = sandbox.name?.trim() || sandbox.id;
-  const canStop = sandbox.state === 'running' || sandbox.state === 'starting';
-  const canResume = sandbox.state === 'stopped' || sandbox.state === 'error';
-  const canUseDiagnose = sandbox.state === 'running';
-  const saving = busy === 'update';
+  const canStop = sandbox.state === "running" || sandbox.state === "starting";
+  const canResume = sandbox.state === "stopped" || sandbox.state === "error";
+  const canUseDiagnose = sandbox.state === "running";
+  const saving = busy === "update";
   const actionsDisabled = busy !== null;
 
   return (
@@ -736,7 +768,10 @@ export function SandboxDetailConsole({
 
       <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1">
         <nav
-          className="flex min-h-[480px] flex-col gap-0.5 rounded-[2px] border border-console-line py-1 max-[960px]:min-h-0 max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:gap-1 max-[960px]:p-2"
+          className={cn(
+            consoleSurface,
+            "flex min-h-[480px] flex-col gap-0.5 rounded-console-md py-1 max-[960px]:min-h-0 max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:gap-1 max-[960px]:p-2",
+          )}
           aria-label="沙箱详情分区"
         >
           {SECTIONS.map((item) => (
@@ -752,11 +787,7 @@ export function SandboxDetailConsole({
         </nav>
 
         <div className="min-w-0 px-0 pt-1 pb-6">
-          {formError ? (
-            <div className="mb-4 rounded-[2px] border border-console-danger bg-[rgba(224,112,90,0.08)] px-3 py-2.5 text-[13px] text-console-danger">
-              {formError}
-            </div>
-          ) : null}
+          {formError ? <div className={sdcAlert}>{formError}</div> : null}
 
           <div className="mb-6 flex items-start justify-between gap-4 max-[960px]:flex-col">
             <div className="flex min-w-0 flex-col gap-2">
@@ -766,7 +797,9 @@ export function SandboxDetailConsole({
                 </span>
                 <SandboxStatusPill state={sandbox.state} />
               </div>
-              <div className="font-console-mono text-xs text-console-muted">{sandbox.id}</div>
+              <div className="font-console-mono text-xs text-console-muted">
+                {sandbox.id}
+              </div>
             </div>
             <div className="flex shrink-0 gap-2.5">
               {sandbox.templateId ? (
@@ -776,7 +809,7 @@ export function SandboxDetailConsole({
                   disabled={actionsDisabled}
                   onClick={() => void syncFromTemplate()}
                 >
-                  {busy === 'sync' ? '同步中…' : '应用最新模板'}
+                  {busy === "sync" ? "同步中…" : "应用最新模板"}
                 </button>
               ) : null}
               {canStop ? (
@@ -786,7 +819,7 @@ export function SandboxDetailConsole({
                   disabled={actionsDisabled}
                   onClick={() => void stopSandbox()}
                 >
-                  {busy === 'stop' ? '停止中…' : '停止'}
+                  {busy === "stop" ? "停止中…" : "停止"}
                 </button>
               ) : null}
               {canResume ? (
@@ -796,7 +829,7 @@ export function SandboxDetailConsole({
                   disabled={actionsDisabled}
                   onClick={() => void resumeSandbox()}
                 >
-                  {busy === 'resume' ? '启动中…' : '启动'}
+                  {busy === "resume" ? "启动中…" : "启动"}
                 </button>
               ) : null}
               {dirty ? (
@@ -806,7 +839,7 @@ export function SandboxDetailConsole({
                   disabled={actionsDisabled}
                   onClick={() => void save()}
                 >
-                  {saving ? '保存中…' : '保存'}
+                  {saving ? "保存中…" : "保存"}
                 </button>
               ) : null}
               <button
@@ -820,19 +853,19 @@ export function SandboxDetailConsole({
             </div>
           </div>
 
-          {section === 'basic' ? (
+          {section === "basic" ? (
             <>
               <div className="mb-[22px] grid grid-cols-4 gap-x-6 gap-y-5 max-[1100px]:grid-cols-2">
                 <div className="flex min-w-0 flex-col gap-2">
                   <div className="text-[11px] text-console-muted">模板</div>
                   <div className="text-[13px] break-words text-console-text">
-                    {templateName || sandbox.templateId || '—'}
+                    {templateName || sandbox.templateId || "—"}
                   </div>
                 </div>
                 <div className="flex min-w-0 flex-col gap-2">
                   <div className="text-[11px] text-console-muted">模板 ID</div>
                   <div className="font-console-mono text-[13px] break-words text-console-text">
-                    {sandbox.templateId || '—'}
+                    {sandbox.templateId || "—"}
                   </div>
                 </div>
                 <div className="flex min-w-0 flex-col gap-2">
@@ -844,9 +877,9 @@ export function SandboxDetailConsole({
                 <div className="flex min-w-0 flex-col gap-2">
                   <div className="text-[11px] text-console-muted">运行时长</div>
                   <div className="font-console-mono text-[13px] break-words text-console-text">
-                    {sandbox.state === 'running'
+                    {sandbox.state === "running"
                       ? formatRunningDuration(sandbox.runningStartedAt, nowMs)
-                      : '—'}
+                      : "—"}
                   </div>
                 </div>
               </div>
@@ -859,7 +892,7 @@ export function SandboxDetailConsole({
                   onChange={(next) => {
                     tagsDirtyRef.current = true;
                     setTags(next);
-                    setFormError('');
+                    setFormError("");
                   }}
                 />
               </div>
@@ -867,35 +900,38 @@ export function SandboxDetailConsole({
               <div className="flex flex-col gap-2">
                 <div className="text-[11px] text-console-muted">描述</div>
                 <div className="text-[13px] break-words text-console-text">
-                  {templateDescription || '—'}
+                  {templateDescription || "—"}
                 </div>
               </div>
 
               <div className="mt-[22px] flex flex-col gap-2.5">
-                <div className="text-xs font-medium text-console-muted">输出</div>
+                <div className="text-xs font-medium text-console-muted">
+                  输出
+                </div>
                 <pre
                   className={cn(
-                    'max-h-80 min-h-[140px] overflow-auto rounded-[2px] border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap',
-                    logs ? 'text-console-accent' : 'text-console-muted',
+                    cn(
+                      consoleSurface,
+                      "max-h-80 min-h-[140px] overflow-auto rounded-console-md p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap",
+                    ),
+                    logs ? "text-console-accent" : "text-console-muted",
                   )}
                 >
-                  {logs || '暂无输出'}
+                  {logs || "暂无输出"}
                 </pre>
               </div>
             </>
           ) : null}
 
-          {section === 'image' ? (
+          {section === "image" ? (
             <div className={sdcKv}>
               {applyTemplatePending ? (
-                <div className={sdcHint}>
-                  已应用最新模板（未保存）
-                </div>
+                <div className={sdcHint}>已应用最新模板（未保存）</div>
               ) : null}
               <div className={sdcKvItem}>
                 <div className={sdcLabel}>镜像名</div>
-                <div className={cn(sdcValue, 'font-console-mono')}>
-                  {view.image || '—'}
+                <div className={cn(sdcValue, "font-console-mono")}>
+                  {view.image || "—"}
                 </div>
               </div>
               <div className={sdcKvItem}>
@@ -903,41 +939,44 @@ export function SandboxDetailConsole({
                 <div className={sdcValue}>
                   {view.imageRegistry ? (
                     <>
-                      <div className={cn(sdcValue, 'font-console-mono')}>
-                        {view.imageRegistry.serverAddress || '已配置'}
+                      <div className={cn(sdcValue, "font-console-mono")}>
+                        {view.imageRegistry.serverAddress || "已配置"}
                       </div>
                       {view.imageRegistry.username ? (
-                        <div className="text-console-muted" style={{ marginTop: 4 }}>
+                        <div
+                          className="text-console-muted"
+                          style={{ marginTop: 4 }}
+                        >
                           用户 {view.imageRegistry.username}
                         </div>
                       ) : null}
                     </>
                   ) : (
-                    '—'
+                    "—"
                   )}
                 </div>
               </div>
             </div>
           ) : null}
 
-          {section === 'command' ? (
+          {section === "command" ? (
             <div className={sdcKv}>
               <div className={sdcKvItem}>
                 <div className={sdcLabel}>Command</div>
-                <div className={cn(sdcValue, 'font-console-mono')}>
-                  {view.launchCommand?.command?.trim() || '—'}
+                <div className={cn(sdcValue, "font-console-mono")}>
+                  {view.launchCommand?.command?.trim() || "—"}
                 </div>
               </div>
               <div className={sdcKvItem}>
                 <div className={sdcLabel}>Args</div>
-                <div className={cn(sdcValue, 'font-console-mono')}>
-                  {(view.launchCommand?.args ?? []).join(' ') || '—'}
+                <div className={cn(sdcValue, "font-console-mono")}>
+                  {(view.launchCommand?.args ?? []).join(" ") || "—"}
                 </div>
               </div>
             </div>
           ) : null}
 
-          {section === 'resources' ? (
+          {section === "resources" ? (
             <div className={sdcKv}>
               <div className={sdcKvItem}>
                 <div className={sdcLabel}>CPU</div>
@@ -953,7 +992,7 @@ export function SandboxDetailConsole({
                     setResources((current) =>
                       current ? { ...current, cpu } : current,
                     );
-                    setFormError('');
+                    setFormError("");
                   }}
                 />
               </div>
@@ -971,7 +1010,7 @@ export function SandboxDetailConsole({
                     setResources((current) =>
                       current ? { ...current, memoryGi } : current,
                     );
-                    setFormError('');
+                    setFormError("");
                   }}
                 />
               </div>
@@ -991,16 +1030,18 @@ export function SandboxDetailConsole({
                     onClick={() => {
                       idleDirtyRef.current = true;
                       setAutoShutdown((value) => !value);
-                      setFormError('');
+                      setFormError("");
                     }}
                   />
-                  <span className="text-[13px] text-console-text">启用空闲自动关机</span>
+                  <span className="text-[13px] text-console-text">
+                    启用空闲自动关机
+                  </span>
                 </div>
                 {autoShutdown ? (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-console-muted [&_input]:h-9 [&_input]:w-[88px]">
                     <span>空闲超过</span>
                     <input
-                      className={cn(consoleFieldInput, 'h-9')}
+                      className={cn(consoleFieldInput, "h-9")}
                       type="number"
                       min={5}
                       max={10080}
@@ -1009,9 +1050,12 @@ export function SandboxDetailConsole({
                       onChange={(e) => {
                         idleDirtyRef.current = true;
                         setIdleMinutes(
-                          Math.min(10080, Math.max(5, Number(e.target.value) || 5)),
+                          Math.min(
+                            10080,
+                            Math.max(5, Number(e.target.value) || 5),
+                          ),
                         );
-                        setFormError('');
+                        setFormError("");
                       }}
                     />
                     <span>分钟后关机</span>
@@ -1021,10 +1065,10 @@ export function SandboxDetailConsole({
             </div>
           ) : null}
 
-          {section === 'network' ? (
+          {section === "network" ? (
             <div className={sdcKv}>
               <div className={sdcTableWrap}>
-                <div className={cn(sdcTableHead, sdcPortsEditGrid, 'grid')}>
+                <div className={cn(sdcTableHead, sdcPortsEditGrid, "grid")}>
                   <span>端口号</span>
                   <span>协议</span>
                   <span>公网访问</span>
@@ -1036,7 +1080,7 @@ export function SandboxDetailConsole({
                     className={cn(sdcTableRow, sdcPortsEditGrid)}
                   >
                     <input
-                      className={cn(consoleFieldInput, 'h-9')}
+                      className={cn(consoleFieldInput, "h-9")}
                       type="number"
                       min={1}
                       max={65535}
@@ -1050,11 +1094,11 @@ export function SandboxDetailConsole({
                           number: Number(e.target.value) || 80,
                         };
                         setPorts(next);
-                        setFormError('');
+                        setFormError("");
                       }}
                     />
                     <ConsoleSelect
-                      value={port.protocol || 'http'}
+                      value={port.protocol || "http"}
                       disabled={actionsDisabled}
                       triggerClassName="h-9"
                       options={PORT_PROTOCOLS.map((item) => ({
@@ -1069,7 +1113,7 @@ export function SandboxDetailConsole({
                           protocol,
                         };
                         setPorts(next);
-                        setFormError('');
+                        setFormError("");
                       }}
                     />
                     <button
@@ -1086,7 +1130,7 @@ export function SandboxDetailConsole({
                           isPublic: !(next[index]!.isPublic ?? true),
                         };
                         setPorts(next);
-                        setFormError('');
+                        setFormError("");
                       }}
                     />
                     <button
@@ -1096,7 +1140,7 @@ export function SandboxDetailConsole({
                       onClick={() => {
                         portsDirtyRef.current = true;
                         setPorts(ports.filter((_, i) => i !== index));
-                        setFormError('');
+                        setFormError("");
                       }}
                     >
                       删除
@@ -1106,7 +1150,7 @@ export function SandboxDetailConsole({
               </div>
               <button
                 type="button"
-                className="mt-3 h-9 w-full cursor-pointer rounded-[2px] border border-dashed border-console-line bg-transparent text-[13px] text-console-muted hover:border-console-accent hover:text-console-accent disabled:cursor-not-allowed disabled:opacity-[0.55]"
+                className={sdcAddRow}
                 disabled={actionsDisabled}
                 onClick={() => {
                   portsDirtyRef.current = true;
@@ -1115,18 +1159,20 @@ export function SandboxDetailConsole({
                     {
                       key: `port-${crypto.randomUUID()}`,
                       number: 80,
-                      protocol: 'http',
+                      protocol: "http",
                       isPublic: true,
                       publicAddress: null,
                       privateAddress: null,
                     },
                   ]);
-                  setFormError('');
+                  setFormError("");
                 }}
               >
                 添加端口
               </button>
-              {ports.some((port) => port.publicAddress || port.privateAddress) ? (
+              {ports.some(
+                (port) => port.publicAddress || port.privateAddress,
+              ) ? (
                 <div className={sdcHint}>
                   公网 / 内网地址由平台分配，保存后刷新可见。
                 </div>
@@ -1134,12 +1180,17 @@ export function SandboxDetailConsole({
             </div>
           ) : null}
 
-          {section === 'storage' ? (
+          {section === "storage" ? (
             view.storage.length === 0 ? (
               <div className="text-console-muted">暂无目录映射</div>
             ) : (
               <div className={sdcTableWrap}>
-                <div className={cn(sdcTableHead, 'grid grid-cols-[1fr_120px_140px]')}>
+                <div
+                  className={cn(
+                    sdcTableHead,
+                    "grid grid-cols-[1fr_120px_140px]",
+                  )}
+                >
                   <span>挂载路径</span>
                   <span>容量</span>
                   <span>已占用</span>
@@ -1147,13 +1198,18 @@ export function SandboxDetailConsole({
                 {view.storage.map((item, index) => (
                   <div
                     key={`${item.path}-${index}`}
-                    className={cn(sdcTableRow, 'grid grid-cols-[1fr_120px_140px]')}
+                    className={cn(
+                      sdcTableRow,
+                      "grid grid-cols-[1fr_120px_140px]",
+                    )}
                   >
-                    <span className={cn(sdcValue, 'font-console-mono')}>{item.path}</span>
-                    <span>{item.size || '—'}</span>
+                    <span className={cn(sdcValue, "font-console-mono")}>
+                      {item.path}
+                    </span>
+                    <span>{item.size || "—"}</span>
                     <span>
                       {storageUsageLoading && !(item.path in storageUsedByPath)
-                        ? '读取中…'
+                        ? "读取中…"
                         : formatStorageUsedPercent(
                           storageUsedByPath[item.path]?.usedBytes,
                           storageUsedByPath[item.path]?.totalBytes,
@@ -1168,26 +1224,22 @@ export function SandboxDetailConsole({
             )
           ) : null}
 
-          {section === 'configMap' ? (
+          {section === "configMap" ? (
             view.configMap.length === 0 ? (
               <div className="text-console-muted">暂无文件映射</div>
             ) : (
               <div className={sdcKv}>
                 {view.configMap.map((item, index) => (
                   <div key={`${item.path}-${index}`} className={sdcKvItem}>
-                    <div className={sdcLabel}>
-                      {item.path || '未命名路径'}
-                    </div>
-                    <pre className={sdcOutputBox}>
-                      {item.value || '（空）'}
-                    </pre>
+                    <div className={sdcLabel}>{item.path || "未命名路径"}</div>
+                    <pre className={sdcOutputBox}>{item.value || "（空）"}</pre>
                   </div>
                 ))}
               </div>
             )
           ) : null}
 
-          {section === 'env' ? (
+          {section === "env" ? (
             <div className={sdcKv}>
               <div className={sdcKvItem}>
                 <div className={sdcLabel}>环境变量</div>
@@ -1196,11 +1248,11 @@ export function SandboxDetailConsole({
                   value={envText}
                   disabled={actionsDisabled}
                   rows={14}
-                  placeholder={'KEY=value\n# comment'}
+                  placeholder={"KEY=value\n# comment"}
                   onChange={(e) => {
                     envDirtyRef.current = true;
                     setEnvText(e.target.value);
-                    setFormError('');
+                    setFormError("");
                   }}
                 />
                 <div className={sdcHint}>
@@ -1210,17 +1262,15 @@ export function SandboxDetailConsole({
             </div>
           ) : null}
 
-          {section === 'callLogs' ? (
+          {section === "callLogs" ? (
             <div className="flex max-w-[960px] flex-col gap-3">
               <p className={sdcHint}>
                 仅显示针对当前沙箱的调用记录
-                {callLogsTotal > 0 ? ` · 共 ${callLogsTotal} 条` : ''}
-                {callLogsLoading ? ' · 刷新中' : ''}
+                {callLogsTotal > 0 ? ` · 共 ${callLogsTotal} 条` : ""}
+                {callLogsLoading ? " · 刷新中" : ""}
               </p>
               {callLogsError ? (
-                <div className="mb-4 rounded-[2px] border border-console-danger bg-[rgba(224,112,90,0.08)] px-3 py-2.5 text-[13px] text-console-danger">
-                  {callLogsError}
-                </div>
+                <div className={sdcAlert}>{callLogsError}</div>
               ) : null}
               {callLogsLoading && callLogs.length === 0 ? (
                 <div className="text-console-muted">加载中…</div>
@@ -1231,7 +1281,7 @@ export function SandboxDetailConsole({
                   <div
                     className={cn(
                       sdcTableHead,
-                      'grid grid-cols-[170px_minmax(0,1fr)_72px_100px]',
+                      "grid grid-cols-[170px_minmax(0,1fr)_72px_100px]",
                     )}
                   >
                     <span>时间</span>
@@ -1245,24 +1295,28 @@ export function SandboxDetailConsole({
                       type="button"
                       className={cn(
                         sdcTableRow,
-                        'grid w-full cursor-pointer rounded-none border-0 bg-transparent text-left hover:bg-[rgba(69,214,197,0.06)]',
-                        'grid-cols-[170px_minmax(0,1fr)_72px_100px]',
+                        "grid w-full cursor-pointer rounded-none border-0 bg-transparent text-left hover:bg-[rgba(69,214,197,0.06)]",
+                        "grid-cols-[170px_minmax(0,1fr)_72px_100px]",
                       )}
                       onClick={() => setSelectedCallLogId(item.id)}
                     >
-                      <span className={cn(sdcValue, 'font-console-mono')}>
-                        {formatTime(item.startedAt || item.completedAt || item.createdAt)}
+                      <span className={cn(sdcValue, "font-console-mono")}>
+                        {formatTime(
+                          item.startedAt || item.completedAt || item.createdAt,
+                        )}
                       </span>
                       <span>{operationLabel(item.operation)}</span>
                       <span
                         className={cn(
-                          'font-console-mono text-xs',
-                          item.ok ? 'text-console-accent' : 'text-console-danger',
+                          "font-console-mono text-xs",
+                          item.ok
+                            ? "text-console-accent"
+                            : "text-console-danger",
                         )}
                       >
                         {item.status}
                       </span>
-                      <span className={cn(sdcValue, 'font-console-mono')}>
+                      <span className={cn(sdcValue, "font-console-mono")}>
                         {formatDuration(item.durationMs)}
                       </span>
                     </button>
@@ -1272,72 +1326,80 @@ export function SandboxDetailConsole({
             </div>
           ) : null}
 
-          {section === 'diagnose' ? (
+          {section === "diagnose" ? (
             <div className="flex max-w-[720px] flex-col gap-4">
-              <p className="m-0 text-[13px] leading-relaxed text-console-muted">
-                这些入口用于出问题后定位，不是日常工作流。桌面偏浅度看现场，IDE 偏深度改代码，可写层占用用于怀疑装包撑爆临时盘时检查。
-              </p>
               <div className="flex flex-col gap-2.5">
                 {sandbox.desktopEnabled ? (
-                  <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                  <div className={sdcToolCard}>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="text-sm font-medium text-console-text">桌面</div>
+                      <div className="text-sm font-medium text-console-text">
+                        桌面
+                      </div>
                       <div className="text-xs leading-normal text-console-muted">
-                        远程桌面（固定 6080）。沙箱 running 后桌面服务仍可能稍晚就绪，打开时会自动等待。
+                        远程桌面（固定 6080）。沙箱 running
+                        后桌面服务仍可能稍晚就绪，打开时会自动等待。
                       </div>
                     </div>
                     <button
                       type="button"
-                      className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
+                      className={cn(sdcBtnGhost, "shrink-0 whitespace-nowrap")}
                       disabled={!canUseDiagnose || actionsDisabled}
                       onClick={() => setDesktopOpen(true)}
                     >
-                      {canUseDiagnose ? '打开桌面' : '需运行中'}
+                      {canUseDiagnose ? "打开桌面" : "需运行中"}
                     </button>
                   </div>
                 ) : null}
                 {sandbox.ideEnabled ? (
-                  <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                  <div className={sdcToolCard}>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="text-sm font-medium text-console-text">IDE</div>
+                      <div className="text-sm font-medium text-console-text">
+                        IDE
+                      </div>
                       <div className="text-xs leading-normal text-console-muted">
                         用 Cursor 远程打开沙箱，改代码深挖。
                       </div>
                     </div>
                     <button
                       type="button"
-                      className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
-                      disabled={!canUseDiagnose || actionsDisabled || ideOpening}
+                      className={cn(sdcBtnGhost, "shrink-0 whitespace-nowrap")}
+                      disabled={
+                        !canUseDiagnose || actionsDisabled || ideOpening
+                      }
                       onClick={() => void openIde()}
                     >
                       {ideOpening
-                        ? '打开中…'
+                        ? "打开中…"
                         : canUseDiagnose
-                          ? '打开 IDE'
-                          : '需运行中'}
+                          ? "打开 IDE"
+                          : "需运行中"}
                     </button>
                   </div>
                 ) : null}
-                <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                <div className={sdcToolCard}>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <div className="text-sm font-medium text-console-text">可写层占用</div>
+                    <div className="text-sm font-medium text-console-text">
+                      可写层占用
+                    </div>
                     <div className="text-xs leading-normal text-console-muted">
-                      检查镜像可写层是否逼近 Sealos 100MB 上限（与目录映射 PVC 无关）。容器异常且怀疑装包撑爆临时盘时使用。
+                      检查镜像可写层是否逼近 Sealos 100MB 上限（与目录映射 PVC
+                      无关）。容器异常且怀疑装包撑爆临时盘时使用。
                     </div>
                   </div>
                   <button
                     type="button"
-                    className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
+                    className={cn(sdcBtnGhost, "shrink-0 whitespace-nowrap")}
                     disabled={!canUseDiagnose || actionsDisabled}
                     onClick={() => setDiskOpen(true)}
                   >
-                    {canUseDiagnose ? '开始检查' : '需运行中'}
+                    {canUseDiagnose ? "开始检查" : "需运行中"}
                   </button>
                 </div>
               </div>
               {!sandbox.desktopEnabled && !sandbox.ideEnabled ? (
                 <div className={sdcHint}>
-                  当前沙箱未配置桌面（6080 + NOVNC_TOKEN）或 IDE（22 公网）前置条件，仅保留可写层占用检查。
+                  当前沙箱未配置桌面（6080 + NOVNC_TOKEN）或 IDE（22
+                  公网）前置条件，仅保留可写层占用检查。
                 </div>
               ) : null}
             </div>

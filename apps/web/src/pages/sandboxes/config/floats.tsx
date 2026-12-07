@@ -1,11 +1,11 @@
-import type { FloatItem, FloatComponentProps } from 'listpage-components';
-import { SandboxDesktopModal } from '../components/SandboxDesktopModal';
-import { SandboxDetailModal } from '../components/SandboxDetailModal';
-import { SandboxDiskUsageModal } from '../components/SandboxDiskUsageModal';
-import { SandboxLogsModal } from '../components/SandboxLogsModal';
-import type { Sandbox } from '@/modules/sandbox/schema';
-import { CreateSandboxModal } from '../components/CreateSandboxModal';
-import { DeleteSandboxModal } from '../components/DeleteSandboxModal';
+import type { FloatItem, FloatComponentProps } from "listpage-components";
+import { SandboxDesktopModal } from "../components/SandboxDesktopModal";
+import { SandboxDetailModal } from "../components/SandboxDetailModal";
+import { SandboxDiskUsageModal } from "../components/SandboxDiskUsageModal";
+import { SandboxLogsModal } from "../components/SandboxLogsModal";
+import type { Sandbox } from "@/domains/sandbox/schema";
+import { CreateSandboxModal } from "../components/CreateSandboxModal";
+import { DeleteSandboxModal } from "../components/DeleteSandboxModal";
 
 type SandboxFloatOptions = {
   onNavigateTemplates?: () => void;
@@ -28,7 +28,7 @@ function CreateSandboxFloat({
 function DetailFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
   return (
     <SandboxDetailModal
-      sandboxId={record?.id ?? ''}
+      sandboxId={record?.id ?? ""}
       open
       onClose={() => onClose()}
       onChanged={() => onClose(true)}
@@ -39,7 +39,7 @@ function DetailFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
 function LogsFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
   return (
     <SandboxLogsModal
-      sandboxId={record?.id ?? ''}
+      sandboxId={record?.id ?? ""}
       open
       onClose={() => onClose()}
     />
@@ -49,7 +49,7 @@ function LogsFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
 function DesktopFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
   return (
     <SandboxDesktopModal
-      sandboxId={record?.id ?? ''}
+      sandboxId={record?.id ?? ""}
       open
       onClose={() => onClose()}
     />
@@ -59,7 +59,7 @@ function DesktopFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
 function DiskFloat({ record, onClose }: FloatComponentProps<Sandbox>) {
   return (
     <SandboxDiskUsageModal
-      sandboxId={record?.id ?? ''}
+      sandboxId={record?.id ?? ""}
       open
       onClose={() => onClose()}
     />
@@ -82,7 +82,7 @@ export function createSandboxFloats(
 ): FloatItem<Sandbox>[] {
   return [
     {
-      key: 'create',
+      key: "create",
       render: (props) => (
         <CreateSandboxFloat
           {...props}
@@ -91,23 +91,23 @@ export function createSandboxFloats(
       ),
     },
     {
-      key: 'detail',
+      key: "detail",
       render: (props) => <DetailFloat {...props} />,
     },
     {
-      key: 'logs',
+      key: "logs",
       render: (props) => <LogsFloat {...props} />,
     },
     {
-      key: 'desktop',
+      key: "desktop",
       render: (props) => <DesktopFloat {...props} />,
     },
     {
-      key: 'disk',
+      key: "disk",
       render: (props) => <DiskFloat {...props} />,
     },
     {
-      key: 'delete',
+      key: "delete",
       render: (props) => <DeleteFloat {...props} />,
     },
   ];

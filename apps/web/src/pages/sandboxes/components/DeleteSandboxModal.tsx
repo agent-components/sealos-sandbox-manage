@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { App, Input, Modal, Typography } from "antd";
-import { trpc } from '@/api/trpc';
-import type { Sandbox } from "@/modules/sandbox/schema";
+import { trpc } from "@/api/trpc";
+import type { Sandbox } from "@/domains/sandbox/schema";
 
 export function DeleteSandboxModal({
   sandbox,

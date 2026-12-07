@@ -1,19 +1,21 @@
-import { useState, type ReactNode } from 'react';
-import { App as AntdApp } from 'antd';
-import { cn } from '@/lib/cn';
-import { ConsoleSelect } from '@/components/console/ConsoleSelect';
-import { parseEnvText } from '@/modules/env-text';
+import { useState, type ReactNode } from "react";
+import { App as AntdApp } from "antd";
+import { cn } from "@/shared/lib/cn";
+import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
 import {
-  CPU_OPTIONS,
-  MEMORY_OPTIONS,
-} from '@/modules/sealos/resources';
-import { sealosStorageName } from '@/modules/sealos/storage-name';
-import type { Template } from '@/modules/template/schema';
-import {
-  formatSizeGi,
-  parseSizeToGi,
-} from '@/modules/template/schema';
-import { trpc } from '@/api/trpc';
+  consoleControl,
+  consoleControlChrome,
+  consoleGhostButton,
+  consoleHairline,
+  consoleSectionNavItem,
+  consoleSurface,
+} from "@/shared/ui/console/control";
+import { parseEnvText } from "@/domains/env-text";
+import { CPU_OPTIONS, MEMORY_OPTIONS } from "@/domains/sealos/resources";
+import { sealosStorageName } from "@/domains/sealos/storage-name";
+import type { Template } from "@/domains/template/schema";
+import { formatSizeGi, parseSizeToGi } from "@/domains/template/schema";
+import { trpc } from "@/api/trpc";
 import {
   TEMPLATE_FORM_SECTIONS,
   emptyTemplateForm,
@@ -24,147 +26,153 @@ import {
   templateFormToPayload,
   type TemplateFormSectionKey,
   type TemplateFormState,
-} from '../template-form-model';
+} from "../template-form-model";
 
-export const tfcRoot =
-  'flex min-h-full flex-col gap-5 text-console-text';
+export const tfcRoot = "flex min-h-full flex-col gap-5 text-console-text";
 
-export const tfcHeader =
-  'flex items-start justify-between gap-6';
+export const tfcHeader = "flex items-start justify-between gap-6";
 
-export const tfcHeaderCopy = 'flex min-w-0 flex-col gap-2.5';
+export const tfcHeaderCopy = "flex min-w-0 flex-col gap-2.5";
 
 export const tfcHeaderTitle =
-  'm-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text';
+  "m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text";
 
 export const tfcHeaderDesc =
-  'm-0 text-[13px] leading-[1.55] text-console-muted';
+  "m-0 text-[13px] leading-[1.55] text-console-muted";
 
-export const tfcActions = 'flex shrink-0 gap-2.5';
+export const tfcActions = "flex shrink-0 gap-2.5";
 
 const tfcBtn =
-  'h-9 cursor-pointer rounded-[2px] px-4 text-[13px] leading-none outline-none disabled:cursor-not-allowed disabled:opacity-[0.55]';
+  "inline-flex min-h-11 cursor-pointer items-center rounded-console-sm px-4 text-[13px] leading-none outline-none disabled:cursor-not-allowed disabled:opacity-[0.55]";
 
-export const tfcBtnGhost = cn(
-  tfcBtn,
-  'border border-console-line bg-console-panel font-medium text-console-text hover:enabled:border-console-muted',
-);
+export const tfcBtnGhost = cn(tfcBtn, consoleGhostButton);
 
 export const tfcBtnPrimary = cn(
   tfcBtn,
-  'border-0 bg-console-accent font-semibold text-console-bg hover:enabled:brightness-105',
+  "border-0 bg-console-accent font-semibold text-console-on-accent hover:enabled:opacity-90",
 );
 
 export const tfcBody =
-  'grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1';
+  "grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1";
 
 export const tfcNav = cn(
-  'flex min-h-[480px] flex-col gap-0.5 border border-console-line rounded-[2px] py-1',
-  'max-[960px]:min-h-0 max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:gap-1 max-[960px]:p-2',
+  consoleSurface,
+  "flex min-h-[480px] flex-col gap-0.5 rounded-console-md py-1",
+  "max-[960px]:min-h-0 max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:gap-1 max-[960px]:p-2",
 );
 
 export function tfcNavItem(active: boolean) {
-  return cn(
-    'relative mx-1 flex h-9 cursor-pointer items-center rounded-[2px] border-0 bg-transparent px-3 text-left text-[13px] text-console-muted outline-none hover:text-console-text max-[960px]:m-0',
-    active &&
-      "bg-console-panel font-medium text-console-text before:absolute before:left-0 before:top-2 before:h-5 before:w-0.5 before:bg-console-accent before:content-[''] max-[960px]:before:hidden",
-  );
+  return consoleSectionNavItem(active);
 }
 
-export const tfcPanel = 'min-w-0 py-1 pb-6';
+export const tfcPanel = "min-w-0 py-1 pb-6";
 
-export const tfcFields = 'flex max-w-[964px] flex-col gap-[22px]';
+export const tfcFields = "flex max-w-[964px] flex-col gap-[22px]";
 
-export const tfcField = 'flex flex-col gap-2';
+export const tfcField = "flex flex-col gap-2";
 
-export const tfcLabel = 'text-xs font-medium text-console-muted';
+export const tfcLabel = "text-xs font-medium text-console-muted";
 
-export const tfcRequired = 'text-console-danger';
+export const tfcRequired = "text-console-danger";
 
-export const tfcHint = 'text-[11px] text-console-muted';
+export const tfcHint = "text-[11px] text-console-muted";
 
-export const tfcError = 'text-xs text-console-danger';
+export const tfcError = "text-xs text-console-danger";
 
 export const tfcInput = cn(
-  'box-border h-10 w-full rounded-[2px] border border-console-line bg-console-panel px-3 font-console-mono text-[13px] text-console-text outline-none',
-  'placeholder:font-console placeholder:text-console-placeholder',
-  'focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-70',
+  consoleControl,
+  "w-full font-console-mono placeholder:font-console placeholder:text-console-placeholder",
 );
 
 export const tfcTextarea = cn(
-  'box-border min-h-[120px] w-full resize-y rounded-[2px] border border-console-line bg-console-panel px-3 py-2.5 font-console-mono text-[13px] leading-normal text-console-text outline-none',
-  'placeholder:font-console placeholder:text-console-placeholder',
-  'focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-70',
+  consoleControlChrome,
+  "min-h-[120px] w-full resize-y px-3.5 py-2.5 font-console-mono text-[13px] leading-normal",
+  "placeholder:font-console placeholder:text-console-placeholder",
+  "focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
+  "dark:focus:bg-[#2c2c2e] ",
+  "disabled:cursor-not-allowed disabled:opacity-70",
 );
 
-export const tfcSwitchRow = 'flex items-center gap-3';
+export const tfcSwitchRow = "flex items-center gap-3";
 
 export function tfcSwitch(on: boolean) {
   return cn(
-    "relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-xl border-2 border-console-placeholder bg-console-line p-0 outline-none transition-[background,border-color] duration-150 ease-in-out after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.45)] after:transition-transform after:duration-150 after:ease-in-out after:content-['']",
-    on &&
-      'border-console-accent bg-console-accent after:translate-x-5',
+    'relative box-border h-7 w-12 shrink-0 cursor-pointer rounded-full border-0 bg-black/[0.12] p-0 outline-none transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,0.06)] after:transition-transform after:duration-200 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[""] dark:bg-white/[0.18]',
+    on && "bg-console-accent after:translate-x-5",
   );
 }
 
-export const tfcSwitchHint = 'text-[13px] text-console-text';
+export const tfcSwitchHint = "text-[13px] text-console-text";
 
 export const tfcStepper =
-  'inline-flex items-stretch overflow-hidden rounded-[2px] border border-console-line';
+  "inline-flex items-stretch overflow-hidden rounded-console-sm bg-black/[0.04] dark:bg-white/[0.08]";
 
 export const tfcStepperBtn =
-  'w-9 cursor-pointer border-0 bg-console-panel text-console-text outline-none disabled:cursor-not-allowed disabled:opacity-40';
+  "w-11 cursor-pointer border-0 bg-transparent text-console-text outline-none disabled:cursor-not-allowed disabled:opacity-40";
 
 export const tfcStepperInput =
-  'h-9 w-16 border-0 border-x border-console-line bg-console-panel text-center font-console-mono text-[13px] text-console-text outline-none';
+  "h-11 w-16 border-0 bg-transparent text-center font-console-mono text-[13px] text-console-text outline-none shadow-[inset_0.5px_0_0_0_var(--color-console-hairline),inset_-0.5px_0_0_0_var(--color-console-hairline)]";
 
 export const tfcInline =
-  'flex flex-wrap items-center gap-2 text-[13px] text-console-muted';
+  "flex flex-wrap items-center gap-2 text-[13px] text-console-muted";
 
-export const tfcInlineInput = cn(tfcInput, 'h-9 w-[88px]');
+export const tfcInlineInput = cn(tfcInput, "h-11 w-[88px]");
 
-export const tfcTable =
-  'flex flex-col overflow-hidden rounded-[2px] border border-console-line';
+export const tfcTable = cn(
+  consoleSurface,
+  "flex flex-col overflow-hidden rounded-console-md",
+);
 
-export const tfcThead =
-  'grid h-9 items-center gap-3 border-b border-console-line px-3 text-[11px] text-console-muted';
+export const tfcThead = cn(
+  "grid h-11 items-center gap-3 px-3 text-[11px] text-console-muted",
+  consoleHairline,
+);
 
-export const tfcRow =
-  'grid min-h-[52px] items-center gap-3 border-b border-console-line px-3 last:border-b-0';
+export const tfcRow = cn(
+  "grid min-h-[68px] items-center gap-3 px-3 py-2.5",
+  consoleHairline,
+);
 
 export const tfcPortsGrid =
-  'grid-cols-[120px_140px_100px_64px] max-[960px]:grid-cols-[1fr_1fr_80px_56px]';
+  "grid-cols-[120px_140px_100px_64px] max-[960px]:grid-cols-[1fr_1fr_80px_56px]";
 
-export const tfcStorageGrid = 'grid-cols-[1fr_140px_64px]';
+export const tfcStorageGrid = "grid-cols-[1fr_140px_64px]";
 
 export const tfcLink =
-  'cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger outline-none disabled:cursor-not-allowed disabled:opacity-40';
+  "cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger outline-none disabled:cursor-not-allowed disabled:opacity-40";
 
 export const tfcAdd =
-  'mt-3 h-9 w-full cursor-pointer rounded-[2px] border border-dashed border-console-line bg-transparent text-[13px] text-console-muted outline-none hover:enabled:border-console-accent hover:enabled:text-console-accent';
+  "mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-console-sm border-0 bg-black/[0.04] text-[13px] text-console-muted outline-none transition-[background-color,color] hover:enabled:bg-console-accent-muted hover:enabled:text-console-accent dark:bg-white/[0.08]";
 
-export const tfcConfigCard =
-  'flex flex-col gap-2.5 rounded-[2px] border border-console-line bg-console-panel p-3';
+export const tfcConfigCard = cn(
+  consoleSurface,
+  "flex flex-col gap-2.5 rounded-console-md p-3",
+);
 
-export const tfcConfigHead = 'flex items-center gap-3';
+export const tfcConfigHead = "flex items-center gap-3";
 
-export const tfcEmpty = 'text-[13px] text-console-muted';
+export const tfcEmpty = "text-[13px] text-console-muted";
 
 export const sandboxLoading =
-  'flex min-h-[240px] items-center justify-center text-[13px] text-console-muted';
+  "flex min-h-[240px] items-center justify-center text-[13px] text-console-muted";
 
 const PORT_PROTOCOLS = [
-  { value: 'http', label: 'HTTP' },
-  { value: 'grpc', label: 'GRPC' },
-  { value: 'ws', label: 'WS' },
-  { value: 'tcp', label: 'TCP' },
-  { value: 'udp', label: 'UDP' },
-  { value: 'sctp', label: 'SCTP' },
+  { value: "http", label: "HTTP" },
+  { value: "grpc", label: "GRPC" },
+  { value: "ws", label: "WS" },
+  { value: "tcp", label: "TCP" },
+  { value: "udp", label: "UDP" },
+  { value: "sctp", label: "SCTP" },
 ] as const;
 
 type FieldErrors = Partial<
   Record<
-    'name' | 'image' | 'registryServer' | 'registryUsername' | 'registryPassword' | 'createId',
+    | "name"
+    | "image"
+    | "registryServer"
+    | "registryUsername"
+    | "registryPassword"
+    | "createId",
     string
   >
 >;
@@ -206,7 +214,7 @@ export function TemplateFormConsole({
 }) {
   const { message } = AntdApp.useApp();
   const editingId = template?.id ?? null;
-  const [section, setSection] = useState<TemplateFormSectionKey>('basic');
+  const [section, setSection] = useState<TemplateFormSectionKey>("basic");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<TemplateFormState>(() =>
     template ? templateFormFromTemplate(template) : emptyTemplateForm(),
@@ -228,42 +236,49 @@ export function TemplateFormConsole({
 
   async function save() {
     const nextErrors: FieldErrors = {};
-    if (!form.name.trim()) nextErrors.name = '请填写显示名称';
-    if (!form.image.trim()) nextErrors.image = '请填写镜像名';
+    if (!form.name.trim()) nextErrors.name = "请填写显示名称";
+    if (!form.image.trim()) nextErrors.image = "请填写镜像名";
     if (form.privateImage) {
-      if (!form.registryServer.trim()) nextErrors.registryServer = '请填写仓库地址';
-      if (!form.registryUsername.trim()) nextErrors.registryUsername = '请填写用户名';
-      if (!form.registryPassword) nextErrors.registryPassword = '请填写密码或 Token';
+      if (!form.registryServer.trim())
+        nextErrors.registryServer = "请填写仓库地址";
+      if (!form.registryUsername.trim())
+        nextErrors.registryUsername = "请填写用户名";
+      if (!form.registryPassword)
+        nextErrors.registryPassword = "请填写密码或 Token";
     }
     if (!editingId && form.createId.trim()) {
-      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(form.createId.trim()) || form.createId.trim().length > 48) {
-        nextErrors.createId = 'ID 只能包含小写字母、数字和连字符，且首尾为字母或数字';
+      if (
+        !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(form.createId.trim()) ||
+        form.createId.trim().length > 48
+      ) {
+        nextErrors.createId =
+          "ID 只能包含小写字母、数字和连字符，且首尾为字母或数字";
       }
     }
 
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
-      if (nextErrors.name || nextErrors.createId) setSection('basic');
+      if (nextErrors.name || nextErrors.createId) setSection("basic");
       else if (
         nextErrors.image ||
         nextErrors.registryServer ||
         nextErrors.registryUsername ||
         nextErrors.registryPassword
       ) {
-        setSection('image');
+        setSection("image");
       }
       return;
     }
 
     if (!form.ports.length) {
-      setSection('network');
-      message.error('至少配置一个网络端口');
+      setSection("network");
+      message.error("至少配置一个网络端口");
       return;
     }
 
     const parsedEnv = parseEnvText(form.envText);
     if (!parsedEnv.ok) {
-      setSection('env');
+      setSection("env");
       message.error(parsedEnv.error);
       return;
     }
@@ -274,18 +289,18 @@ export function TemplateFormConsole({
       const payload = { ...templateFormToPayload(form), env: parsedEnv.env };
       if (editingId) {
         await trpc.templates.update.mutate({ id: editingId, patch: payload });
-        message.success('模板已更新');
+        message.success("模板已更新");
       } else {
         const createId = form.createId.trim();
         await trpc.templates.create.mutate({
           ...payload,
           ...(createId ? { id: createId } : {}),
         });
-        message.success('模板已创建');
+        message.success("模板已创建");
       }
       onSaved();
     } catch (err) {
-      message.error(err instanceof Error ? err.message : '保存失败');
+      message.error(err instanceof Error ? err.message : "保存失败");
     } finally {
       setSaving(false);
     }
@@ -295,7 +310,9 @@ export function TemplateFormConsole({
     <div className={tfcRoot}>
       <header className={tfcHeader}>
         <div className={tfcHeaderCopy}>
-          <h1 className={tfcHeaderTitle}>{editingId ? '编辑模板' : '创建模板'}</h1>
+          <h1 className={tfcHeaderTitle}>
+            {editingId ? "编辑模板" : "创建模板"}
+          </h1>
           <p className={tfcHeaderDesc}>填写模板配置，保存后可用于创建沙箱。</p>
         </div>
         <div className={tfcActions}>
@@ -313,7 +330,7 @@ export function TemplateFormConsole({
             disabled={saving}
             onClick={() => void save()}
           >
-            {saving ? '保存中…' : '保存'}
+            {saving ? "保存中…" : "保存"}
           </button>
         </div>
       </header>
@@ -333,44 +350,53 @@ export function TemplateFormConsole({
         </nav>
 
         <div className={tfcPanel}>
-          {section === 'basic' ? (
+          {section === "basic" ? (
             <div className={tfcFields}>
               <Field
                 label="模板 ID"
-                hint={editingId ? undefined : '可自行填写，留空则保存时自动生成。'}
+                hint={
+                  editingId ? undefined : "可自行填写，留空则保存时自动生成。"
+                }
                 error={errors.createId}
               >
                 <input
-                  className={cn(tfcInput, errors.createId && 'border-console-danger')}
+                  className={cn(
+                    tfcInput,
+                    errors.createId && "border-console-danger",
+                  )}
                   value={editingId ?? form.createId}
                   disabled={Boolean(editingId) || saving}
                   maxLength={48}
                   placeholder="可填写，或保存时自动生成"
                   onChange={(e) => {
-                    clearError('createId');
+                    clearError("createId");
                     patch({ createId: e.target.value });
                   }}
                 />
               </Field>
               <Field label="显示名称" required error={errors.name}>
                 <input
-                  className={cn(tfcInput, errors.name && 'border-console-danger')}
+                  className={cn(
+                    tfcInput,
+                    errors.name && "border-console-danger",
+                  )}
                   value={form.name}
                   disabled={saving}
                   maxLength={64}
                   placeholder="请输入显示名称"
                   onChange={(e) => {
-                    clearError('name');
+                    clearError("name");
                     patch({ name: e.target.value });
                   }}
                 />
               </Field>
               <Field label="描述">
-                <input
-                  className={tfcInput}
+                <textarea
+                  className={tfcTextarea}
                   value={form.description}
                   disabled={saving}
                   maxLength={200}
+                  rows={4}
                   placeholder="说明这个模板的用途"
                   onChange={(e) => patch({ description: e.target.value })}
                 />
@@ -378,17 +404,20 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'image' ? (
+          {section === "image" ? (
             <div className={tfcFields}>
               <Field label="镜像名" required error={errors.image}>
                 <input
-                  className={cn(tfcInput, errors.image && 'border-console-danger')}
+                  className={cn(
+                    tfcInput,
+                    errors.image && "border-console-danger",
+                  )}
                   value={form.image}
                   disabled={saving}
                   maxLength={256}
                   placeholder="例如 python:3.12-slim"
                   onChange={(e) => {
-                    clearError('image');
+                    clearError("image");
                     patch({ image: e.target.value });
                   }}
                 />
@@ -410,39 +439,60 @@ export function TemplateFormConsole({
               </Field>
               {form.privateImage ? (
                 <>
-                  <Field label="仓库地址" required error={errors.registryServer}>
+                  <Field
+                    label="仓库地址"
+                    required
+                    error={errors.registryServer}
+                  >
                     <input
-                      className={cn(tfcInput, errors.registryServer && 'border-console-danger')}
+                      className={cn(
+                        tfcInput,
+                        errors.registryServer && "border-console-danger",
+                      )}
                       value={form.registryServer}
                       disabled={saving}
                       placeholder="请输入仓库地址"
                       onChange={(e) => {
-                        clearError('registryServer');
+                        clearError("registryServer");
                         patch({ registryServer: e.target.value });
                       }}
                     />
                   </Field>
-                  <Field label="用户名" required error={errors.registryUsername}>
+                  <Field
+                    label="用户名"
+                    required
+                    error={errors.registryUsername}
+                  >
                     <input
-                      className={cn(tfcInput, errors.registryUsername && 'border-console-danger')}
+                      className={cn(
+                        tfcInput,
+                        errors.registryUsername && "border-console-danger",
+                      )}
                       value={form.registryUsername}
                       disabled={saving}
                       placeholder="请输入用户名"
                       onChange={(e) => {
-                        clearError('registryUsername');
+                        clearError("registryUsername");
                         patch({ registryUsername: e.target.value });
                       }}
                     />
                   </Field>
-                  <Field label="密码 / Token" required error={errors.registryPassword}>
+                  <Field
+                    label="密码 / Token"
+                    required
+                    error={errors.registryPassword}
+                  >
                     <input
                       type="password"
-                      className={cn(tfcInput, errors.registryPassword && 'border-console-danger')}
+                      className={cn(
+                        tfcInput,
+                        errors.registryPassword && "border-console-danger",
+                      )}
                       value={form.registryPassword}
                       disabled={saving}
                       placeholder="请输入密码或 Token"
                       onChange={(e) => {
-                        clearError('registryPassword');
+                        clearError("registryPassword");
                         patch({ registryPassword: e.target.value });
                       }}
                     />
@@ -452,7 +502,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'command' ? (
+          {section === "command" ? (
             <div className={tfcFields}>
               <Field label="Command">
                 <input
@@ -475,7 +525,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'resources' ? (
+          {section === "resources" ? (
             <div className={tfcFields}>
               <Field label="实例数">
                 <div className={tfcStepper}>
@@ -483,7 +533,9 @@ export function TemplateFormConsole({
                     type="button"
                     className={tfcStepperBtn}
                     disabled={saving || form.replicas <= 1}
-                    onClick={() => patch({ replicas: Math.max(1, form.replicas - 1) })}
+                    onClick={() =>
+                      patch({ replicas: Math.max(1, form.replicas - 1) })
+                    }
                   >
                     −
                   </button>
@@ -496,7 +548,10 @@ export function TemplateFormConsole({
                     className={tfcStepperInput}
                     onChange={(e) =>
                       patch({
-                        replicas: Math.min(20, Math.max(1, Number(e.target.value) || 1)),
+                        replicas: Math.min(
+                          20,
+                          Math.max(1, Number(e.target.value) || 1),
+                        ),
                       })
                     }
                   />
@@ -504,7 +559,9 @@ export function TemplateFormConsole({
                     type="button"
                     className={tfcStepperBtn}
                     disabled={saving || form.replicas >= 20}
-                    onClick={() => patch({ replicas: Math.min(20, form.replicas + 1) })}
+                    onClick={() =>
+                      patch({ replicas: Math.min(20, form.replicas + 1) })
+                    }
                   >
                     +
                   </button>
@@ -559,7 +616,7 @@ export function TemplateFormConsole({
                   <span className={tfcSwitchHint}>启用空闲自动关机</span>
                 </div>
                 {form.autoShutdown ? (
-                  <div className={cn(tfcInline, 'mt-2.5')}>
+                  <div className={cn(tfcInline, "mt-2.5")}>
                     <span>空闲超过</span>
                     <input
                       className={tfcInlineInput}
@@ -584,7 +641,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'network' ? (
+          {section === "network" ? (
             <div className={tfcFields}>
               <div className={tfcTable}>
                 <div className={cn(tfcThead, tfcPortsGrid)}>
@@ -596,7 +653,7 @@ export function TemplateFormConsole({
                 {form.ports.map((port, index) => (
                   <div key={port.key} className={cn(tfcRow, tfcPortsGrid)}>
                     <input
-                      className={cn(tfcInput, 'h-9')}
+                      className={cn(tfcInput, "h-9")}
                       type="number"
                       min={1}
                       max={65535}
@@ -647,7 +704,9 @@ export function TemplateFormConsole({
                       className={tfcLink}
                       disabled={saving || form.ports.length <= 1}
                       onClick={() =>
-                        patch({ ports: form.ports.filter((_, i) => i !== index) })
+                        patch({
+                          ports: form.ports.filter((_, i) => i !== index),
+                        })
                       }
                     >
                       删除
@@ -665,7 +724,7 @@ export function TemplateFormConsole({
                       ...form.ports,
                       freshPortDraft({
                         number: 80,
-                        protocol: 'http',
+                        protocol: "http",
                         isPublic: true,
                       }),
                     ],
@@ -677,7 +736,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'storage' ? (
+          {section === "storage" ? (
             <div className={tfcFields}>
               <div className={tfcTable}>
                 <div className={cn(tfcThead, tfcStorageGrid)}>
@@ -686,17 +745,14 @@ export function TemplateFormConsole({
                   <span />
                 </div>
                 {form.storage.length === 0 ? (
-                  <div className={cn(tfcRow, 'min-h-16')}>
+                  <div className={cn(tfcRow, "min-h-16")}>
                     <span className={tfcEmpty}>暂无目录映射</span>
                   </div>
                 ) : (
                   form.storage.map((item, index) => (
-                    <div
-                      key={item.key}
-                      className={cn(tfcRow, tfcStorageGrid)}
-                    >
+                    <div key={item.key} className={cn(tfcRow, tfcStorageGrid)}>
                       <input
-                        className={cn(tfcInput, 'h-9')}
+                        className={cn(tfcInput, "h-9")}
                         value={item.path}
                         disabled={saving}
                         placeholder="/data"
@@ -711,7 +767,7 @@ export function TemplateFormConsole({
                         }}
                       />
                       <input
-                        className={cn(tfcInput, 'h-9')}
+                        className={cn(tfcInput, "h-9")}
                         type="number"
                         min={1}
                         max={1000}
@@ -753,7 +809,7 @@ export function TemplateFormConsole({
                       ...form.storage,
                       freshStorageDraft({
                         path,
-                        size: '1Gi',
+                        size: "1Gi",
                         name: sealosStorageName(path),
                       }),
                     ],
@@ -765,7 +821,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'configMap' ? (
+          {section === "configMap" ? (
             <div className={tfcFields}>
               {form.configMap.length === 0 ? (
                 <div className={tfcEmpty}>暂无文件映射</div>
@@ -793,7 +849,9 @@ export function TemplateFormConsole({
                         disabled={saving}
                         onClick={() =>
                           patch({
-                            configMap: form.configMap.filter((_, i) => i !== index),
+                            configMap: form.configMap.filter(
+                              (_, i) => i !== index,
+                            ),
                           })
                         }
                       >
@@ -823,7 +881,7 @@ export function TemplateFormConsole({
                 disabled={saving}
                 onClick={() =>
                   patch({
-                    configMap: [...form.configMap, { path: '', value: '' }],
+                    configMap: [...form.configMap, { path: "", value: "" }],
                   })
                 }
               >
@@ -832,7 +890,7 @@ export function TemplateFormConsole({
             </div>
           ) : null}
 
-          {section === 'env' ? (
+          {section === "env" ? (
             <div className={tfcFields}>
               <Field
                 label="环境变量"
@@ -842,7 +900,7 @@ export function TemplateFormConsole({
                   className={tfcTextarea}
                   value={form.envText}
                   disabled={saving}
-                  placeholder={'KEY=value\n# comment'}
+                  placeholder={"KEY=value\n# comment"}
                   rows={14}
                   onChange={(e) => patch({ envText: e.target.value })}
                 />

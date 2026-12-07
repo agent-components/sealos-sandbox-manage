@@ -1,12 +1,12 @@
-import { useMemo } from 'react';
-import { useListPageContext } from 'listpage-components';
-import { Space } from 'antd';
-import { HydratedProTable } from '@/components/list-page';
-import type { Sandbox } from '@/modules/sandbox/schema';
-import { createSandboxColumns } from '../config/columns';
-import type { SandboxFilters } from '../config/filters';
-import { BatchStopButton } from './batch-stop';
-import { BatchUpdateButton } from './batch-update';
+import { useMemo } from "react";
+import { useListPageContext } from "listpage-components";
+import { Space } from "antd";
+import { HydratedProTable } from "@/shared/ui/list-page";
+import type { Sandbox } from "@/domains/sandbox/schema";
+import { createSandboxColumns } from "../config/columns";
+import type { SandboxFilters } from "../config/filters";
+import { BatchStopButton } from "./BatchStopButton";
+import { BatchUpdateButton } from "./BatchUpdateButton";
 
 export function SandboxTable() {
   const ctx = useListPageContext<Sandbox, SandboxFilters>();
@@ -46,10 +46,10 @@ export function SandboxTable() {
       tableProps={{
         locale: {
           emptyText: ctx.loading
-            ? '加载中…'
+            ? "加载中…"
             : filtering
-              ? '没有匹配的沙箱'
-              : '还没有沙箱',
+              ? "没有匹配的沙箱"
+              : "还没有沙箱",
         },
       }}
     />

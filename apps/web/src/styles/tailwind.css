@@ -6,23 +6,78 @@
 @source "..";
 
 @theme {
-  --color-console-bg: #0d1822;
-  --color-console-elevated: #14222e;
-  --color-console-panel: #152531;
-  --color-console-line: #314d5e;
-  --color-console-accent: #45d6c5;
-  --color-console-text: #f3f8fa;
-  --color-console-muted: #a9b8c1;
-  --color-console-placeholder: #7d909b;
-  --color-console-danger: #e8836f;
-  --color-console-avatar: #1f5a54;
-  --color-console-accent-muted: #255853;
-  --color-console-faint: rgba(69, 214, 197, 0.12);
-  --color-console-creating: #3bb5a8;
-  --color-login-check: #5a7482;
+  --color-console-bg: #f5f5f7;
+  --color-console-elevated: #ffffff;
+  --color-console-panel: #ffffff;
+  --color-console-glass: rgba(255, 255, 255, 0.72);
+  --color-console-glass-edge: rgba(255, 255, 255, 0.42);
+  --color-console-line: rgba(0, 0, 0, 0.08);
+  --color-console-hairline: rgba(0, 0, 0, 0.08);
+  --color-console-accent: #007aff;
+  --color-console-signal: #007aff;
+  --color-console-on-accent: #ffffff;
+  --color-console-text: #1d1d1f;
+  --color-console-muted: #6e6e73;
+  --color-console-placeholder: #aeaeb2;
+  --color-console-danger: #ff3b30;
+  --color-console-avatar: #e8e8ed;
+  --color-console-accent-muted: rgba(0, 122, 255, 0.12);
+  --color-console-faint: rgba(0, 122, 255, 0.06);
+  --color-console-creating: #0071e3;
+  --color-console-rail: #f5f5f7;
+  --color-console-rail-text: #1d1d1f;
+  --color-console-rail-muted: #6e6e73;
+  --color-console-rail-line: rgba(0, 0, 0, 0.08);
+  --color-console-rail-active: rgba(0, 0, 0, 0.06);
+  --color-login-check: #86868b;
 
-  --font-console: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-console-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-console: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-console-mono: ui-monospace, "SF Mono", "IBM Plex Mono", monospace;
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+
+  /* 连续曲率圆角阶梯：控件 / 菜单 / 卡片 */
+  --radius-console-sm: 12px;
+  --radius-console-md: 16px;
+  --radius-console-lg: 22px;
+
+  /* 轻接触阴影：克制但能看清分层 */
+  --shadow-console-soft: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
+  /* 液态玻璃：外阴影 + 极弱边缘高光（无额外反光层） */
+  --shadow-console-glass:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 4px 14px rgba(0, 0, 0, 0.04),
+    inset 0 0 0 0.5px var(--color-console-glass-edge);
+  --shadow-console-focus: 0 0 0 3px rgba(0, 122, 255, 0.12);
+  --shadow-console-focus-danger: 0 0 0 3px rgba(255, 59, 48, 0.1);
+
+  --blur-console-glass: 20px;
+
+  --animate-console-popover-in: console-popover-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-console-popover-in-up: console-popover-in-up 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes console-popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes console-popover-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 }
 
 @layer base {
@@ -48,13 +103,67 @@
   body {
     margin: 0;
     background: transparent;
-    color: #1f1f1f;
-    font-family: ui-sans-serif, system-ui, sans-serif;
+    color: var(--color-console-text);
+    font-family: var(--font-apple);
     -webkit-font-smoothing: antialiased;
   }
 
   a {
     color: inherit;
     text-decoration: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-console-bg: #000000;
+      --color-console-elevated: #1c1c1e;
+      --color-console-panel: #1c1c1e;
+      --color-console-glass: rgba(28, 28, 30, 0.72);
+      --color-console-glass-edge: rgba(255, 255, 255, 0.14);
+      --color-console-line: rgba(255, 255, 255, 0.12);
+      --color-console-hairline: rgba(255, 255, 255, 0.12);
+      --color-console-accent: #0a84ff;
+      --color-console-signal: #0a84ff;
+      --color-console-on-accent: #ffffff;
+      --color-console-text: #f5f5f7;
+      --color-console-muted: #98989d;
+      --color-console-placeholder: #636366;
+      --color-console-danger: #ff453a;
+      --color-console-avatar: #2c2c2e;
+      --color-console-accent-muted: rgba(10, 132, 255, 0.18);
+      --color-console-faint: rgba(10, 132, 255, 0.1);
+      --color-console-creating: #409cff;
+      --color-console-rail: #000000;
+      --color-console-rail-text: #f5f5f7;
+      --color-console-rail-muted: #98989d;
+      --color-console-rail-line: rgba(255, 255, 255, 0.12);
+      --color-console-rail-active: rgba(255, 255, 255, 0.1);
+      --color-login-check: #98989d;
+      --shadow-console-soft: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.22);
+      --shadow-console-glass:
+        0 1px 2px rgba(0, 0, 0, 0.28),
+        0 4px 16px rgba(0, 0, 0, 0.22),
+        inset 0 0 0 0.5px var(--color-console-glass-edge);
+      --shadow-console-focus: 0 0 0 3px rgba(10, 132, 255, 0.18);
+      --shadow-console-focus-danger: 0 0 0 3px rgba(255, 69, 58, 0.14);
+    }
+  }
+}
+
+@layer components {
+
+  /* 液态玻璃材质：折射靠 backdrop-filter，边缘只用 inset 高光 */
+  .console-glass {
+    background-color: var(--color-console-glass);
+    box-shadow: var(--shadow-console-glass);
+    -webkit-backdrop-filter: saturate(1.8) blur(var(--blur-console-glass));
+    backdrop-filter: saturate(1.8) blur(var(--blur-console-glass));
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .console-glass {
+      background-color: var(--color-console-panel);
+      box-shadow: var(--shadow-console-soft);
+    }
   }
 }

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Alert,
   App,
@@ -12,27 +18,27 @@ import {
   Typography,
 } from "antd";
 import { ProDrawer } from "listpage-components/ProDrawer";
-import { EnvTextEditor } from "@/components/EnvTextEditor";
-import { IdleShutdownConfig } from "@/components/IdleShutdownConfig";
-import { ResourceConfig } from "@/components/ResourceConfig";
+import { EnvTextEditor } from "@/shared/ui/EnvTextEditor";
+import { IdleShutdownConfig } from "@/shared/ui/IdleShutdownConfig";
+import { ResourceConfig } from "@/shared/ui/ResourceConfig";
 import { StateBadge } from "./StateBadge";
 import { TemplateDiffList } from "./TemplateDiffList";
-import { trpc } from '@/api/trpc';
-import { formatEnvText, parseEnvText } from "@/modules/env-text";
+import { trpc } from "@/api/trpc";
+import { formatEnvText, parseEnvText } from "@/domains/env-text";
 import {
   CreateSandboxEnvSchema,
   TagsSchema,
   type Sandbox,
   type SandboxEnv,
-} from "@/modules/sandbox/schema";
+} from "@/domains/sandbox/schema";
 import {
   buildTemplateApplyDiff,
   draftFromTemplate,
   normalizeEnv,
   type TemplateDraft,
-} from "@/modules/sandbox/template-apply-diff";
-import { mergeEnvWithTemplate } from "@/modules/sandbox/sync-from-template";
-import { memoryLabel, type ResourceSpec } from "@/modules/sealos/resources";
+} from "@/domains/sandbox/template-apply-diff";
+import { mergeEnvWithTemplate } from "@/domains/sandbox/sync-from-template";
+import { memoryLabel, type ResourceSpec } from "@/domains/sealos/resources";
 import { z } from "zod";
 
 function sameTags(left: string[], right: string[]) {
@@ -67,7 +73,8 @@ function AddressCell({
   href?: boolean;
   empty: string;
 }) {
-  if (!value) return <Typography.Text type="secondary">{empty}</Typography.Text>;
+  if (!value)
+    return <Typography.Text type="secondary">{empty}</Typography.Text>;
   const textStyle = { flex: 1, minWidth: 0 };
   return (
     <span
@@ -184,7 +191,9 @@ export function SandboxDetailModal({
   const [tags, setTags] = useState<string[]>([]);
   const [envText, setEnvText] = useState("");
   const [idle, setIdle] = useState({ autoShutdown: false, idleMinutes: 5 });
-  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(null);
+  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(
+    null,
+  );
   const tagsDirtyRef = useRef(false);
   const envDirtyRef = useRef(false);
   const idleDirtyRef = useRef(false);
@@ -223,8 +232,8 @@ export function SandboxDetailModal({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    void trpc
-      .templates.list.query()
+    void trpc.templates.list
+      .query()
       .then((res) => {
         if (cancelled) return;
         setTemplateNames(
@@ -420,7 +429,8 @@ export function SandboxDetailModal({
         content: (
           <div>
             <p style={{ marginBottom: 8 }}>
-              模板「{templateLabel}」与当前表单有 {diffs.length} 处差异。确认后写入表单，点击「保存配置」才会同步到
+              模板「{templateLabel}」与当前表单有 {diffs.length}{" "}
+              处差异。确认后写入表单，点击「保存配置」才会同步到
               Sealos。资源配置（CPU / 内存 / 磁盘 / 实例数）保持不变。
             </p>
             <TemplateDiffList items={diffs} />
@@ -500,7 +510,10 @@ export function SandboxDetailModal({
                         }}
                       >
                         <StateBadge state={sandbox.state} />
-                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        <Typography.Text
+                          type="secondary"
+                          style={{ fontSize: 12 }}
+                        >
                           约每 5 秒刷新
                         </Typography.Text>
                       </span>
@@ -534,15 +547,15 @@ export function SandboxDetailModal({
                       )}
                     </InfoField>
                     <InfoField label="镜像">
-                      {view?.image ? (
-                        <MonoText>{view.image}</MonoText>
-                      ) : (
-                        "—"
-                      )}
+                      {view?.image ? <MonoText>{view.image}</MonoText> : "—"}
                       {applyTemplatePending ? (
                         <Typography.Text
                           type="warning"
-                          style={{ display: "block", fontSize: 12, marginTop: 4 }}
+                          style={{
+                            display: "block",
+                            fontSize: 12,
+                            marginTop: 4,
+                          }}
                         >
                           已应用最新模板（未保存）
                         </Typography.Text>
@@ -575,7 +588,10 @@ export function SandboxDetailModal({
                         <div>
                           {launchCommand ? (
                             <div>
-                              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                              <Typography.Text
+                                type="secondary"
+                                style={{ fontSize: 12 }}
+                              >
                                 Command
                               </Typography.Text>
                               <div>
@@ -585,7 +601,10 @@ export function SandboxDetailModal({
                           ) : null}
                           {launchArgs ? (
                             <div style={{ marginTop: launchCommand ? 8 : 0 }}>
-                              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                              <Typography.Text
+                                type="secondary"
+                                style={{ fontSize: 12 }}
+                              >
                                 Args
                               </Typography.Text>
                               <div>
@@ -612,7 +631,9 @@ export function SandboxDetailModal({
                           onChange={(values: string[]) => {
                             tagsDirtyRef.current = true;
                             setTags(
-                              values.map((value) => value.trim()).filter(Boolean),
+                              values
+                                .map((value) => value.trim())
+                                .filter(Boolean),
                             );
                           }}
                         />
@@ -700,7 +721,9 @@ export function SandboxDetailModal({
                       {
                         title: "挂载路径",
                         dataIndex: "path",
-                        render: (value: string) => <MonoText>{value}</MonoText>,
+                        render: (value: string) => (
+                          <MonoText>{value}</MonoText>
+                        ),
                       },
                       {
                         title: "容量",
@@ -730,7 +753,8 @@ export function SandboxDetailModal({
                         <div
                           key={`${item.path}-${index}`}
                           style={{
-                            border: "1px solid var(--ant-color-border-secondary, #f0f0f0)",
+                            border:
+                              "1px solid var(--ant-color-border-secondary, #f0f0f0)",
                             borderRadius: 8,
                             padding: 12,
                           }}
@@ -755,7 +779,7 @@ export function SandboxDetailModal({
                             ) : null}
                           </div>
                           <pre
-                            className="max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-lg bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]"
+                            className="max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-console-md bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]"
                             style={{ margin: 0, maxHeight: 240 }}
                           >
                             {item.value || "（空）"}

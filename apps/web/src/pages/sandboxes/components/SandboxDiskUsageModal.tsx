@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { trpc } from '@/api/trpc';
-import { cn } from '@/lib/cn';
-import type { EphemeralDiskReport } from '@/modules/api/types';
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { trpc } from "@/api/trpc";
+import {
+  consoleGhostButton,
+  consoleHairline,
+  consoleSurface,
+} from "@/shared/ui/console/control";
+import { cn } from "@/shared/lib/cn";
+import type { EphemeralDiskReport } from "@/api/types";
 
 const POLL_MS = 8_000;
 
 const DISK_TABLE_GRID =
-  'grid grid-cols-[minmax(0,1fr)_110px_100px_88px] items-center gap-2 px-3';
+  "grid grid-cols-[minmax(0,1fr)_110px_100px_88px] items-center gap-2 px-3";
 
 function formatBytes(bytes: number) {
-  if (!Number.isFinite(bytes) || bytes < 0) return '—';
+  if (!Number.isFinite(bytes) || bytes < 0) return "—";
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -18,20 +23,20 @@ function formatBytes(bytes: number) {
 
 function formatTime(value: string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString('zh-CN', { hour12: false });
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString("zh-CN", { hour12: false });
 }
 
 function formatDelta(delta: number) {
-  if (delta === 0) return '持平';
-  const sign = delta > 0 ? '+' : '−';
+  if (delta === 0) return "持平";
+  const sign = delta > 0 ? "+" : "−";
   return `${sign}${formatBytes(Math.abs(delta))}`;
 }
 
 function deltaClass(delta: number) {
-  if (delta > 0) return 'text-console-danger';
-  if (delta < 0) return 'text-console-accent';
-  return 'text-console-muted';
+  if (delta > 0) return "text-console-danger";
+  if (delta < 0) return "text-console-accent";
+  return "text-console-muted";
 }
 
 type DirectoryRow = {
@@ -64,7 +69,8 @@ function directoryRows(
     }
   }
   rows.sort(
-    (a, b) => b.bytes - a.bytes || Math.abs(b.delta ?? 0) - Math.abs(a.delta ?? 0),
+    (a, b) =>
+      b.bytes - a.bytes || Math.abs(b.delta ?? 0) - Math.abs(a.delta ?? 0),
   );
   return rows;
 }
@@ -92,7 +98,9 @@ export function SandboxDiskUsageModal({
     async function tick() {
       setLoading(true);
       try {
-        const next = await trpc.sandboxes.ephemeralDisk.query({ id: sandboxId });
+        const next = await trpc.sandboxes.ephemeralDisk.query({
+          id: sandboxId,
+        });
         if (cancelled) return;
         setPrevious(reportRef.current);
         reportRef.current = next;
@@ -100,7 +108,7 @@ export function SandboxDiskUsageModal({
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : '检查失败');
+        setError(err instanceof Error ? err.message : "检查失败");
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -123,13 +131,13 @@ export function SandboxDiskUsageModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!open || typeof document === "undefined") return null;
 
   const limit = report?.limitBytes ?? 100 * 1024 * 1024;
   const used = report?.usedBytes ?? 0;
@@ -147,12 +155,20 @@ export function SandboxDiskUsageModal({
       }}
     >
       <div
-        className="flex max-h-[min(820px,calc(100dvh-48px))] w-[min(720px,100%)] flex-col overflow-hidden border border-console-line bg-console-elevated font-console text-console-text shadow-[0_24px_64px_rgba(0,0,0,0.45)] rounded-[2px]"
+        className={cn(
+          consoleSurface,
+          "flex max-h-[min(820px,calc(100dvh-48px))] w-[min(720px,100%)] flex-col overflow-hidden rounded-console-lg font-apple text-console-text",
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sandbox-disk-usage-title"
       >
-        <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-console-line bg-console-panel py-0 px-4">
+        <header
+          className={cn(
+            "flex min-h-[52px] shrink-0 items-center justify-between gap-3 py-0 px-4",
+            consoleHairline,
+          )}
+        >
           <h2
             id="sandbox-disk-usage-title"
             className="m-0 text-[15px] font-semibold text-console-text"
@@ -161,7 +177,10 @@ export function SandboxDiskUsageModal({
           </h2>
           <button
             type="button"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-console-line bg-transparent p-0 text-lg leading-none text-console-muted rounded-[2px] hover:border-console-muted hover:text-console-text"
+            className={cn(
+              consoleGhostButton,
+              "size-11 min-h-11 px-0 text-lg leading-none",
+            )}
             aria-label="关闭"
             onClick={onClose}
           >
@@ -177,7 +196,7 @@ export function SandboxDiskUsageModal({
           </p>
 
           {error ? (
-            <div className="border border-console-danger bg-[rgba(232,131,111,0.1)] py-2.5 px-3 text-xs leading-normal text-console-danger rounded-[2px]">
+            <div className="rounded-console-sm border-0 bg-[rgba(255,59,48,0.1)] py-2.5 px-3 text-xs leading-normal text-console-danger">
               {error}
             </div>
           ) : null}
@@ -187,21 +206,29 @@ export function SandboxDiskUsageModal({
               {report
                 ? `${formatBytes(used)} / ${formatBytes(limit)}`
                 : error
-                  ? '检查失败'
-                  : '检查中…'}
+                  ? "检查失败"
+                  : "检查中…"}
             </span>
             {usedDelta !== null ? (
-              <span className={cn('font-console-mono text-xs', deltaClass(usedDelta))}>
+              <span
+                className={cn(
+                  "font-console-mono text-xs",
+                  deltaClass(usedDelta),
+                )}
+              >
                 {formatDelta(usedDelta)}
               </span>
             ) : null}
             {report ? (
               <span
-                className={cn('text-xs text-console-muted', over && 'text-console-danger')}
+                className={cn(
+                  "text-xs text-console-muted",
+                  over && "text-console-danger",
+                )}
               >
-                {over ? '已超出上限' : '未超出'}
-                {report.checkedAt ? ` · ${formatTime(report.checkedAt)}` : ''}
-                {loading ? ' · 正在刷新' : ''}
+                {over ? "已超出上限" : "未超出"}
+                {report.checkedAt ? ` · ${formatTime(report.checkedAt)}` : ""}
+                {loading ? " · 正在刷新" : ""}
               </span>
             ) : null}
           </div>
@@ -212,18 +239,21 @@ export function SandboxDiskUsageModal({
           >
             <div
               className={cn(
-                'h-full rounded-[inherit] bg-console-accent transition-[width] duration-200 ease-in-out',
-                over && 'bg-console-danger',
+                "h-full rounded-[inherit] bg-console-accent transition-[width] duration-200 ease-in-out",
+                over && "bg-console-danger",
               )}
               style={{ width: `${report ? percent : 0}%` }}
             />
           </div>
 
-          {report && report.usageSource === 'kubelet' ? (
+          {report && report.usageSource === "kubelet" ? (
             <p className="m-0 text-[11px] leading-[1.55] text-console-placeholder">
               可写层 {formatBytes(report.writableBytes ?? 0)}
-              {report.logBytes ? `，容器日志 ${formatBytes(report.logBytes)}` : ''}
-              。目录是 overlay 上层从 entrypoint 启动后新增的磁盘占用，不含镜像原有内容和挂载卷。
+              {report.logBytes
+                ? `，容器日志 ${formatBytes(report.logBytes)}`
+                : ""}
+              。目录是 overlay 上层从 entrypoint
+              启动后新增的磁盘占用，不含镜像原有内容和挂载卷。
             </p>
           ) : report ? (
             <p className="m-0 text-[11px] leading-[1.55] text-console-placeholder">
@@ -233,14 +263,23 @@ export function SandboxDiskUsageModal({
           ) : null}
 
           {report?.detail ? (
-            <div className="border border-[#d4a04a] bg-[rgba(212,160,74,0.1)] py-2.5 px-3 text-xs leading-normal text-[#e2c07a] rounded-[2px]">
+            <div className="rounded-console-sm border-0 bg-[rgba(255,159,10,0.12)] py-2.5 px-3 text-xs leading-normal text-[#c77d0a] dark:text-[#ffd60a]">
               {report.detail}
             </div>
           ) : null}
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden border border-console-line bg-console-panel rounded-[2px]">
+          <div
+            className={cn(
+              consoleSurface,
+              "flex min-h-0 flex-1 flex-col overflow-hidden rounded-console-md",
+            )}
+          >
             <div
-              className={`h-9 shrink-0 border-b border-console-line text-xs text-console-muted ${DISK_TABLE_GRID}`}
+              className={cn(
+                "h-11 shrink-0 text-xs text-console-muted",
+                consoleHairline,
+                DISK_TABLE_GRID,
+              )}
             >
               <span>目录</span>
               <span className="text-right font-console-mono">大小</span>
@@ -254,13 +293,17 @@ export function SandboxDiskUsageModal({
                 </div>
               ) : rows.length === 0 ? (
                 <div className="flex min-h-[140px] items-center justify-center text-[13px] text-console-muted">
-                  {report ? 'overlay 上层还没有新增占用' : '检查中…'}
+                  {report ? "overlay 上层还没有新增占用" : "检查中…"}
                 </div>
               ) : (
                 rows.map((row) => (
                   <div
                     key={row.path}
-                    className={`min-h-10 border-b border-[rgba(49,77,94,0.55)] text-xs text-console-text last:border-b-0 ${DISK_TABLE_GRID}`}
+                    className={cn(
+                      "min-h-11 text-xs text-console-text",
+                      consoleHairline,
+                      DISK_TABLE_GRID,
+                    )}
                   >
                     <span
                       className="overflow-hidden font-console-mono text-ellipsis whitespace-nowrap text-console-text"
@@ -273,9 +316,14 @@ export function SandboxDiskUsageModal({
                     </span>
                     <span className="text-right font-console-mono text-console-muted">
                       {row.delta === null ? (
-                        '—'
+                        "—"
                       ) : (
-                        <span className={cn('font-console-mono text-xs', deltaClass(row.delta))}>
+                        <span
+                          className={cn(
+                            "font-console-mono text-xs",
+                            deltaClass(row.delta),
+                          )}
+                        >
                           {formatDelta(row.delta)}
                         </span>
                       )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { App, Button, Flex, Select, Space, Typography } from "antd";
 import { ProDrawer } from "listpage-components/ProDrawer";
-import { trpc } from '@/api/trpc';
+import { trpc } from "@/api/trpc";
 type Props = {
   sandboxId: string;
   open: boolean;
@@ -31,7 +31,7 @@ export function SandboxLogsModal({ sandboxId, open, onClose }: Props) {
         setPods(res.pods);
         setPod(res.pod);
         setLogs(res.logs);
-        setHint('message' in res ? res.message : undefined);
+        setHint("message" in res ? res.message : undefined);
       } catch (err) {
         message.error(err instanceof Error ? err.message : "加载日志失败");
       } finally {
@@ -59,7 +59,11 @@ export function SandboxLogsModal({ sandboxId, open, onClose }: Props) {
       extra={
         <Space>
           <Button onClick={onClose}>关闭</Button>
-          <Button type="primary" loading={loading} onClick={() => void load(pod)}>
+          <Button
+            type="primary"
+            loading={loading}
+            onClick={() => void load(pod)}
+          >
             刷新
           </Button>
         </Space>
@@ -96,7 +100,7 @@ export function SandboxLogsModal({ sandboxId, open, onClose }: Props) {
             {hint}
           </Typography.Paragraph>
         ) : null}
-        <pre className="m-0 min-h-0 flex-1 overflow-auto rounded-lg border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.55] break-words whitespace-pre-wrap text-console-text">
+        <pre className="m-0 min-h-0 flex-1 overflow-auto rounded-console-md border-0 bg-black/[0.04] p-3 font-console-mono text-xs leading-[1.55] break-words whitespace-pre-wrap text-console-text shadow-[var(--shadow-console-soft)] dark:bg-white/[0.06]">
           {loading && !logs ? "加载中…" : logs || "（无日志输出）"}
         </pre>
       </div>

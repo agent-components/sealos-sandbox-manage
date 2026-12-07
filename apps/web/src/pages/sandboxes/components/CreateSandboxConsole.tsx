@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { App as AntdApp } from 'antd';
-import { ConsoleSelect } from '@/components/console/ConsoleSelect';
-import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
-import { trpc } from '@/api/trpc';
-import type { RegionPublic } from '@/modules/api/types';
-import { formatEnvText, parseEnvText } from '@/modules/env-text';
-import { TagsSchema } from '@/modules/sandbox/schema';
+import { useEffect, useState, type ReactNode } from "react";
+import { App as AntdApp } from "antd";
+import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
+import { ConsoleTagInput } from "@/shared/ui/console/ConsoleTagInput";
+import { trpc } from "@/api/trpc";
+import type { RegionPublic } from "@/api/types";
+import { formatEnvText, parseEnvText } from "@/domains/env-text";
+import { TagsSchema } from "@/domains/sandbox/schema";
 import {
   CPU_OPTIONS,
   DEFAULT_RESOURCES,
@@ -13,10 +13,10 @@ import {
   nearestCpu,
   nearestMemoryGi,
   type ResourceSpec,
-} from '@/modules/sealos/resources';
-import type { Template } from '@/modules/template/schema';
-import { primaryDiskGi } from '@/modules/template/schema';
-import { cn } from '@/lib/cn';
+} from "@/domains/sealos/resources";
+import type { Template } from "@/domains/template/schema";
+import { primaryDiskGi } from "@/domains/template/schema";
+import { cn } from "@/shared/lib/cn";
 import {
   sandboxLoading,
   tfcActions,
@@ -44,16 +44,18 @@ import {
   tfcSwitchHint,
   tfcSwitchRow,
   tfcTextarea,
-} from '@/pages/templates/components/TemplateFormConsole';
+} from "@/pages/templates/components/TemplateFormConsole";
 
 const SECTIONS = [
-  { key: 'basic', label: '基本信息' },
-  { key: 'advanced', label: '高级配置' },
+  { key: "basic", label: "基本信息" },
+  { key: "advanced", label: "高级配置" },
 ] as const;
 
-type SectionKey = (typeof SECTIONS)[number]['key'];
+type SectionKey = (typeof SECTIONS)[number]["key"];
 
-type FieldErrors = Partial<Record<'regionId' | 'templateId' | 'name' | 'tags', string>>;
+type FieldErrors = Partial<
+  Record<"regionId" | "templateId" | "name" | "tags", string>
+>;
 
 function Field({
   label,
@@ -93,21 +95,23 @@ export function CreateSandboxConsole({
   onNavigateTemplates?: () => void;
 }) {
   const { message } = AntdApp.useApp();
-  const [section, setSection] = useState<SectionKey>('basic');
+  const [section, setSection] = useState<SectionKey>("basic");
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [regions, setRegions] = useState<RegionPublic[]>([]);
-  const [regionId, setRegionId] = useState<RegionPublic['id'] | ''>('');
-  const [templateId, setTemplateId] = useState('');
-  const [name, setName] = useState('');
+  const [regionId, setRegionId] = useState<RegionPublic["id"] | "">("");
+  const [templateId, setTemplateId] = useState("");
+  const [name, setName] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  const [envText, setEnvText] = useState('');
-  const [resources, setResources] = useState<ResourceSpec>({ ...DEFAULT_RESOURCES });
+  const [envText, setEnvText] = useState("");
+  const [resources, setResources] = useState<ResourceSpec>({
+    ...DEFAULT_RESOURCES,
+  });
   const [autoShutdown, setAutoShutdown] = useState(false);
   const [idleMinutes, setIdleMinutes] = useState(5);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [bootError, setBootError] = useState('');
+  const [bootError, setBootError] = useState("");
 
   function applyTemplate(tpl: Template) {
     setTemplateId(tpl.id);
@@ -124,18 +128,20 @@ export function CreateSandboxConsole({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setBootError('');
+    setBootError("");
     void Promise.all([trpc.templates.list.query(), trpc.regions.list.query()])
       .then(([tplRes, regionRes]) => {
         if (cancelled) return;
         if (tplRes.list.length === 0) {
-          message.warning('请先创建模板，再创建沙箱');
+          message.warning("请先创建模板，再创建沙箱");
           onNavigateTemplates?.();
           onCancel();
           return;
         }
         if (regionRes.list.length === 0) {
-          setBootError('尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写');
+          setBootError(
+            "尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写",
+          );
           setLoading(false);
           return;
         }
@@ -153,7 +159,7 @@ export function CreateSandboxConsole({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setBootError(err instanceof Error ? err.message : '加载失败');
+        setBootError(err instanceof Error ? err.message : "加载失败");
         setLoading(false);
       });
     return () => {
@@ -174,28 +180,37 @@ export function CreateSandboxConsole({
 
   async function create() {
     const nextErrors: FieldErrors = {};
-    if (!regionId) nextErrors.regionId = '请选择区域';
-    if (!templateId) nextErrors.templateId = '请选择模板';
+    if (!regionId) nextErrors.regionId = "请选择区域";
+    if (!templateId) nextErrors.templateId = "请选择模板";
     const trimmedName = name.trim();
     if (trimmedName) {
-      if (trimmedName.length > 48 || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(trimmedName)) {
-        nextErrors.name = 'ID 只能包含小写字母、数字和连字符，长度 1–48，且首尾为字母或数字';
+      if (
+        trimmedName.length > 48 ||
+        !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(trimmedName)
+      ) {
+        nextErrors.name =
+          "ID 只能包含小写字母、数字和连字符，长度 1–48，且首尾为字母或数字";
       }
     }
     const parsedTags = TagsSchema.safeParse(tags);
     if (!parsedTags.success) {
-      nextErrors.tags = parsedTags.error.issues[0]?.message ?? '标签无效';
+      nextErrors.tags = parsedTags.error.issues[0]?.message ?? "标签无效";
     }
     const parsedEnv = parseEnvText(envText);
     if (!parsedEnv.ok) {
-      setSection('advanced');
+      setSection("advanced");
       message.error(parsedEnv.error);
       return;
     }
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
-      if (nextErrors.regionId || nextErrors.templateId || nextErrors.name || nextErrors.tags) {
-        setSection('basic');
+      if (
+        nextErrors.regionId ||
+        nextErrors.templateId ||
+        nextErrors.name ||
+        nextErrors.tags
+      ) {
+        setSection("basic");
       }
       return;
     }
@@ -205,7 +220,7 @@ export function CreateSandboxConsole({
     try {
       const created = await trpc.sandboxes.create.mutate({
         templateId,
-        regionId: regionId as RegionPublic['id'],
+        regionId: regionId as RegionPublic["id"],
         cpu: resources.cpu,
         memoryGi: resources.memoryGi,
         diskGi: resources.diskGi,
@@ -221,7 +236,7 @@ export function CreateSandboxConsole({
         name: sandbox.name?.trim() || sandbox.id,
       });
     } catch (err) {
-      message.error(err instanceof Error ? err.message : '创建失败');
+      message.error(err instanceof Error ? err.message : "创建失败");
     } finally {
       setCreating(false);
     }
@@ -240,11 +255,7 @@ export function CreateSandboxConsole({
             <p className={tfcHeaderDesc}>{bootError}</p>
           </div>
           <div className={tfcActions}>
-            <button
-              type="button"
-              className={tfcBtnGhost}
-              onClick={onCancel}
-            >
+            <button type="button" className={tfcBtnGhost} onClick={onCancel}>
               返回
             </button>
           </div>
@@ -275,7 +286,7 @@ export function CreateSandboxConsole({
             disabled={creating || !templateId || !regionId}
             onClick={() => void create()}
           >
-            {creating ? '创建中…' : '创建'}
+            {creating ? "创建中…" : "创建"}
           </button>
         </div>
       </header>
@@ -295,7 +306,7 @@ export function CreateSandboxConsole({
         </nav>
 
         <div className={tfcPanel}>
-          {section === 'basic' ? (
+          {section === "basic" ? (
             <div className={tfcFields}>
               <Field label="区域" required error={errors.regionId}>
                 <ConsoleSelect
@@ -304,10 +315,12 @@ export function CreateSandboxConsole({
                   invalid={Boolean(errors.regionId)}
                   options={regions.map((region) => ({
                     value: region.id,
-                    label: region.isDefault ? `${region.name}（默认）` : region.name,
+                    label: region.isDefault
+                      ? `${region.name}（默认）`
+                      : region.name,
                   }))}
                   onChange={(next) => {
-                    clearError('regionId');
+                    clearError("regionId");
                     setRegionId(next);
                   }}
                 />
@@ -322,7 +335,7 @@ export function CreateSandboxConsole({
                     label: `${tpl.name}（${tpl.id}）`,
                   }))}
                   onChange={(next) => {
-                    clearError('templateId');
+                    clearError("templateId");
                     const tpl = templates.find((item) => item.id === next);
                     if (tpl) applyTemplate(tpl);
                   }}
@@ -334,24 +347,32 @@ export function CreateSandboxConsole({
                 error={errors.name}
               >
                 <input
-                  className={cn(tfcInput, errors.name && 'border-console-danger')}
+                  className={cn(
+                    tfcInput,
+                    errors.name &&
+                    "shadow-[inset_0_0_0_1px_var(--color-console-danger)] focus:shadow-[inset_0_0_0_1px_var(--color-console-danger),var(--shadow-console-focus-danger)]",
+                  )}
                   value={name}
                   disabled={creating}
                   maxLength={48}
                   placeholder="留空则自动生成"
                   onChange={(e) => {
-                    clearError('name');
+                    clearError("name");
                     setName(e.target.value.toLowerCase());
                   }}
                 />
               </Field>
-              <Field label="标签" hint="输入后回车添加，可用逗号分隔。" error={errors.tags}>
+              <Field
+                label="标签"
+                hint="输入后回车添加，可用逗号分隔。"
+                error={errors.tags}
+              >
                 <ConsoleTagInput
                   value={tags}
                   disabled={creating}
                   invalid={Boolean(errors.tags)}
                   onChange={(next) => {
-                    clearError('tags');
+                    clearError("tags");
                     setTags(next);
                   }}
                 />
@@ -359,15 +380,18 @@ export function CreateSandboxConsole({
             </div>
           ) : null}
 
-          {section === 'advanced' ? (
+          {section === "advanced" ? (
             <div className={tfcFields}>
-              <Field label="环境变量" hint="每行一个 KEY=VALUE，以 # 开头的行为注释。">
+              <Field
+                label="环境变量"
+                hint="每行一个 KEY=VALUE，以 # 开头的行为注释。"
+              >
                 <textarea
                   className={tfcTextarea}
                   value={envText}
                   disabled={creating}
                   rows={10}
-                  placeholder={'KEY=value\n# comment'}
+                  placeholder={"KEY=value\n# comment"}
                   onChange={(e) => setEnvText(e.target.value)}
                 />
               </Field>
@@ -416,7 +440,7 @@ export function CreateSandboxConsole({
                   <span className={tfcSwitchHint}>启用空闲自动关机</span>
                 </div>
                 {autoShutdown ? (
-                  <div className={cn(tfcInline, 'mt-2.5')}>
+                  <div className={cn(tfcInline, "mt-2.5")}>
                     <span>空闲超过</span>
                     <input
                       className={tfcInlineInput}
@@ -427,7 +451,10 @@ export function CreateSandboxConsole({
                       disabled={creating}
                       onChange={(e) =>
                         setIdleMinutes(
-                          Math.min(10080, Math.max(5, Number(e.target.value) || 5)),
+                          Math.min(
+                            10080,
+                            Math.max(5, Number(e.target.value) || 5),
+                          ),
                         )
                       }
                     />

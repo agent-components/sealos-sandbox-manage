@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { cn } from '@/lib/cn';
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { cn } from "@/shared/lib/cn";
 
-const REMEMBER_KEY = 'sandbox_login_username';
+const REMEMBER_KEY = "sandbox_login_username";
 
 type LoginValues = {
   username: string;
@@ -20,39 +20,52 @@ type LoginFormProps = {
   onSubmit: (input: LoginValues) => Promise<void>;
 };
 
+const spring = "duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]";
+
 function readRememberedUsername() {
   try {
-    return localStorage.getItem(REMEMBER_KEY) ?? '';
+    return localStorage.getItem(REMEMBER_KEY) ?? "";
   } catch {
-    return '';
+    return "";
   }
 }
 
 function bannerMessage(error: string) {
-  if (error === '用户名或密码错误') return '用户名或密码不正确，请检查后重试';
+  if (error === "用户名或密码错误") return "用户名或密码不正确，请检查后重试";
   return error;
 }
 
 const controlInputClass = cn(
-  'h-11 w-full rounded-[2px] border-2 border-console-line bg-console-elevated py-0 pr-10 pl-[38px] font-console-mono text-[13px] leading-5 text-console-text outline-none caret-console-accent',
-  'placeholder:font-console placeholder:text-console-placeholder',
-  'disabled:text-console-text disabled:opacity-100 disabled:[-webkit-text-fill-color:theme(colors.console-text)]',
-  'autofill:shadow-[inset_0_0_0_1000px_theme(colors.console-elevated)] autofill:[-webkit-text-fill-color:theme(colors.console-text)] autofill:caret-console-text',
-  'group-focus-within:border-console-accent group-focus-within:shadow-[0_0_8px_rgba(62,207,191,0.33)]',
+  "h-11 w-full rounded-console-sm border-0 bg-black/[0.04] py-0 pr-12 pl-11 text-[17px] leading-5 text-console-text outline-none",
+  "placeholder:text-console-muted",
+  "transition-[box-shadow,background-color] ",
+  spring,
+  "focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
+  "disabled:opacity-60",
+  "dark:bg-white/[0.07] dark:focus:bg-[#2c2c2e]",
+  "autofill:shadow-[inset_0_0_0_1000px_rgba(0,0,0,0.04)] autofill:[-webkit-text-fill-color:var(--color-console-text)]",
+  "dark:autofill:shadow-[inset_0_0_0_1000px_#2c2c2e]",
 );
 
 const fieldIconClass =
-  'pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 fill-none text-console-muted [stroke:currentColor] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.33] group-focus-within:text-console-accent';
+  "pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-console-muted";
 
-export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProps) {
+export function LoginForm({
+  error,
+  pending,
+  succeeded,
+  onSubmit,
+}: LoginFormProps) {
   const [username, setUsername] = useState(readRememberedUsername);
-  const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(() => readRememberedUsername().length > 0);
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(
+    () => readRememberedUsername().length > 0,
+  );
   const [visible, setVisible] = useState(false);
   const [fieldError, setFieldError] = useState<FieldError>({});
   const progressRef = useRef<HTMLSpanElement>(null);
 
-  const incomplete = username.trim() === '' || password === '';
+  const incomplete = username.trim() === "" || password === "";
   const invalid = Boolean(fieldError.username || fieldError.password);
   const locked = pending || succeeded;
   const buttonDisabled = locked || (incomplete && !invalid);
@@ -62,15 +75,17 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
     if (!succeeded) return;
     const el = progressRef.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduced) {
-      el.style.width = '62%';
+      el.style.width = "62%";
       return;
     }
-    el.style.width = '0';
-    el.style.transition = 'width 720ms linear';
+    el.style.width = "0";
+    el.style.transition = "width 720ms cubic-bezier(0.22, 1, 0.36, 1)";
     const frame = requestAnimationFrame(() => {
-      el.style.width = '100%';
+      el.style.width = "100%";
     });
     return () => cancelAnimationFrame(frame);
   }, [succeeded]);
@@ -81,8 +96,8 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
 
     const name = username.trim();
     const nextError: FieldError = {};
-    if (!name) nextError.username = '请输入用户名';
-    if (!password) nextError.password = '请输入密码';
+    if (!name) nextError.username = "请输入用户名";
+    if (!password) nextError.password = "请输入密码";
     setFieldError(nextError);
     if (nextError.username || nextError.password) return;
 
@@ -97,12 +112,15 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
   }
 
   return (
-    <form className="mt-[26px] flex flex-col" onSubmit={handleSubmit} noValidate>
+    <form className="flex flex-col" onSubmit={handleSubmit} noValidate>
       <div>
-        <label htmlFor="login-username" className="mb-2.5 block text-xs leading-4 font-medium text-console-muted">
+        <label
+          htmlFor="login-username"
+          className="mb-2 block text-[13px] leading-4 font-medium tracking-[-0.01em] text-console-muted"
+        >
           用户名
         </label>
-        <div className="group relative">
+        <div className="relative">
           <UserIcon />
           <input
             id="login-username"
@@ -116,32 +134,45 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
             className={cn(
               controlInputClass,
               fieldError.username &&
-                'border-console-danger group-focus-within:border-console-danger group-focus-within:shadow-none',
+              "shadow-[inset_0_0_0_1px_var(--color-console-danger)] focus:shadow-[inset_0_0_0_1px_var(--color-console-danger),var(--shadow-console-focus-danger)]",
             )}
             onBlur={() => {
-              if (!username.trim()) setFieldError((current) => ({ ...current, username: '请输入用户名' }));
+              if (!username.trim())
+                setFieldError((current) => ({
+                  ...current,
+                  username: "请输入用户名",
+                }));
             }}
             onChange={(event) => {
               setUsername(event.target.value);
-              if (fieldError.username) setFieldError((current) => ({ ...current, username: undefined }));
+              if (fieldError.username)
+                setFieldError((current) => ({
+                  ...current,
+                  username: undefined,
+                }));
             }}
           />
         </div>
         {fieldError.username ? (
-          <p className="mt-2 mb-0 text-xs leading-[18px] text-console-danger">{fieldError.username}</p>
+          <p className="mt-2 mb-0 text-[13px] leading-[18px] text-console-danger">
+            {fieldError.username}
+          </p>
         ) : null}
       </div>
 
       <div className="mt-5">
-        <label htmlFor="login-password" className="mb-2.5 block text-xs leading-4 font-medium text-console-muted">
+        <label
+          htmlFor="login-password"
+          className="mb-2 block text-[13px] leading-4 font-medium tracking-[-0.01em] text-console-muted"
+        >
           密码
         </label>
-        <div className="group relative">
+        <div className="relative">
           <LockIcon />
           <input
             id="login-password"
             name="password"
-            type={visible ? 'text' : 'password'}
+            type={visible ? "text" : "password"}
             autoComplete="current-password"
             placeholder="请输入密码"
             value={password}
@@ -150,20 +181,35 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
             className={cn(
               controlInputClass,
               fieldError.password &&
-                'border-console-danger group-focus-within:border-console-danger group-focus-within:shadow-none',
+              "shadow-[inset_0_0_0_1px_var(--color-console-danger)] focus:shadow-[inset_0_0_0_1px_var(--color-console-danger),var(--shadow-console-focus-danger)]",
             )}
             onBlur={() => {
-              if (!password) setFieldError((current) => ({ ...current, password: '请输入密码' }));
+              if (!password)
+                setFieldError((current) => ({
+                  ...current,
+                  password: "请输入密码",
+                }));
             }}
             onChange={(event) => {
               setPassword(event.target.value);
-              if (fieldError.password) setFieldError((current) => ({ ...current, password: undefined }));
+              if (fieldError.password)
+                setFieldError((current) => ({
+                  ...current,
+                  password: undefined,
+                }));
             }}
           />
           <button
             type="button"
-            className="absolute top-1/2 right-1.5 grid size-7 translate-y-[-50%] cursor-pointer place-items-center border-0 bg-transparent p-0 text-console-muted hover:text-console-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent [&_svg]:size-4 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.33]"
-            aria-label={visible ? '隐藏密码' : '显示密码'}
+            className={cn(
+              "absolute top-1/2 right-1 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-console-sm border-0 bg-transparent p-0",
+              "text-console-muted transition-colors",
+              spring,
+              "hover:text-console-text",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+              "disabled:opacity-50",
+            )}
+            aria-label={visible ? "隐藏密码" : "显示密码"}
             aria-pressed={visible}
             disabled={locked}
             onClick={() => setVisible((current) => !current)}
@@ -172,14 +218,26 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
           </button>
         </div>
         {fieldError.password ? (
-          <p className="mt-2 mb-0 text-xs leading-[18px] text-console-danger">{fieldError.password}</p>
+          <p className="mt-2 mb-0 text-[13px] leading-[18px] text-console-danger">
+            {fieldError.password}
+          </p>
         ) : null}
       </div>
 
-      <label className="mt-5 flex w-fit cursor-pointer items-center gap-2 text-[13px] leading-4 text-console-text select-none">
+      <label className="mt-5 flex min-h-11 w-fit cursor-pointer items-center gap-3 text-[15px] leading-5 text-console-text select-none">
         <input
           type="checkbox"
-          className="m-0 grid size-4 shrink-0 cursor-pointer appearance-none place-items-center rounded-[2px] border-2 border-login-check bg-console-elevated checked:border-console-accent checked:bg-console-accent checked:after:mt-[-1px] checked:after:h-1 checked:after:w-2 checked:after:rotate-[-45deg] checked:after:border-b-[1.5px] checked:after:border-l-[1.5px] checked:after:border-console-bg checked:after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent"
+          className={cn(
+            "m-0 grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-[6px]",
+            "bg-black/[0.04] shadow-[inset_0_0_0_1px_var(--color-console-hairline)]",
+            "checked:bg-console-accent checked:shadow-none",
+            "checked:after:mt-[-1px] checked:after:h-[5px] checked:after:w-2.5 checked:after:rotate-[-45deg]",
+            'checked:after:border-b-[1.5px] checked:after:border-l-[1.5px] checked:after:border-white checked:after:content-[""]',
+            "transition-[background-color,box-shadow]",
+            spring,
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+            "dark:bg-white/[0.07]",
+          )}
           checked={remember}
           disabled={locked}
           onChange={(event) => setRemember(event.target.checked)}
@@ -189,14 +247,20 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
 
       {succeeded ? (
         <p
-          className="mt-[23px] flex h-10 items-center gap-2.5 rounded-[2px] border-2 border-console-accent bg-console-faint px-3 text-[13px] leading-5 text-console-accent [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.33]"
+          className={cn(
+            "mt-6 flex min-h-11 items-center gap-2.5 rounded-console-sm px-3.5 py-2.5 text-[14px] leading-5",
+            "bg-[rgba(52,199,89,0.1)] text-[#248a3d] dark:bg-[rgba(48,209,88,0.14)] dark:text-[#30d158]",
+          )}
         >
           <CheckIcon />
-          <span>登录成功，正在进入控制台</span>
+          <span>登录成功</span>
         </p>
       ) : error ? (
         <p
-          className="mt-[23px] flex h-10 items-center gap-2.5 rounded-[2px] border-2 border-console-danger bg-[#3a1e1a] px-3 text-[13px] leading-5 text-console-danger [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.33]"
+          className={cn(
+            "mt-6 flex min-h-11 items-center gap-2.5 rounded-console-sm px-3.5 py-2.5 text-[14px] leading-5",
+            "bg-[rgba(255,59,48,0.08)] text-console-danger",
+          )}
           role="alert"
         >
           <AlertIcon />
@@ -207,15 +271,17 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
       <button
         type="submit"
         className={cn(
-          'flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] border-0 bg-console-accent text-sm leading-5 font-semibold text-console-bg',
-          showBanner ? 'mt-5' : 'mt-[23px]',
-          '[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.33]',
-          'hover:enabled:bg-[#62e8d6] hover:enabled:shadow-[0_0_12px_rgba(62,207,191,0.4)]',
-          'active:enabled:h-[42px] active:enabled:translate-y-px active:enabled:bg-console-accent active:enabled:opacity-95 active:enabled:shadow-none',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-text',
-          'disabled:cursor-not-allowed disabled:bg-console-accent-muted disabled:text-[#5a7a76] disabled:shadow-none disabled:transform-none',
-          pending && 'cursor-wait gap-2.5 bg-console-accent text-console-bg opacity-80',
-          succeeded && 'cursor-default bg-console-accent text-console-bg opacity-100',
+          "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-console-sm border-0",
+          "bg-console-accent text-[17px] leading-5 font-semibold text-console-on-accent",
+          "transition-[transform,opacity]",
+          spring,
+          showBanner ? "mt-5" : "mt-6",
+          "hover:enabled:opacity-90",
+          "active:enabled:scale-[0.98]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+          "disabled:cursor-not-allowed disabled:opacity-40",
+          pending && "cursor-wait opacity-80",
+          succeeded && "cursor-default opacity-100",
         )}
         disabled={buttonDisabled}
       >
@@ -230,12 +296,19 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
             正在登录…
           </>
         ) : (
-          '进入控制台'
+          "进入控制台"
         )}
       </button>
+
       {succeeded ? (
-        <div className="mt-5 h-0.5 bg-console-line" aria-hidden>
-          <span ref={progressRef} className="block h-0.5 w-0 bg-console-accent motion-reduce:w-[62%]" />
+        <div
+          className="mt-5 h-0.5 overflow-hidden rounded-full bg-black/[0.04] dark:bg-white/[0.08]"
+          aria-hidden
+        >
+          <span
+            ref={progressRef}
+            className="block h-full w-0 rounded-full bg-console-accent motion-reduce:w-[62%]"
+          />
         </div>
       ) : null}
     </form>
@@ -244,53 +317,117 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
 
 function UserIcon() {
   return (
-    <svg className={fieldIconClass} viewBox="0 0 16 16" aria-hidden>
-      <path d="M12.67 14V12.67C12.67 11.19 11.47 10 10 10H6C4.53 10 3.33 11.19 3.33 12.67V14" />
-      <path d="M5.33 4.67a2.67 2.67 0 1 0 5.34 0 2.67 2.67 0 0 0-5.34 0Z" />
+    <svg className={fieldIconClass} viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path
+        d="M14.25 15.75v-1.5a3 3 0 0 0-3-3h-4.5a3 3 0 0 0-3 3v1.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 8.25a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function LockIcon() {
   return (
-    <svg className={fieldIconClass} viewBox="0 0 16 16" aria-hidden>
-      <path d="M3.33 7.33H12.67C13.4 7.33 14 7.93 14 8.67V13.33C14 14.07 13.4 14.67 12.67 14.67H3.33C2.6 14.67 2 14.07 2 13.33V8.67C2 7.93 2.6 7.33 3.33 7.33Z" />
-      <path d="M4.67 7.33V4.67C4.67 2.83 6.16 1.33 8 1.33C9.84 1.33 11.33 2.83 11.33 4.67V7.33" />
+    <svg className={fieldIconClass} viewBox="0 0 18 18" fill="none" aria-hidden>
+      <rect
+        x="3.75"
+        y="8.25"
+        width="10.5"
+        height="7.5"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M6 8.25V5.25a3 3 0 0 1 6 0v3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
 function EyeOffIcon() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden>
-      <path d="M7.16 3.38C10.35 3 13.4 4.8 14.63 7.77C14.68 7.92 14.68 8.08 14.63 8.23C14.38 8.83 14.06 9.38 13.66 9.89M9.39 9.44C8.6 10.2 7.36 10.19 6.59 9.41C5.81 8.64 5.8 7.4 6.56 6.61" />
-      <path d="M11.65 11.67C9.86 12.73 7.7 12.96 5.73 12.3C3.76 11.64 2.17 10.15 1.37 8.23C1.32 8.08 1.32 7.92 1.37 7.77C1.97 6.33 3.01 5.13 4.34 4.34M1.33 1.33L14.67 14.67" />
+    <svg className="size-[18px]" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path
+        d="M7.9 3.9C11.2 3.5 14.3 5.4 15.6 8.5c.05.14.05.28 0 .42-.25.62-.58 1.19-1 1.72M10.4 10.5A2.8 2.8 0 0 1 7.5 7.6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.9 12.9c-1.8 1.1-4 1.35-6 .7-2-.65-3.6-2.15-4.4-4.1a.8.8 0 0 1 0-.5c.6-1.45 1.65-2.65 3-3.45M1.5 1.5l15 15"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function EyeIcon() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden>
-      <path d="M1.37 8.23C1.32 8.08 1.32 7.92 1.37 7.77C2.6 4.8 5.1 3 8 3C10.9 3 13.4 4.8 14.63 7.77C14.68 7.92 14.68 8.08 14.63 8.23C13.4 11.2 10.9 13 8 13C5.1 13 2.6 11.2 1.37 8.23Z" />
-      <circle cx="8" cy="8" r="2" />
+    <svg className="size-[18px]" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path
+        d="M1.55 9.2a.8.8 0 0 1 0-.4C2.85 5.7 5.6 3.75 9 3.75s6.15 1.95 7.45 5.05c.05.13.05.27 0 .4C15.15 12.3 12.4 14.25 9 14.25S2.85 12.3 1.55 9.2Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="9" cy="9" r="2.25" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }
 
 function CheckIcon() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden>
-      <path d="M13.33 4L6 11.33L2.67 8" />
+    <svg
+      className="size-[18px] shrink-0"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M15 4.5 6.75 12.75 3 9"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function AlertIcon() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden>
-      <path d="M8 1.33A6.67 6.67 0 1 0 8 14.67A6.67 6.67 0 1 0 8 1.33Z" />
-      <path d="M8 5.33V8M8 10.67h.01" />
+    <svg
+      className="size-[18px] shrink-0"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden
+    >
+      <circle cx="9" cy="9" r="7.25" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M9 5.75V9.5M9 12.25h.01"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -298,11 +435,25 @@ function AlertIcon() {
 function SpinnerIcon() {
   return (
     <svg
-      className="size-3.5 animate-spin fill-current stroke-none motion-reduce:animate-none [animation-duration:800ms]"
-      viewBox="0 0 14 14"
+      className="size-4 animate-spin motion-reduce:animate-none [animation-duration:800ms]"
+      viewBox="0 0 16 16"
+      fill="none"
       aria-hidden
     >
-      <path d="M14 7A7 7 0 1 1 8.22.11L7.83 2.31A4.76 4.76 0 1 0 11.76 7Z" />
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M14 8a6 6 0 0 0-6-6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

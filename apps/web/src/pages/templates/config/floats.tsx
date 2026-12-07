@@ -1,10 +1,13 @@
-import type { FloatItem, FloatComponentProps } from 'listpage-components';
-import type { Template } from '@/modules/template/schema';
-import { TemplateEditor } from '../components/TemplateEditor';
+import type { FloatItem, FloatComponentProps } from "listpage-components";
+import type { Template } from "@/domains/template/schema";
+import { TemplateEditor } from "../components/TemplateEditor";
 
-export const templateEditorFloatKey = 'editor';
+export const templateEditorFloatKey = "editor";
 
-function TemplateEditorFloat({ record, onClose }: FloatComponentProps<Template>) {
+function TemplateEditorFloat({
+  record,
+  onClose,
+}: FloatComponentProps<Template>) {
   return (
     <TemplateEditor
       open

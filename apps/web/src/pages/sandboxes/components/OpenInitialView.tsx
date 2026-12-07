@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { useListPageContext } from 'listpage-components';
-import type { Sandbox } from '@/modules/sandbox/schema';
-import type { SandboxFilters } from '../config/filters';
+import { useEffect, useRef } from "react";
+import { useListPageContext } from "listpage-components";
+import type { Sandbox } from "@/domains/sandbox/schema";
+import type { SandboxFilters } from "../config/filters";
 
 export function OpenInitialView({
   sandboxId,
@@ -20,7 +20,7 @@ export function OpenInitialView({
     }
     if (handled.current === sandboxId) return;
     handled.current = sandboxId;
-    ctx.showFloat('detail', { id: sandboxId } as Sandbox);
+    ctx.showFloat("detail", { id: sandboxId } as Sandbox);
     onConsumed?.();
   }, [ctx, onConsumed, sandboxId]);
 

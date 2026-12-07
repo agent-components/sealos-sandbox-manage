@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { Alert, Button, Flex, Modal, Spin, Typography } from "antd";
-import { trpc } from '@/api/trpc';
+import { trpc } from "@/api/trpc";
 import {
   SANDBOX_DESKTOP_HEIGHT,
   SANDBOX_DESKTOP_WIDTH,
   sandboxDesktopUrl,
-} from "@/modules/sandbox/desktop";
+} from "@/domains/sandbox/desktop";
 
 type Props = {
   sandboxId: string;
@@ -23,15 +23,14 @@ const READY_TIMEOUT_MS = 90_000;
 /** 在视口里放下一块 1920×1080 的画面，并给出等比缩放。 */
 function fitDesktop(viewportWidth: number, viewportHeight: number) {
   const maxWidth = Math.max(320, viewportWidth - VIEW_GUTTER);
-  const maxHeight = Math.max(
-    180,
-    viewportHeight - VIEW_GUTTER - HEADER_HEIGHT,
-  );
+  const maxHeight = Math.max(180, viewportHeight - VIEW_GUTTER - HEADER_HEIGHT);
   const width = Math.min(
     maxWidth,
     Math.floor((maxHeight * SANDBOX_DESKTOP_WIDTH) / SANDBOX_DESKTOP_HEIGHT),
   );
-  const height = Math.round((width * SANDBOX_DESKTOP_HEIGHT) / SANDBOX_DESKTOP_WIDTH);
+  const height = Math.round(
+    (width * SANDBOX_DESKTOP_HEIGHT) / SANDBOX_DESKTOP_WIDTH,
+  );
   return {
     width,
     height,
@@ -57,7 +56,8 @@ export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    const update = () => setFit(fitDesktop(window.innerWidth, window.innerHeight));
+    const update = () =>
+      setFit(fitDesktop(window.innerWidth, window.innerHeight));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
@@ -194,8 +194,16 @@ export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
         </Flex>
       ) : error ? (
         <div style={{ padding: 24 }}>
-          <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />
-          <Button type="primary" onClick={() => setAttempt((value) => value + 1)}>
+          <Alert
+            type="error"
+            showIcon
+            title={error}
+            style={{ marginBottom: 16 }}
+          />
+          <Button
+            type="primary"
+            onClick={() => setAttempt((value) => value + 1)}
+          >
             重试
           </Button>
         </div>

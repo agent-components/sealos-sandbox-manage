@@ -1,22 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
-import { trpc } from '@/api/trpc';
-import type { Template } from '@/modules/template/schema';
-import { SandboxesConsolePagination } from '@/pages/sandboxes/components/SandboxesConsolePagination';
-import { TemplateFormConsole } from './components/TemplateFormConsole';
+import { useCallback, useEffect, useState } from "react";
+import { trpc } from "@/api/trpc";
+import type { Template } from "@/domains/template/schema";
+import { ConsolePagination } from "@/shared/ui/console/ConsolePagination";
+import { consoleHairline, consoleSurface } from "@/shared/ui/console/control";
+import { cn } from "@/shared/lib/cn";
+import { TemplateFormConsole } from "./components/TemplateFormConsole";
 
 const PAGE_SIZE = 10;
 
 const TEMPLATE_TABLE_GRID =
-  'grid grid-cols-[minmax(140px,200px)_minmax(140px,180px)_minmax(160px,1fr)_72px_148px_72px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(120px,1fr)_minmax(120px,0.8fr)_minmax(140px,1fr)_64px_72px]';
+  "grid grid-cols-[minmax(140px,200px)_minmax(140px,180px)_minmax(160px,1fr)_72px_148px_72px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(120px,1fr)_minmax(120px,0.8fr)_minmax(140px,1fr)_64px_72px]";
 
 function formatUpdatedAt(value?: string) {
-  if (!value) return '—';
+  if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return "—";
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
@@ -25,27 +27,29 @@ export function TemplatesConsolePage() {
   const [total, setTotal] = useState(0);
   const [current, setCurrent] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [username, setUsername] = useState('');
-  const [mode, setMode] = useState<'list' | 'form'>('list');
+  const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const [mode, setMode] = useState<"list" | "form">("list");
   const [editing, setEditing] = useState<Template | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const [templatesRes, me] = await Promise.all([
         trpc.templates.list.query({
           current,
           pageSize: PAGE_SIZE,
         }),
-        trpc.auth.me.query(undefined, { context: { silent: true } }).catch(() => null),
+        trpc.auth.me
+          .query(undefined, { context: { silent: true } })
+          .catch(() => null),
       ]);
       setList(templatesRes.list);
       setTotal(templatesRes.total);
       if (me?.username) setUsername(me.username);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '加载模板失败');
+      setError(caught instanceof Error ? caught.message : "加载模板失败");
       setList([]);
       setTotal(0);
     } finally {
@@ -64,23 +68,23 @@ export function TemplatesConsolePage() {
 
   function openCreate() {
     setEditing(null);
-    setMode('form');
+    setMode("form");
   }
 
   function openEdit(template: Template) {
     setEditing(template);
-    setMode('form');
+    setMode("form");
   }
 
   function closeForm() {
-    setMode('list');
+    setMode("list");
     setEditing(null);
   }
 
-  if (mode === 'form') {
+  if (mode === "form") {
     return (
       <TemplateFormConsole
-        key={editing?.id ?? 'create'}
+        key={editing?.id ?? "create"}
         template={editing}
         onCancel={closeForm}
         onSaved={() => {
@@ -93,18 +97,13 @@ export function TemplatesConsolePage() {
 
   return (
     <div className="flex min-h-full flex-col gap-5">
-      <header className="flex items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <h1 className="m-0 text-[22px] font-semibold tracking-[-0.3px] leading-[1.15] text-console-text">
-            模板
-          </h1>
-          <p className="m-0 text-[13px] leading-[1.55] text-console-muted">
-            模板决定沙箱的镜像、资源和运行配置。
-          </p>
-        </div>
+      <header className="flex min-h-11 items-center justify-between gap-6">
+        <h1 className="m-0 text-[28px] font-semibold tracking-[-0.03em] leading-8 text-console-text">
+          模板
+        </h1>
         <button
           type="button"
-          className="h-9 shrink-0 cursor-pointer border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-bg rounded-[2px] hover:brightness-105"
+          className="h-11 shrink-0 cursor-pointer rounded-console-sm border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-on-accent transition-opacity hover:opacity-90"
           onClick={openCreate}
         >
           创建模板
@@ -112,11 +111,15 @@ export function TemplatesConsolePage() {
       </header>
 
       <section
-        className="flex flex-col overflow-hidden border border-console-line rounded-[2px]"
+        className={`${consoleSurface} flex flex-col overflow-hidden`}
         aria-label="模板列表"
       >
         <div
-          className={`h-8 border-b border-console-line text-[11px] text-console-muted ${TEMPLATE_TABLE_GRID}`}
+          className={cn(
+            "h-11 bg-black/[0.02] text-[11px] text-console-muted dark:bg-white/[0.03]",
+            consoleHairline,
+            TEMPLATE_TABLE_GRID,
+          )}
         >
           <span>显示名称</span>
           <span>模板 ID</span>
@@ -144,7 +147,11 @@ export function TemplatesConsolePage() {
             return (
               <div
                 key={item.id}
-                className={`min-h-[52px] border-b border-console-line last:border-b-0 ${TEMPLATE_TABLE_GRID}`}
+                className={cn(
+                  "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                  consoleHairline,
+                  TEMPLATE_TABLE_GRID,
+                )}
               >
                 <span
                   className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
@@ -189,7 +196,7 @@ export function TemplatesConsolePage() {
         )}
       </section>
 
-      <SandboxesConsolePagination
+      <ConsolePagination
         current={current}
         pageSize={PAGE_SIZE}
         total={total}

@@ -1,4 +1,4 @@
-import type { SandboxState } from "@/modules/sandbox/schema";
+import type { SandboxState } from "@/domains/sandbox/schema";
 
 const config: Record<SandboxState, { color: string; label: string }> = {
   running: { color: "#52c41a", label: "运行中" },
