@@ -37,7 +37,6 @@ import {
   parseSizeToGi,
   primaryDiskGi,
 } from "@/modules/template/schema";
-
 type PortDraft = TemplatePort & { key: string };
 type StorageDraft = TemplateStorage & { key: string };
 
@@ -64,7 +63,6 @@ function nextStoragePath(count: number): string {
 type FormState = {
   name: string;
   description: string;
-  icon: string;
   image: string;
   privateImage: boolean;
   registryUsername: string;
@@ -86,7 +84,6 @@ type FormState = {
 const emptyForm = (): FormState => ({
   name: "",
   description: "",
-  icon: "",
   image: "",
   privateImage: false,
   registryUsername: "",
@@ -109,7 +106,6 @@ function fromTemplate(tpl: Template): FormState {
   return {
     name: tpl.name,
     description: tpl.description ?? "",
-    icon: tpl.icon ?? "",
     image: tpl.image,
     privateImage: !!tpl.imageRegistry,
     registryUsername: tpl.imageRegistry?.username ?? "",
@@ -144,7 +140,6 @@ function toPayload(form: FormState) {
   return {
     name: form.name.trim(),
     description: form.description.trim() || undefined,
-    icon: form.icon || null,
     image: form.image.trim(),
     imageRegistry: form.privateImage
       ? {
@@ -174,23 +169,6 @@ function toPayload(form: FormState) {
       .filter((c) => c.path.trim())
       .map((c) => ({ path: c.path.trim(), value: c.value ?? "" })),
   };
-}
-
-const ICON_LIMIT = 200 * 1024;
-
-function readIconFile(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) {
-    return Promise.reject(new Error("请上传图片"));
-  }
-  if (file.size > ICON_LIMIT) {
-    return Promise.reject(new Error("图标不能超过 200KB"));
-  }
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("读取图标失败"));
-    reader.readAsDataURL(file);
-  });
 }
 
 function focusTemplateTab(key: string) {
@@ -337,70 +315,6 @@ export function TemplateEditor({
           label: "基本信息",
           children: (
             <TemplateForm saving={saving}>
-              <div style={{ textAlign: "center", marginBottom: 20 }}>
-                <div
-                  tabIndex={0}
-                  role="button"
-                  aria-label="上传或粘贴图标"
-                  onPaste={(event) => {
-                    const file = [...event.clipboardData.files].find((item) =>
-                      item.type.startsWith("image/"),
-                    );
-                    if (!file) return;
-                    event.preventDefault();
-                    void readIconFile(file)
-                      .then((icon) => setForm((current) => ({ ...current, icon })))
-                      .catch((err: unknown) => {
-                        message.error(err instanceof Error ? err.message : "图标无效");
-                      });
-                  }}
-                  onClick={() => {
-                    const input = document.createElement("input");
-                    input.type = "file";
-                    input.accept = "image/*";
-                    input.onchange = () => {
-                      const file = input.files?.[0];
-                      if (!file) return;
-                      void readIconFile(file)
-                        .then((icon) => setForm((current) => ({ ...current, icon })))
-                        .catch((err: unknown) => {
-                          message.error(err instanceof Error ? err.message : "图标无效");
-                        });
-                    };
-                    input.click();
-                  }}
-                  style={{
-                    width: 72,
-                    height: 72,
-                    margin: "0 auto",
-                    borderRadius: 16,
-                    border: "1px dashed #d9d9d9",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    background: "#fafafa",
-                  }}
-                >
-                  {form.icon ? (
-                    <img src={form.icon} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  ) : (
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      图标
-                    </Typography.Text>
-                  )}
-                </div>
-                {form.icon ? (
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => setForm((current) => ({ ...current, icon: "" }))}
-                  >
-                    移除
-                  </Button>
-                ) : null}
-              </div>
               {editingId ? (
                 <Form.Item label="模板 ID">
                   <Input value={editingId} disabled />

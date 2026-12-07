@@ -13,8 +13,6 @@ model Template {
   id            String   @id
   name          String
   description   String?
-  /// 可选图标，data URL（base64），原文件不超过 200KB
-  icon          String?  @db.Text
   image         String
   imageRegistry Json?    @map("image_registry")
   launchCommand Json?    @map("launch_command")

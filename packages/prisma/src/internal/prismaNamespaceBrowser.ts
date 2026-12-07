@@ -80,7 +80,6 @@ export const TemplateScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
-  icon: 'icon',
   image: 'image',
   imageRegistry: 'imageRegistry',
   launchCommand: 'launchCommand',

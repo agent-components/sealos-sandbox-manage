@@ -44,7 +44,6 @@ export type TemplateMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  icon: string | null
   image: string | null
   cpu: number | null
   memoryGi: number | null
@@ -61,7 +60,6 @@ export type TemplateMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
-  icon: string | null
   image: string | null
   cpu: number | null
   memoryGi: number | null
@@ -78,7 +76,6 @@ export type TemplateCountAggregateOutputType = {
   id: number
   name: number
   description: number
-  icon: number
   image: number
   imageRegistry: number
   launchCommand: number
@@ -117,7 +114,6 @@ export type TemplateMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  icon?: true
   image?: true
   cpu?: true
   memoryGi?: true
@@ -134,7 +130,6 @@ export type TemplateMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  icon?: true
   image?: true
   cpu?: true
   memoryGi?: true
@@ -151,7 +146,6 @@ export type TemplateCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
-  icon?: true
   image?: true
   imageRegistry?: true
   launchCommand?: true
@@ -261,7 +255,6 @@ export type TemplateGroupByOutputType = {
   id: string
   name: string
   description: string | null
-  icon: string | null
   image: string
   imageRegistry: runtime.JsonValue | null
   launchCommand: runtime.JsonValue | null
@@ -307,7 +300,6 @@ export type TemplateWhereInput = {
   id?: Prisma.StringFilter<"Template"> | string
   name?: Prisma.StringFilter<"Template"> | string
   description?: Prisma.StringNullableFilter<"Template"> | string | null
-  icon?: Prisma.StringNullableFilter<"Template"> | string | null
   image?: Prisma.StringFilter<"Template"> | string
   imageRegistry?: Prisma.JsonNullableFilter<"Template">
   launchCommand?: Prisma.JsonNullableFilter<"Template">
@@ -330,7 +322,6 @@ export type TemplateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  icon?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrder
   imageRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   launchCommand?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -356,7 +347,6 @@ export type TemplateWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TemplateWhereInput | Prisma.TemplateWhereInput[]
   name?: Prisma.StringFilter<"Template"> | string
   description?: Prisma.StringNullableFilter<"Template"> | string | null
-  icon?: Prisma.StringNullableFilter<"Template"> | string | null
   image?: Prisma.StringFilter<"Template"> | string
   imageRegistry?: Prisma.JsonNullableFilter<"Template">
   launchCommand?: Prisma.JsonNullableFilter<"Template">
@@ -379,7 +369,6 @@ export type TemplateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  icon?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrder
   imageRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   launchCommand?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -410,7 +399,6 @@ export type TemplateScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Template"> | string
   name?: Prisma.StringWithAggregatesFilter<"Template"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Template"> | string | null
-  icon?: Prisma.StringNullableWithAggregatesFilter<"Template"> | string | null
   image?: Prisma.StringWithAggregatesFilter<"Template"> | string
   imageRegistry?: Prisma.JsonNullableWithAggregatesFilter<"Template">
   launchCommand?: Prisma.JsonNullableWithAggregatesFilter<"Template">
@@ -433,7 +421,6 @@ export type TemplateCreateInput = {
   id: string
   name: string
   description?: string | null
-  icon?: string | null
   image: string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -456,7 +443,6 @@ export type TemplateUncheckedCreateInput = {
   id: string
   name: string
   description?: string | null
-  icon?: string | null
   image: string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -479,7 +465,6 @@ export type TemplateUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -502,7 +487,6 @@ export type TemplateUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -525,7 +509,6 @@ export type TemplateCreateManyInput = {
   id: string
   name: string
   description?: string | null
-  icon?: string | null
   image: string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -548,7 +531,6 @@ export type TemplateUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -571,7 +553,6 @@ export type TemplateUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
   imageRegistry?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   launchCommand?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -594,7 +575,6 @@ export type TemplateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  icon?: Prisma.SortOrder
   image?: Prisma.SortOrder
   imageRegistry?: Prisma.SortOrder
   launchCommand?: Prisma.SortOrder
@@ -624,7 +604,6 @@ export type TemplateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  icon?: Prisma.SortOrder
   image?: Prisma.SortOrder
   cpu?: Prisma.SortOrder
   memoryGi?: Prisma.SortOrder
@@ -641,7 +620,6 @@ export type TemplateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  icon?: Prisma.SortOrder
   image?: Prisma.SortOrder
   cpu?: Prisma.SortOrder
   memoryGi?: Prisma.SortOrder
@@ -699,7 +677,6 @@ export type TemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   name?: boolean
   description?: boolean
-  icon?: boolean
   image?: boolean
   imageRegistry?: boolean
   launchCommand?: boolean
@@ -722,7 +699,6 @@ export type TemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   description?: boolean
-  icon?: boolean
   image?: boolean
   imageRegistry?: boolean
   launchCommand?: boolean
@@ -745,7 +721,6 @@ export type TemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   name?: boolean
   description?: boolean
-  icon?: boolean
   image?: boolean
   imageRegistry?: boolean
   launchCommand?: boolean
@@ -768,7 +743,6 @@ export type TemplateSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
-  icon?: boolean
   image?: boolean
   imageRegistry?: boolean
   launchCommand?: boolean
@@ -787,7 +761,7 @@ export type TemplateSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "icon" | "image" | "imageRegistry" | "launchCommand" | "cpu" | "memoryGi" | "replicas" | "autoShutdown" | "idleMinutes" | "ports" | "env" | "storage" | "configMap" | "owner" | "isPublic" | "createdAt" | "updatedAt", ExtArgs["result"]["template"]>
+export type TemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "image" | "imageRegistry" | "launchCommand" | "cpu" | "memoryGi" | "replicas" | "autoShutdown" | "idleMinutes" | "ports" | "env" | "storage" | "configMap" | "owner" | "isPublic" | "createdAt" | "updatedAt", ExtArgs["result"]["template"]>
 
 export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Template"
@@ -796,10 +770,6 @@ export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     name: string
     description: string | null
-    /**
-     * 可选图标，data URL（base64），原文件不超过 200KB
-     */
-    icon: string | null
     image: string
     imageRegistry: runtime.JsonValue | null
     launchCommand: runtime.JsonValue | null
@@ -1248,7 +1218,6 @@ export interface TemplateFieldRefs {
   readonly id: Prisma.FieldRef<"Template", 'String'>
   readonly name: Prisma.FieldRef<"Template", 'String'>
   readonly description: Prisma.FieldRef<"Template", 'String'>
-  readonly icon: Prisma.FieldRef<"Template", 'String'>
   readonly image: Prisma.FieldRef<"Template", 'String'>
   readonly imageRegistry: Prisma.FieldRef<"Template", 'Json'>
   readonly launchCommand: Prisma.FieldRef<"Template", 'Json'>

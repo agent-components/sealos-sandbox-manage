@@ -30,7 +30,6 @@ function templateCopyBody(record: Template): CreateTemplateBody {
     env: record.env ?? [],
     storage: record.storage ?? [],
     configMap: record.configMap ?? [],
-    icon: record.icon ?? null,
     isPublic: false,
   };
 }
@@ -150,34 +149,24 @@ function TemplateCard({
       style={mine ? undefined : { cursor: "default" }}
     >
       <Flex align="flex-start" gap={12}>
-        {record.icon ? (
-          <img
-            src={record.icon}
-            alt=""
-            width={44}
-            height={44}
-            style={{ flex: "none", width: 44, height: 44, borderRadius: 12, objectFit: "cover" }}
-          />
-        ) : (
-          <span
-            aria-hidden
-            style={{
-              flex: "none",
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: avatarColor(record.name),
-              color: "#fff",
-              fontWeight: 600,
-              fontSize: 18,
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {record.name.trim().slice(0, 1) || "模"}
-          </span>
-        )}
+        <span
+          aria-hidden
+          style={{
+            flex: "none",
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            background: avatarColor(record.name),
+            color: "#fff",
+            fontWeight: 600,
+            fontSize: 18,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {record.name.trim().slice(0, 1) || "模"}
+        </span>
         <div style={{ minWidth: 0, flex: 1 }}>
           <Flex align="flex-start" justify="space-between" gap={8}>
             <div style={{ minWidth: 0 }}>

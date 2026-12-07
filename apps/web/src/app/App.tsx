@@ -24,6 +24,7 @@ import { OverviewPage } from '@/pages/overview/OverviewPage';
 import { SandboxListPage } from '@/pages/sandboxes/SandboxListPage';
 import { SandboxesConsolePage } from '@/pages/sandboxes/SandboxesConsolePage';
 import { TemplateListPage } from '@/pages/templates/TemplateListPage';
+import { TemplatesConsolePage } from '@/pages/templates/TemplatesConsolePage';
 
 type EmbeddedMenuKey = 'sandboxes' | 'templates' | 'call-logs';
 
@@ -229,7 +230,7 @@ function Shell() {
       />
     );
   } else if (activeKey === 'templates') {
-    consoleContent = <TemplateListPage />;
+    consoleContent = <TemplatesConsolePage />;
   } else if (activeKey === 'call-logs') {
     consoleContent = <CallLogListPage />;
   } else {

@@ -16,7 +16,9 @@ const slugSchema = z
 /** 对齐 Sealos CreatePortConfigSchema */
 export const TemplatePortSchema = z.object({
   number: z.number().int().min(1).max(65535),
-  protocol: z.enum(["http", "grpc", "ws", "tcp", "udp", "sctp"]).default("http"),
+  protocol: z
+    .enum(["http", "grpc", "ws", "tcp", "udp", "sctp"])
+    .default("http"),
   isPublic: z.boolean().default(true),
 });
 
@@ -44,7 +46,10 @@ export const TemplateStorageSchema = z
 /** 对齐 Sealos CreateLaunchpadRequest.configMap（path + value） */
 export const TemplateConfigMapSchema = z.object({
   path: z.string().min(1).max(256),
-  value: z.string().max(1024 * 512).default(""),
+  value: z
+    .string()
+    .max(1024 * 512)
+    .default(""),
 });
 
 /** 写入模板时的私有镜像账号（完整凭据） */
@@ -75,7 +80,6 @@ export const TemplateSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(64),
   description: z.string().max(200).optional(),
-  icon: z.string().max(280_000).nullable().optional(),
   image: z.string().min(1).max(256),
   imageRegistry: TemplateImageRegistrySchema.nullable().optional(),
   launchCommand: TemplateLaunchCommandSchema.optional(),
@@ -111,7 +115,6 @@ export const CreateTemplateSchema = z.object({
   id: slugSchema.optional(),
   name: z.string().min(1).max(64),
   description: z.string().max(200).optional(),
-  icon: z.string().max(280_000).nullable().optional(),
   image: z.string().min(1).max(256),
   imageRegistry: TemplateImageRegistryWriteSchema.nullable().optional(),
   launchCommand: TemplateLaunchCommandSchema.optional(),

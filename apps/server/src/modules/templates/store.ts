@@ -15,7 +15,6 @@ type TemplateRow = {
   id: string;
   name: string;
   description: string | null;
-  icon: string | null;
   image: string;
   imageRegistry: Prisma.JsonValue | null;
   launchCommand: Prisma.JsonValue | null;
@@ -46,10 +45,10 @@ function toTemplate(row: TemplateRow): Template {
     id: row.id,
     name: row.name,
     description: row.description ?? undefined,
-    icon: row.icon,
     image: row.image,
     imageRegistry: (row.imageRegistry as Template["imageRegistry"]) ?? null,
-    launchCommand: (row.launchCommand as Template["launchCommand"]) ?? undefined,
+    launchCommand:
+      (row.launchCommand as Template["launchCommand"]) ?? undefined,
     cpu: row.cpu,
     memoryGi: row.memoryGi,
     replicas: row.replicas ?? 1,
@@ -78,7 +77,7 @@ function toJson(value: unknown): Prisma.InputJsonValue {
 /** 自己的模板，以及所有公共模板。 */
 export function templateReadableBy(
   template: { owner?: string; isPublic?: boolean },
-  username: string,
+  username: string
 ) {
   return template.isPublic === true || template.owner === username;
 }
@@ -86,7 +85,7 @@ export function templateReadableBy(
 /** 非创建人看不到私有镜像账号；创建 / 同步沙箱仍用库里的完整记录。 */
 export function redactTemplateForViewer(
   template: Template,
-  viewer?: string,
+  viewer?: string
 ): Template {
   if (!viewer || template.owner === viewer) return template;
   const registry = template.imageRegistry;
@@ -151,7 +150,7 @@ export async function listTemplatesPage(opts?: {
       })
     : [];
   const countById = new Map(
-    counts.map((item) => [item.templateId, item._count._all]),
+    counts.map((item) => [item.templateId, item._count._all])
   );
   const owners = [...new Set(rows.map((row) => row.owner).filter(Boolean))];
   const people = owners.length
@@ -164,7 +163,7 @@ export async function listTemplatesPage(opts?: {
     people.map((person) => [
       person.account,
       person.displayName?.trim() || person.account,
-    ]),
+    ])
   );
   return {
     list: rows.map((row) => {
@@ -187,7 +186,7 @@ export async function getTemplate(id: string): Promise<Template | null> {
 export async function getVisibleTemplate(
   id: string,
   viewer: string,
-  opts?: { redact?: boolean },
+  opts?: { redact?: boolean }
 ): Promise<Template | null> {
   const template = await getTemplate(id);
   if (!template || !templateReadableBy(template, viewer)) return null;
@@ -195,24 +194,24 @@ export async function getVisibleTemplate(
 }
 
 export async function createTemplate(
-  input: Omit<Template, "createdAt" | "updatedAt">,
+  input: Omit<Template, "createdAt" | "updatedAt">
 ): Promise<Template> {
   const row = await prisma.template.create({
     data: {
       id: input.id,
       name: input.name,
       description: input.description ?? null,
-      icon: input.icon ?? null,
       image: input.image,
-      imageRegistry: input.imageRegistry?.username &&
+      imageRegistry:
+        input.imageRegistry?.username &&
         input.imageRegistry.password &&
         input.imageRegistry.serverAddress
-        ? toJson({
-            username: input.imageRegistry.username,
-            password: input.imageRegistry.password,
-            serverAddress: input.imageRegistry.serverAddress,
-          })
-        : Prisma.JsonNull,
+          ? toJson({
+              username: input.imageRegistry.username,
+              password: input.imageRegistry.password,
+              serverAddress: input.imageRegistry.serverAddress,
+            })
+          : Prisma.JsonNull,
       launchCommand: input.launchCommand
         ? toJson(input.launchCommand)
         : Prisma.JsonNull,
@@ -234,30 +233,31 @@ export async function createTemplate(
 
 export async function updateTemplate(
   id: string,
-  patch: Partial<Omit<Template, "id" | "createdAt" | "updatedAt">>,
+  patch: Partial<Omit<Template, "id" | "createdAt" | "updatedAt">>
 ): Promise<Template | null> {
   const data: Prisma.TemplateUpdateInput = {};
   if (patch.name !== undefined) data.name = patch.name;
   if (patch.description !== undefined) data.description = patch.description;
-  if (patch.icon !== undefined) data.icon = patch.icon;
   if (patch.image !== undefined) data.image = patch.image;
   if (patch.imageRegistry !== undefined) {
     data.imageRegistry =
       patch.imageRegistry == null
         ? Prisma.JsonNull
         : patch.imageRegistry.username &&
-            patch.imageRegistry.password &&
-            patch.imageRegistry.serverAddress
-          ? toJson({
-              username: patch.imageRegistry.username,
-              password: patch.imageRegistry.password,
-              serverAddress: patch.imageRegistry.serverAddress,
-            })
-          : Prisma.JsonNull;
+          patch.imageRegistry.password &&
+          patch.imageRegistry.serverAddress
+        ? toJson({
+            username: patch.imageRegistry.username,
+            password: patch.imageRegistry.password,
+            serverAddress: patch.imageRegistry.serverAddress,
+          })
+        : Prisma.JsonNull;
   }
   if (patch.launchCommand !== undefined) {
     data.launchCommand =
-      patch.launchCommand == null ? Prisma.JsonNull : toJson(patch.launchCommand);
+      patch.launchCommand == null
+        ? Prisma.JsonNull
+        : toJson(patch.launchCommand);
   }
   if (patch.cpu !== undefined) data.cpu = patch.cpu;
   if (patch.memoryGi !== undefined) data.memoryGi = patch.memoryGi;
@@ -303,7 +303,7 @@ export async function updateTemplate(
 /** 私有模板公开：复制一条新的公共模板，原模板保持私有。 */
 export async function publishTemplate(
   id: string,
-  owner: string,
+  owner: string
 ): Promise<Template> {
   const current = await getTemplate(id);
   if (!current) throw new AuthError("模板不存在", 404);
