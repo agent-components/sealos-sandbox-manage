@@ -30,7 +30,6 @@ function templateCopyBody(record: Template): CreateTemplateBody {
     env: record.env ?? [],
     storage: record.storage ?? [],
     configMap: record.configMap ?? [],
-    isPublic: false,
   };
 }
 
@@ -66,28 +65,11 @@ function TemplateActions({
       menu={{
         items: [
           { key: "copy", label: "复制", disabled: copying },
-          ...(record.isPublic
-            ? []
-            : [{ key: "publish", label: "公开" }]),
           { key: "delete", danger: true, label: "删除" },
         ],
         onClick: ({ key, domEvent }) => {
           domEvent.stopPropagation();
           if (key === "copy") void copyTemplate();
-          if (key === "publish") {
-            modal.confirm({
-              title: "公开模板？",
-              content:
-                "会复制一份新的公共模板，全员可用。当前模板仍保持私有，之后两边互不影响，公开后不能改回私有。",
-              okText: "公开",
-              cancelText: "取消",
-              onOk: async () => {
-                await trpc.templates.publish.mutate({ id: record.id });
-                message.success("已公开一份新模板");
-                ctx.refreshTable();
-              },
-            });
-          }
           if (key === "delete") {
             modal.confirm({
               title: "删除模板",
@@ -188,11 +170,6 @@ function TemplateCard({
             ) : null}
           </Flex>
           <Flex gap={6} wrap style={{ marginTop: 6 }}>
-            {record.isPublic ? (
-              <Tag color="blue" style={{ marginInlineEnd: 0, borderRadius: 999 }}>
-                公共
-              </Tag>
-            ) : null}
             <Tag style={{ marginInlineEnd: 0, borderRadius: 999 }}>CPU {record.cpu} 核</Tag>
             <Tag style={{ marginInlineEnd: 0, borderRadius: 999 }}>
               内存 {memoryLabel(record.memoryGi)}

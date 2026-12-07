@@ -99,7 +99,6 @@ export const TemplateSchema = z.object({
   owner: z.string().default(""),
   /** 创建人的显示名，仅列表返回 */
   ownerName: z.string().optional(),
-  isPublic: z.boolean().default(false),
   /** 引用该模板的沙箱数量，仅列表返回 */
   sandboxCount: z.number().int().nonnegative().optional(),
 });
@@ -130,8 +129,6 @@ export const CreateTemplateSchema = z.object({
   env: z.array(TemplateEnvSchema).default([]),
   storage: z.array(TemplateStorageSchema).default([]),
   configMap: z.array(TemplateConfigMapSchema).default([]),
-  /** 创建时直接公开。不会影响之后把私有模板公开（那是复制一条新模板）。 */
-  isPublic: z.boolean().default(false),
 });
 
 export const UpdateTemplateSchema = CreateTemplateSchema.omit({

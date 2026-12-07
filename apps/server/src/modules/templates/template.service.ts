@@ -7,7 +7,6 @@ import {
   getTemplate,
   getVisibleTemplate,
   listTemplatesPage,
-  publishTemplate,
   updateTemplate,
 } from './store';
 
@@ -21,7 +20,6 @@ export async function listTemplates(
   username: string,
   opts: {
     q?: string;
-    isPublic?: boolean;
     current?: number;
     pageSize?: number;
   },
@@ -29,7 +27,6 @@ export async function listTemplates(
   return listTemplatesPage({
     viewer: username,
     q: opts.q,
-    isPublic: opts.isPublic,
     current: opts.current,
     pageSize: opts.pageSize,
   });
@@ -63,7 +60,6 @@ export async function createTemplateForUser(username: string, raw: unknown) {
     ...input,
     id,
     owner: username,
-    isPublic: input.isPublic ?? false,
   });
   return { template, status: 201 as const };
 }
@@ -97,9 +93,4 @@ export async function deleteTemplateForUser(username: string, id: string) {
     return { error: '模板不存在', status: 404 as const };
   }
   return { ok: true as const, status: 200 as const };
-}
-
-export async function publishTemplateForUser(username: string, id: string) {
-  const template = await publishTemplate(id, username);
-  return { template, status: 201 as const };
 }

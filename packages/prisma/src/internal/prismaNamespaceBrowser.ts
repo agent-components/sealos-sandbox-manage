@@ -93,7 +93,6 @@ export const TemplateScalarFieldEnum = {
   storage: 'storage',
   configMap: 'configMap',
   owner: 'owner',
-  isPublic: 'isPublic',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

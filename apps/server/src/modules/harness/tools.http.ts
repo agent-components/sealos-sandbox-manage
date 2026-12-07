@@ -75,7 +75,7 @@ export const harnessTools: HarnessTool[] = [
   {
     name: 'list_templates',
     description:
-      'List templates the current user can create sandboxes from: templates they own and public templates. Returns id, name, image, and default CPU, memory, and disk.',
+      'List templates that can be used to create sandboxes. Returns id, name, image, and default CPU, memory, and disk.',
     method: 'GET',
     path: '/api/openapi/templates',
     inputSchema: {
@@ -84,11 +84,6 @@ export const harnessTools: HarnessTool[] = [
         q: {
           type: 'string',
           description: 'Match template id, name, or image',
-        },
-        isPublic: {
-          type: 'boolean',
-          description:
-            'true: only public templates. false: only private templates owned by the user. Omit to return both.',
         },
         current: { type: 'integer', minimum: 1, default: 1, description: 'Page number (1-based)' },
         pageSize: {

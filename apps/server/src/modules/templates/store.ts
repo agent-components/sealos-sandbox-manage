@@ -1,8 +1,6 @@
 import { Prisma } from "@sealos-sandbox-manage/prisma";
 import { db as prisma } from "../../infrastructure/database";
-import { AuthError } from "../sealos/errors";
 import { assignStorageNames } from "../sealos/storage-name";
-import { createTemplateId } from "./id";
 import type {
   Template,
   TemplateConfigMap,
@@ -28,7 +26,6 @@ type TemplateRow = {
   storage: Prisma.JsonValue;
   configMap: Prisma.JsonValue;
   owner: string;
-  isPublic: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -64,7 +61,6 @@ function toTemplate(row: TemplateRow): Template {
     storage: assignStorageNames(asJsonArray<TemplateStorage>(row.storage)),
     configMap: asJsonArray<TemplateConfigMap>(row.configMap),
     owner: row.owner ?? "",
-    isPublic: row.isPublic ?? false,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -72,14 +68,6 @@ function toTemplate(row: TemplateRow): Template {
 
 function toJson(value: unknown): Prisma.InputJsonValue {
   return value as Prisma.InputJsonValue;
-}
-
-/** 自己的模板，以及所有公共模板。 */
-export function templateReadableBy(
-  template: { owner?: string; isPublic?: boolean },
-  username: string
-) {
-  return template.isPublic === true || template.owner === username;
 }
 
 /** 非创建人看不到私有镜像账号；创建 / 同步沙箱仍用库里的完整记录。 */
@@ -107,15 +95,11 @@ export async function listTemplates(viewer: string): Promise<Template[]> {
 export async function listTemplatesPage(opts?: {
   viewer?: string;
   q?: string;
-  isPublic?: boolean;
   current?: number;
   pageSize?: number | null;
 }): Promise<{ list: Template[]; total: number }> {
   const keyword = opts?.q?.trim();
-  const access: Prisma.TemplateWhereInput = opts?.viewer
-    ? { OR: [{ isPublic: true }, { owner: opts.viewer }] }
-    : {};
-  const parts: Prisma.TemplateWhereInput[] = [access];
+  const parts: Prisma.TemplateWhereInput[] = [];
   if (keyword) {
     parts.push({
       OR: [
@@ -125,11 +109,8 @@ export async function listTemplatesPage(opts?: {
       ],
     });
   }
-  if (opts?.isPublic !== undefined) {
-    parts.push({ isPublic: opts.isPublic });
-  }
   const where: Prisma.TemplateWhereInput =
-    parts.length === 1 ? parts[0]! : { AND: parts };
+    parts.length === 0 ? {} : parts.length === 1 ? parts[0]! : { AND: parts };
 
   const total = await prisma.template.count({ where });
   const rows = await prisma.template.findMany({
@@ -189,7 +170,7 @@ export async function getVisibleTemplate(
   opts?: { redact?: boolean }
 ): Promise<Template | null> {
   const template = await getTemplate(id);
-  if (!template || !templateReadableBy(template, viewer)) return null;
+  if (!template) return null;
   return opts?.redact ? redactTemplateForViewer(template, viewer) : template;
 }
 
@@ -225,7 +206,6 @@ export async function createTemplate(
       storage: toJson(input.storage ?? []),
       configMap: toJson(input.configMap ?? []),
       owner: input.owner ?? "",
-      isPublic: input.isPublic ?? false,
     },
   });
   return toTemplate(row);
@@ -268,18 +248,6 @@ export async function updateTemplate(
   if (patch.env !== undefined) data.env = toJson(patch.env);
   if (patch.storage !== undefined) data.storage = toJson(patch.storage);
   if (patch.configMap !== undefined) data.configMap = toJson(patch.configMap);
-  if (patch.isPublic === true) {
-    const current = await prisma.template.findUnique({ where: { id } });
-    if (current && !current.isPublic) {
-      throw new AuthError("公开模板会复制一份新模板，请使用公开操作", 400);
-    }
-  }
-  if (patch.isPublic === false) {
-    const current = await prisma.template.findUnique({ where: { id } });
-    if (current?.isPublic) {
-      throw new AuthError("公开模板不能改为私有", 400);
-    }
-  }
 
   if (Object.keys(data).length === 0) {
     const existing = await prisma.template.findUnique({ where: { id } });
@@ -298,26 +266,6 @@ export async function updateTemplate(
     }
     throw error;
   }
-}
-
-/** 私有模板公开：复制一条新的公共模板，原模板保持私有。 */
-export async function publishTemplate(
-  id: string,
-  owner: string
-): Promise<Template> {
-  const current = await getTemplate(id);
-  if (!current) throw new AuthError("模板不存在", 404);
-  if (current.owner !== owner) {
-    throw new AuthError("只有创建人可以公开模板", 403);
-  }
-  if (current.isPublic) throw new AuthError("模板已经是公开的", 400);
-  return createTemplate({
-    ...current,
-    id: createTemplateId(),
-    owner,
-    isPublic: true,
-    sandboxCount: undefined,
-  });
 }
 
 export async function deleteTemplate(id: string): Promise<boolean> {

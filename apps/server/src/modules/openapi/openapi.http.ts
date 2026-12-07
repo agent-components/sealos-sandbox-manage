@@ -151,14 +151,6 @@ function sandboxIdFromPath(segments: string[]): string | null {
   return segments[1];
 }
 
-function parseOptionalBool(value: string | null): boolean | undefined {
-  if (value == null || value.trim() === "") return undefined;
-  const text = value.trim().toLowerCase();
-  if (text === "true" || text === "1") return true;
-  if (text === "false" || text === "0") return false;
-  return undefined;
-}
-
 function templateListItem(template: Template) {
   return {
     id: template.id,
@@ -168,7 +160,6 @@ function templateListItem(template: Template) {
     cpu: template.cpu,
     memoryGi: template.memoryGi,
     diskGi: primaryDiskGi(template.storage),
-    isPublic: template.isPublic,
     owner: template.owner,
     ownerName: template.ownerName ?? null,
   };
@@ -235,7 +226,6 @@ async function dispatchOpenApi(
     const page = parsePageQuery(url.searchParams);
     const args = {
       q: url.searchParams.get("q") ?? undefined,
-      isPublic: parseOptionalBool(url.searchParams.get("isPublic")),
       current: page.current,
       pageSize: page.pageSize ?? undefined,
     };

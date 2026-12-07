@@ -153,7 +153,6 @@ export function TemplateFormConsole({
         await trpc.templates.create.mutate({
           ...payload,
           ...(createId ? { id: createId } : {}),
-          isPublic: form.isPublic,
         });
         message.success('模板已创建');
       }

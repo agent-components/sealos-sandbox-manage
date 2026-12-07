@@ -51,7 +51,6 @@ export type TemplateMinAggregateOutputType = {
   autoShutdown: boolean | null
   idleMinutes: number | null
   owner: string | null
-  isPublic: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -67,7 +66,6 @@ export type TemplateMaxAggregateOutputType = {
   autoShutdown: boolean | null
   idleMinutes: number | null
   owner: string | null
-  isPublic: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -89,7 +87,6 @@ export type TemplateCountAggregateOutputType = {
   storage: number
   configMap: number
   owner: number
-  isPublic: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -121,7 +118,6 @@ export type TemplateMinAggregateInputType = {
   autoShutdown?: true
   idleMinutes?: true
   owner?: true
-  isPublic?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -137,7 +133,6 @@ export type TemplateMaxAggregateInputType = {
   autoShutdown?: true
   idleMinutes?: true
   owner?: true
-  isPublic?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -159,7 +154,6 @@ export type TemplateCountAggregateInputType = {
   storage?: true
   configMap?: true
   owner?: true
-  isPublic?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -268,7 +262,6 @@ export type TemplateGroupByOutputType = {
   storage: runtime.JsonValue
   configMap: runtime.JsonValue
   owner: string
-  isPublic: boolean
   createdAt: Date
   updatedAt: Date
   _count: TemplateCountAggregateOutputType | null
@@ -313,7 +306,6 @@ export type TemplateWhereInput = {
   storage?: Prisma.JsonFilter<"Template">
   configMap?: Prisma.JsonFilter<"Template">
   owner?: Prisma.StringFilter<"Template"> | string
-  isPublic?: Prisma.BoolFilter<"Template"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Template"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Template"> | Date | string
 }
@@ -335,7 +327,6 @@ export type TemplateOrderByWithRelationInput = {
   storage?: Prisma.SortOrder
   configMap?: Prisma.SortOrder
   owner?: Prisma.SortOrder
-  isPublic?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -360,7 +351,6 @@ export type TemplateWhereUniqueInput = Prisma.AtLeast<{
   storage?: Prisma.JsonFilter<"Template">
   configMap?: Prisma.JsonFilter<"Template">
   owner?: Prisma.StringFilter<"Template"> | string
-  isPublic?: Prisma.BoolFilter<"Template"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Template"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Template"> | Date | string
 }, "id">
@@ -382,7 +372,6 @@ export type TemplateOrderByWithAggregationInput = {
   storage?: Prisma.SortOrder
   configMap?: Prisma.SortOrder
   owner?: Prisma.SortOrder
-  isPublic?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TemplateCountOrderByAggregateInput
@@ -412,7 +401,6 @@ export type TemplateScalarWhereWithAggregatesInput = {
   storage?: Prisma.JsonWithAggregatesFilter<"Template">
   configMap?: Prisma.JsonWithAggregatesFilter<"Template">
   owner?: Prisma.StringWithAggregatesFilter<"Template"> | string
-  isPublic?: Prisma.BoolWithAggregatesFilter<"Template"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Template"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Template"> | Date | string
 }
@@ -434,7 +422,6 @@ export type TemplateCreateInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: string
-  isPublic?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -456,7 +443,6 @@ export type TemplateUncheckedCreateInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: string
-  isPublic?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -478,7 +464,6 @@ export type TemplateUpdateInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: Prisma.StringFieldUpdateOperationsInput | string
-  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -500,7 +485,6 @@ export type TemplateUncheckedUpdateInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: Prisma.StringFieldUpdateOperationsInput | string
-  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -522,7 +506,6 @@ export type TemplateCreateManyInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: string
-  isPublic?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -544,7 +527,6 @@ export type TemplateUpdateManyMutationInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: Prisma.StringFieldUpdateOperationsInput | string
-  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -566,7 +548,6 @@ export type TemplateUncheckedUpdateManyInput = {
   storage?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   configMap?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   owner?: Prisma.StringFieldUpdateOperationsInput | string
-  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -588,7 +569,6 @@ export type TemplateCountOrderByAggregateInput = {
   storage?: Prisma.SortOrder
   configMap?: Prisma.SortOrder
   owner?: Prisma.SortOrder
-  isPublic?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -611,7 +591,6 @@ export type TemplateMaxOrderByAggregateInput = {
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
   owner?: Prisma.SortOrder
-  isPublic?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -627,7 +606,6 @@ export type TemplateMinOrderByAggregateInput = {
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
   owner?: Prisma.SortOrder
-  isPublic?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -690,7 +668,6 @@ export type TemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   storage?: boolean
   configMap?: boolean
   owner?: boolean
-  isPublic?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["template"]>
@@ -712,7 +689,6 @@ export type TemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   storage?: boolean
   configMap?: boolean
   owner?: boolean
-  isPublic?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["template"]>
@@ -734,7 +710,6 @@ export type TemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   storage?: boolean
   configMap?: boolean
   owner?: boolean
-  isPublic?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["template"]>
@@ -756,12 +731,11 @@ export type TemplateSelectScalar = {
   storage?: boolean
   configMap?: boolean
   owner?: boolean
-  isPublic?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "image" | "imageRegistry" | "launchCommand" | "cpu" | "memoryGi" | "replicas" | "autoShutdown" | "idleMinutes" | "ports" | "env" | "storage" | "configMap" | "owner" | "isPublic" | "createdAt" | "updatedAt", ExtArgs["result"]["template"]>
+export type TemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "image" | "imageRegistry" | "launchCommand" | "cpu" | "memoryGi" | "replicas" | "autoShutdown" | "idleMinutes" | "ports" | "env" | "storage" | "configMap" | "owner" | "createdAt" | "updatedAt", ExtArgs["result"]["template"]>
 
 export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Template"
@@ -786,10 +760,6 @@ export type $TemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * 创建人用户名。空表示尚未指定。
      */
     owner: string
-    /**
-     * 公共模板全员可用来创建沙箱；只有创建人能编辑。公开后不能改回私有。
-     */
-    isPublic: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["template"]>
@@ -1231,7 +1201,6 @@ export interface TemplateFieldRefs {
   readonly storage: Prisma.FieldRef<"Template", 'Json'>
   readonly configMap: Prisma.FieldRef<"Template", 'Json'>
   readonly owner: Prisma.FieldRef<"Template", 'String'>
-  readonly isPublic: Prisma.FieldRef<"Template", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Template", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Template", 'DateTime'>
 }

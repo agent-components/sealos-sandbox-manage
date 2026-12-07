@@ -282,7 +282,7 @@ export function openApiDocument() {
           operationId: "listTemplates",
           summary: "查看可用模板",
           description:
-            "返回当前用户自己的模板和公开模板。id 用于创建沙箱时的 templateId。不含图标和镜像仓库凭据。",
+            "返回全部模板。id 用于创建沙箱时的 templateId。不含图标和镜像仓库凭据。",
           security: userAuth,
           parameters: [
             {
@@ -290,13 +290,6 @@ export function openApiDocument() {
               in: "query",
               description: "匹配模板 ID、名称或镜像，不区分大小写",
               schema: { type: "string" },
-            },
-            {
-              name: "isPublic",
-              in: "query",
-              description:
-                "true 只返回公开模板；false 只返回当前用户的私有模板。省略则两者都返回",
-              schema: { type: "boolean" },
             },
             {
               name: "current",
@@ -324,7 +317,7 @@ export function openApiDocument() {
                         type: "array",
                         items: {
                           type: "object",
-                          required: ["id", "name", "image", "cpu", "memoryGi", "diskGi", "isPublic"],
+                          required: ["id", "name", "image", "cpu", "memoryGi", "diskGi"],
                           properties: {
                             id: { type: "string" },
                             name: { type: "string" },
@@ -333,7 +326,6 @@ export function openApiDocument() {
                             cpu: { type: "number" },
                             memoryGi: { type: "number" },
                             diskGi: { type: "integer" },
-                            isPublic: { type: "boolean" },
                             owner: { type: "string" },
                             ownerName: { type: "string", nullable: true },
                           },

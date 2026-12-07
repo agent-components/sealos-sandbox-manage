@@ -3,7 +3,6 @@ import { CreateTemplateSchema, UpdateTemplateSchema } from './schema';
 
 export const listTemplatesInputSchema = z.object({
   q: z.string().optional(),
-  isPublic: z.boolean().optional(),
   current: z.number().int().min(1).optional(),
   pageSize: z.number().int().min(1).max(100).optional(),
 });

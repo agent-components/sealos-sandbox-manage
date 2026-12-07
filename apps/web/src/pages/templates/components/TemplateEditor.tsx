@@ -78,7 +78,6 @@ type FormState = {
   envText: string;
   storage: StorageDraft[];
   configMap: Template["configMap"];
-  isPublic: boolean;
 };
 
 const emptyForm = (): FormState => ({
@@ -99,7 +98,6 @@ const emptyForm = (): FormState => ({
   envText: "",
   storage: [],
   configMap: [],
-  isPublic: false,
 });
 
 function fromTemplate(tpl: Template): FormState {
@@ -127,7 +125,6 @@ function fromTemplate(tpl: Template): FormState {
     envText: formatEnvText(tpl.env ?? []),
     storage: (tpl.storage ?? []).map(storageDraft),
     configMap: tpl.configMap ?? [],
-    isPublic: tpl.isPublic ?? false,
   };
 }
 
@@ -274,10 +271,7 @@ export function TemplateEditor({
         await trpc.templates.update.mutate({ id: editingId, patch: payload });
         message.success("模板已更新");
       } else {
-        await trpc.templates.create.mutate({
-          ...payload,
-          isPublic: form.isPublic,
-        });
+        await trpc.templates.create.mutate(payload);
         message.success("模板已创建");
       }
       onSaved();
@@ -344,19 +338,6 @@ export function TemplateEditor({
                   }
                 />
               </Form.Item>
-              {editingId ? null : (
-                <Form.Item label="公开模板">
-                  <Switch
-                    checked={form.isPublic}
-                    onChange={(checked) =>
-                      setForm((current) => ({ ...current, isPublic: checked }))
-                    }
-                  />
-                  <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
-                    创建后全员可用，且不能再改为私有
-                  </Typography.Text>
-                </Form.Item>
-              )}
             </TemplateForm>
           ),
         },

@@ -59,7 +59,6 @@ export type TemplateFormState = {
   envText: string;
   storage: StorageDraft[];
   configMap: Template["configMap"];
-  isPublic: boolean;
 };
 
 export const emptyTemplateForm = (): TemplateFormState => ({
@@ -81,7 +80,6 @@ export const emptyTemplateForm = (): TemplateFormState => ({
   envText: "",
   storage: [],
   configMap: [],
-  isPublic: false,
 });
 
 export function templateFormFromTemplate(tpl: Template): TemplateFormState {
@@ -110,7 +108,6 @@ export function templateFormFromTemplate(tpl: Template): TemplateFormState {
     envText: formatEnvText(tpl.env ?? []),
     storage: (tpl.storage ?? []).map(storageDraft),
     configMap: tpl.configMap ?? [],
-    isPublic: tpl.isPublic ?? false,
   };
 }
 

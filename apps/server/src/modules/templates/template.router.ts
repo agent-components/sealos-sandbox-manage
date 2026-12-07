@@ -87,12 +87,4 @@ export const templateRouter = router({
       throw toTrpcError(error);
     }
   }),
-  publish: protectedProcedure.input(templateIdSchema).mutation(async ({ ctx, input }) => {
-    try {
-      const result = await templateService.publishTemplateForUser(ctx.user.username, input.id);
-      return { template: result.template };
-    } catch (error) {
-      throw toTrpcError(error);
-    }
-  }),
 });
