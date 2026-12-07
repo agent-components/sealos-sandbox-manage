@@ -386,7 +386,7 @@ export function SystemSettingsModal({
   return (
     <>
       <Modal
-        className="system-settings-modal"
+        className={settingsModalClass}
         title="系统设置"
         open={open}
         onCancel={() => {
@@ -396,13 +396,12 @@ export function SystemSettingsModal({
         width={880}
         centered
         destroyOnHidden
-        styles={modalStyles}
       >
         {editing ? (
-          <div className="system-settings-form">
+          <div className={settingsForm}>
             <button
               type="button"
-              className="system-settings-back"
+              className={settingsBack}
               disabled={savingRegion}
               onClick={() => {
                 setEditing(null);
@@ -412,17 +411,18 @@ export function SystemSettingsModal({
               返回区域列表
             </button>
             <div>
-              <h3 className="system-settings-edit-title">配置区域 · {editing.name}</h3>
-              <p className="system-settings-desc">
+              <h3 className={settingsEditTitle}>配置区域 · {editing.name}</h3>
+              <p className={cn(settingsDesc, "mb-0")}>
                 凭证保存在服务端。已配置过的区域，kubeconfig 留空则保留原内容，粘贴新内容则覆盖。改价只影响之后写入的用量，不影响已发生费用。
               </p>
             </div>
-            <label className="system-settings-field">
-              <span className="system-settings-label">
-                Launchpad 地址<span className="is-required"> *</span>
+            <label className={settingsField}>
+              <span className={settingsLabel}>
+                Launchpad 地址<span className={settingsRequired}> *</span>
               </span>
-              <div className={`system-settings-input${launchpadInvalid ? " is-invalid" : ""}`}>
+              <div className={settingsInputWrap(launchpadInvalid)}>
                 <input
+                  className={settingsInputInner}
                   value={launchpadBase}
                   placeholder="https://applaunchpad.gzg.sealos.run"
                   disabled={savingRegion}
@@ -430,15 +430,15 @@ export function SystemSettingsModal({
                   onChange={(event) => setLaunchpadBase(event.target.value)}
                 />
               </div>
-              {launchpadInvalid ? <p className="system-settings-error">请填写 Launchpad 地址</p> : null}
+              {launchpadInvalid ? <p className={settingsError}>请填写 Launchpad 地址</p> : null}
             </label>
-            <label className="system-settings-field">
-              <span className="system-settings-label">
+            <label className={settingsField}>
+              <span className={settingsLabel}>
                 kubeconfig
-                {editing.configured ? null : <span className="is-required"> *</span>}
+                {editing.configured ? null : <span className={settingsRequired}> *</span>}
               </span>
               <textarea
-                className={`system-settings-textarea${kubeconfigInvalid ? " is-invalid" : ""}`}
+                className={settingsTextarea(kubeconfigInvalid)}
                 value={kubeconfig}
                 rows={8}
                 placeholder={
@@ -449,23 +449,24 @@ export function SystemSettingsModal({
                 onChange={(event) => setKubeconfig(event.target.value)}
               />
               {kubeconfigInvalid ? (
-                <p className="system-settings-error">请粘贴完整 kubeconfig</p>
+                <p className={settingsError}>请粘贴完整 kubeconfig</p>
               ) : (
-                <p className="system-settings-hint">
+                <p className={settingsHint}>
                   {editing.configured ? "已配置凭证。留空则保留原内容。" : "粘贴完整 kubeconfig YAML。"}
                 </p>
               )}
             </label>
-            <div className="system-settings-field">
-              <span className="system-settings-label">用量单价</span>
-              <div className="system-settings-price-grid">
+            <div className={settingsField}>
+              <span className={settingsLabel}>用量单价</span>
+              <div className={settingsPriceGrid}>
                 {PRICE_FIELDS.map((field) => {
                   const invalid = priceInvalid(field.key);
                   return (
-                    <label key={field.key} className="system-settings-field">
-                      <span className="system-settings-label">{field.label}</span>
-                      <div className={`system-settings-input${invalid ? " is-invalid" : ""}`}>
+                    <label key={field.key} className={settingsField}>
+                      <span className={settingsLabel}>{field.label}</span>
+                      <div className={settingsInputWrap(invalid)}>
                         <input
+                          className={settingsInputInner}
                           inputMode="decimal"
                           value={prices[field.key]}
                           disabled={savingRegion}
@@ -475,9 +476,9 @@ export function SystemSettingsModal({
                             setPrices((prev) => ({ ...prev, [field.key]: next }));
                           }}
                         />
-                        <span className="system-settings-suffix">元</span>
+                        <span className={settingsSuffix}>元</span>
                       </div>
-                      {invalid ? <p className="system-settings-error">请输入大于或等于 0 的数字</p> : null}
+                      {invalid ? <p className={settingsError}>请输入大于或等于 0 的数字</p> : null}
                     </label>
                   );
                 })}
@@ -486,14 +487,14 @@ export function SystemSettingsModal({
           </div>
         ) : (
           <>
-            <div className="system-settings-tabs" role="tablist" aria-label="系统设置">
+            <div className={settingsTabs} role="tablist" aria-label="系统设置">
               <button
                 type="button"
                 role="tab"
                 id="system-settings-tab-cluster"
                 aria-selected={section === "cluster"}
                 aria-controls="system-settings-panel-cluster"
-                className={`system-settings-tab${section === "cluster" ? " is-active" : ""}`}
+                className={settingsTab(section === "cluster")}
                 onClick={() => setSection("cluster")}
               >
                 集群
@@ -504,7 +505,7 @@ export function SystemSettingsModal({
                 id="system-settings-tab-logs"
                 aria-selected={section === "logs"}
                 aria-controls="system-settings-panel-logs"
-                className={`system-settings-tab${section === "logs" ? " is-active" : ""}`}
+                className={settingsTab(section === "logs")}
                 onClick={() => setSection("logs")}
               >
                 日志保留
@@ -517,16 +518,16 @@ export function SystemSettingsModal({
                 id="system-settings-panel-cluster"
                 aria-labelledby="system-settings-tab-cluster"
               >
-                <p className="system-settings-desc">
+                <p className={settingsDesc}>
                   配置 Sealos 区域的访问凭证和用量单价。未配置凭证的区域不能创建沙箱，默认区域会在创建时优先选中。
                 </p>
                 {loadingRegions ? (
-                  <p className="system-settings-empty">加载中…</p>
+                  <p className={settingsEmpty}>加载中…</p>
                 ) : list.length === 0 ? (
-                  <p className="system-settings-empty">暂无区域</p>
+                  <p className={settingsEmpty}>暂无区域</p>
                 ) : (
-                  <div className="system-settings-table">
-                    <div className="system-settings-thead" role="row">
+                  <div className={settingsTable}>
+                    <div className={settingsThead} role="row">
                       <span>区域</span>
                       <span>凭证</span>
                       <span>CPU 单价</span>
@@ -536,27 +537,25 @@ export function SystemSettingsModal({
                     {list.map((row) => {
                       const busy = rowBusyId != null;
                       return (
-                        <div key={row.id} className="system-settings-row" role="row">
-                          <div className="system-settings-region">
-                            <div className="system-settings-region-name">
+                        <div key={row.id} className={settingsRow} role="row">
+                          <div className={settingsRegion}>
+                            <div className={settingsRegionName}>
                               <span>{row.name}</span>
-                              {row.isDefault ? <span className="system-settings-tag">默认</span> : null}
+                              {row.isDefault ? <span className={settingsTag}>默认</span> : null}
                             </div>
-                            <span className="system-settings-region-id">{row.id}</span>
+                            <span className={settingsRegionId}>{row.id}</span>
                           </div>
                           <span>
-                            <span
-                              className={`system-settings-status${row.configured ? " is-on" : ""}`}
-                            >
+                            <span className={settingsStatusOn(row.configured)}>
                               {row.configured ? "已配置" : "未配置"}
                             </span>
                           </span>
-                          <span className="system-settings-mono">{row.prices.cpu}</span>
-                          <span className="system-settings-time">{formatTime(row.updatedAt)}</span>
-                          <div className="system-settings-actions">
+                          <span className={settingsMono}>{row.prices.cpu}</span>
+                          <span className={settingsTime}>{formatTime(row.updatedAt)}</span>
+                          <div className={settingsActions}>
                             <button
                               type="button"
-                              className="system-settings-link"
+                              className={settingsLink}
                               disabled={busy}
                               onClick={() => openEdit(row)}
                             >
@@ -564,7 +563,7 @@ export function SystemSettingsModal({
                             </button>
                             <button
                               type="button"
-                              className="system-settings-link"
+                              className={settingsLink}
                               disabled={busy || !row.configured || row.isDefault}
                               title={
                                 !row.configured
@@ -579,7 +578,7 @@ export function SystemSettingsModal({
                             </button>
                             <button
                               type="button"
-                              className="system-settings-link is-danger"
+                              className={cn(settingsLink, settingsLinkDanger)}
                               disabled={busy || !row.configured}
                               onClick={() => setClearing(row)}
                             >
@@ -594,30 +593,31 @@ export function SystemSettingsModal({
               </div>
             ) : (
               <div
-                className="system-settings-logs"
+                className={settingsLogs}
                 role="tabpanel"
                 id="system-settings-panel-logs"
                 aria-labelledby="system-settings-tab-logs"
               >
-                <p className="system-settings-desc">
+                <p className={settingsDesc}>
                   调用日志保留策略对所有用户生效。开启后每天自动删除超出保留天数的记录，以及对象存储中的调用结果。
                 </p>
-                <div className="system-settings-switch-row">
+                <div className={settingsSwitchRow}>
                   <span>自动清理调用日志</span>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={enabled}
                     aria-label="自动清理调用日志"
-                    className={`system-settings-switch${enabled ? " is-on" : ""}`}
+                    className={settingsSwitch(enabled)}
                     disabled={logsBusy}
                     onClick={() => setEnabled((value) => !value)}
                   />
                 </div>
-                <div className="system-settings-field">
-                  <span className="system-settings-label">保留天数</span>
-                  <div className={`system-settings-input${logsInvalid ? " is-invalid" : ""}`}>
+                <div className={settingsField}>
+                  <span className={settingsLabel}>保留天数</span>
+                  <div className={settingsInputWrap(logsInvalid)}>
                     <input
+                      className={settingsInputInner}
                       inputMode="numeric"
                       placeholder="请输入天数"
                       aria-invalid={logsInvalid}
@@ -627,10 +627,10 @@ export function SystemSettingsModal({
                         setDays(event.target.value.replace(/\D/g, "").slice(0, 4));
                       }}
                     />
-                    <span className="system-settings-suffix">天</span>
+                    <span className={settingsSuffix}>天</span>
                   </div>
-                  {logsInvalid ? <p className="system-settings-error">请输入大于 0 的整数天数</p> : null}
-                  <p className={`system-settings-hint${logsInvalid ? " is-invalid" : ""}`}>
+                  {logsInvalid ? <p className={settingsError}>请输入大于 0 的整数天数</p> : null}
+                  <p className={cn(settingsHint, logsInvalid && settingsHintInvalid)}>
                     早于该天数的日志会在每天一次的定时任务中删除。
                   </p>
                 </div>
@@ -640,10 +640,10 @@ export function SystemSettingsModal({
         )}
 
         {showFooter ? (
-          <div className="system-settings-footer">
+          <div className={settingsFooter()}>
             <button
               type="button"
-              className="system-settings-btn system-settings-btn-ghost"
+              className={settingsBtnGhost}
               disabled={savingRegion || savingLogs}
               onClick={() => {
                 if (editing) {
@@ -658,7 +658,7 @@ export function SystemSettingsModal({
             </button>
             <button
               type="button"
-              className="system-settings-btn system-settings-btn-primary"
+              className={settingsBtnPrimary}
               disabled={
                 editing
                   ? regionBusy || launchpadInvalid || kubeconfigInvalid || PRICE_FIELDS.some((field) => priceInvalid(field.key))
@@ -673,7 +673,7 @@ export function SystemSettingsModal({
       </Modal>
 
       <Modal
-        className="system-settings-modal"
+        className={settingsModalClass}
         title="清空凭证"
         open={clearing != null}
         onCancel={() => {
@@ -683,15 +683,14 @@ export function SystemSettingsModal({
         width={440}
         centered
         destroyOnHidden
-        styles={modalStyles}
       >
-        <p className="system-settings-desc">
+        <p className={settingsDesc}>
           清空「{clearing?.name}」的 Launchpad 地址和 kubeconfig 后，该区域不能再创建沙箱。仍有沙箱占用时无法清空。用量单价会保留。
         </p>
-        <div className="system-settings-footer is-tight">
+        <div className={settingsFooter(true)}>
           <button
             type="button"
-            className="system-settings-btn system-settings-btn-ghost"
+            className={settingsBtnGhost}
             disabled={clearingBusy}
             onClick={() => setClearing(null)}
           >
@@ -699,7 +698,7 @@ export function SystemSettingsModal({
           </button>
           <button
             type="button"
-            className="system-settings-btn system-settings-btn-danger"
+            className={settingsBtnDanger}
             disabled={clearingBusy}
             onClick={() => void confirmClear()}
           >

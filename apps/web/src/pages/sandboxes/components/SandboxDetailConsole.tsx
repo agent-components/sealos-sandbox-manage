@@ -35,8 +35,46 @@ import { cursorIdeUrl } from '@/modules/sandbox/ide';
 import { operationLabel } from '@/modules/operations';
 import type { CallLogRow } from '@/modules/api/types';
 import { formatDuration, formatTime } from '@/pages/call-logs/types';
-import '@/pages/templates/template-form-console.css';
-import '../sandbox-detail-console.css';
+import { cn } from '@/lib/cn';
+
+const sdcRoot = 'flex min-h-full flex-col gap-5 text-console-text';
+const sdcBack =
+  'h-9 shrink-0 cursor-pointer rounded-[2px] border border-console-line bg-console-panel px-4 text-[13px] font-medium text-console-text hover:border-console-muted';
+const sdcBtn =
+  'h-9 cursor-pointer rounded-[2px] px-4 text-[13px] font-medium leading-none disabled:cursor-not-allowed disabled:opacity-55';
+const sdcBtnGhost = cn(
+  sdcBtn,
+  'border border-console-line bg-console-panel text-console-text hover:border-console-muted',
+);
+const sdcBtnPrimary = cn(
+  sdcBtn,
+  'border-0 bg-console-accent font-semibold text-console-bg hover:brightness-105',
+);
+const sdcBtnDanger = cn(
+  sdcBtn,
+  'border border-console-danger bg-console-panel text-console-danger hover:bg-[rgba(224,112,90,0.08)]',
+);
+const sdcNavItem = (active: boolean) =>
+  cn(
+    'relative mx-1 flex h-9 cursor-pointer items-center rounded-[2px] border-0 bg-transparent px-3 text-left text-[13px] text-console-muted hover:text-console-text max-[960px]:m-0',
+    active &&
+      'bg-console-panel font-medium text-console-text before:absolute before:top-2 before:left-0 before:h-5 before:w-0.5 before:bg-console-accent before:content-[""] max-[960px]:before:hidden',
+  );
+const consoleFieldInput = cn(
+  'box-border w-full rounded-[2px] border border-console-line bg-console-panel px-3 font-console-mono text-[13px] text-console-text outline-none placeholder:font-console placeholder:text-console-placeholder focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-70',
+);
+const consoleTextarea = cn(
+  consoleFieldInput,
+  'min-h-[120px] resize-y py-2.5 leading-normal',
+);
+const consoleSwitch = (on: boolean) =>
+  cn(
+    'relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-xl border-2 border-console-placeholder bg-console-line p-0 transition-[background,border-color] duration-150 ease-in-out after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.45)] after:transition-transform after:duration-150 after:ease-in-out after:content-[""]',
+    on && 'border-console-accent bg-console-accent after:translate-x-5',
+  );
+const sdcTableHead = 'flex h-9 items-center gap-3 px-3 text-[11px] text-console-muted';
+const sdcTableRow =
+  'grid min-h-11 items-center gap-3 border-b border-console-line px-3 text-[13px] text-console-text last:border-b-0';
 
 const SECTIONS = [
   { key: 'basic', label: '基本信息' },
