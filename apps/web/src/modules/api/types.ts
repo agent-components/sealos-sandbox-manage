@@ -112,6 +112,17 @@ export type EphemeralDiskReport = {
   detail: string | null;
 };
 
+export type StorageUsageReport = {
+  items: Array<{
+    path: string;
+    usedBytes: number | null;
+    totalBytes: number | null;
+    error: string | null;
+  }>;
+  checkedAt: string;
+  detail: string | null;
+};
+
 export type CallLogRow = {
   id: string;
   username?: string;

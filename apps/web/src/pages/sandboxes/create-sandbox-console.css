@@ -6,17 +6,17 @@
   min-height: 40px;
   padding: 6px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--tfc-line, #1c3340);
+  border: 1px solid var(--tfc-line, var(--console-line, #314d5e));
   border-radius: 2px;
-  background: var(--tfc-panel, #0a141a);
+  background: var(--tfc-panel, var(--console-panel, #152531));
 }
 
 .sandbox-form-console-tags:focus-within {
-  border-color: var(--tfc-accent, #3ecfbf);
+  border-color: var(--tfc-accent, var(--console-accent, #45d6c5));
 }
 
 .sandbox-form-console-tags.is-invalid {
-  border-color: var(--tfc-danger, #e0705a);
+  border-color: var(--tfc-danger, var(--console-danger, #e8836f));
 }
 
 .sandbox-form-console-tag {
@@ -26,8 +26,8 @@
   height: 24px;
   padding: 0 8px;
   border-radius: 2px;
-  background: #1a4a46;
-  color: var(--tfc-accent, #3ecfbf);
+  background: var(--console-accent-muted, #255853);
+  color: var(--tfc-accent, var(--console-accent, #45d6c5));
   font-size: 12px;
   line-height: 1;
 }
@@ -36,14 +36,14 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--tfc-muted, #8a9aa4);
+  color: var(--tfc-muted, var(--console-muted, #a9b8c1));
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
 .sandbox-form-console-tag button:hover {
-  color: var(--tfc-text, #e8f0f3);
+  color: var(--tfc-text, var(--console-text, #f3f8fa));
 }
 
 .sandbox-form-console-tags input {
@@ -52,13 +52,13 @@
   height: 26px;
   border: 0;
   background: transparent;
-  color: var(--tfc-text, #e8f0f3);
+  color: var(--tfc-text, var(--console-text, #f3f8fa));
   font-size: 13px;
   outline: none;
 }
 
 .sandbox-form-console-tags input::placeholder {
-  color: var(--tfc-placeholder, #5a6c74);
+  color: var(--tfc-placeholder, var(--console-placeholder, #7d909b));
 }
 
 .sandbox-form-console-loading,
@@ -68,5 +68,5 @@
   justify-content: center;
   min-height: 240px;
   font-size: 13px;
-  color: var(--tfc-muted, #8a9aa4);
+  color: var(--tfc-muted, var(--console-muted, #a9b8c1));
 }

@@ -116,4 +116,9 @@ export const sandboxRouter = router({
       sandboxService.getEphemeralDisk(ctx.user.username, ctx.token, input.id),
     ),
   ),
+  storageUsage: protectedProcedure.input(sandboxIdSchema).query(({ ctx, input }) =>
+    withUser(ctx.token, () =>
+      sandboxService.getStorageUsage(ctx.user.username, ctx.token, input.id),
+    ),
+  ),
 });

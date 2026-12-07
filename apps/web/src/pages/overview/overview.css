@@ -1,11 +1,11 @@
 .overview-page {
-  --overview-panel: #0a141a;
-  --overview-line: #1c3340;
-  --overview-accent: #3ecfbf;
-  --overview-text: #e8f0f3;
-  --overview-muted: #8a9aa4;
-  --overview-danger: #e0705a;
-  --overview-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --overview-panel: var(--console-panel, #152531);
+  --overview-line: var(--console-line, #314d5e);
+  --overview-accent: var(--console-accent, #45d6c5);
+  --overview-text: var(--console-text, #f3f8fa);
+  --overview-muted: var(--console-muted, #a9b8c1);
+  --overview-danger: var(--console-danger, #e8836f);
+  --overview-mono: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
 
   display: flex;
   flex-direction: column;

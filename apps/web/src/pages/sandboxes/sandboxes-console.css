@@ -1,14 +1,14 @@
 .sandboxes-console {
-  --sbx-panel: #0a141a;
-  --sbx-line: #1c3340;
-  --sbx-accent: #3ecfbf;
-  --sbx-accent-muted: #1a4a46;
-  --sbx-creating: #2a9a8c;
-  --sbx-text: #e8f0f3;
-  --sbx-muted: #8a9aa4;
-  --sbx-danger: #e0705a;
-  --sbx-bg: #071016;
-  --sbx-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sbx-panel: var(--console-panel, #152531);
+  --sbx-line: var(--console-line, #314d5e);
+  --sbx-accent: var(--console-accent, #45d6c5);
+  --sbx-accent-muted: var(--console-accent-muted, #255853);
+  --sbx-creating: var(--console-creating, #3bb5a8);
+  --sbx-text: var(--console-text, #f3f8fa);
+  --sbx-muted: var(--console-muted, #a9b8c1);
+  --sbx-danger: var(--console-danger, #e8836f);
+  --sbx-bg: var(--console-bg, #0d1822);
+  --sbx-mono: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
 
   display: flex;
   flex-direction: column;
@@ -257,7 +257,7 @@
   padding: 0 12px;
   border: 1px solid var(--sbx-accent);
   border-radius: 2px;
-  background: #0e2a26;
+  background: var(--console-faint, rgba(69, 214, 197, 0.12));
   color: var(--sbx-accent);
   font-size: 13px;
 }

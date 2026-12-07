@@ -113,6 +113,25 @@ function formatUpTime(value?: string) {
   return value.trim();
 }
 
+function formatStorageUsedPercent(
+  usedBytes: number | null | undefined,
+  totalBytes: number | null | undefined,
+) {
+  if (
+    usedBytes == null ||
+    totalBytes == null ||
+    !Number.isFinite(usedBytes) ||
+    !Number.isFinite(totalBytes) ||
+    usedBytes < 0 ||
+    totalBytes <= 0
+  ) {
+    return '—';
+  }
+  const percent = (usedBytes / totalBytes) * 100;
+  if (percent > 0 && percent < 0.1) return '<0.1%';
+  return `${percent.toFixed(percent >= 10 ? 0 : 1)}%`;
+}
+
 export function SandboxDetailConsole({
   sandboxId,
   onBack,
@@ -135,6 +154,11 @@ export function SandboxDetailConsole({
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
   const [logs, setLogs] = useState('');
+  const [storageUsedByPath, setStorageUsedByPath] = useState<
+    Record<string, { usedBytes: number | null; totalBytes: number | null }>
+  >({});
+  const [storageUsageLoading, setStorageUsageLoading] = useState(false);
+  const [storageUsageHint, setStorageUsageHint] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
@@ -201,6 +225,40 @@ export function SandboxDetailConsole({
     }
   }, [sandboxId]);
 
+  const loadStorageUsage = useCallback(async () => {
+    if (!sandbox || sandbox.state !== 'running') {
+      setStorageUsedByPath({});
+      setStorageUsageHint(
+        sandbox && sandbox.state !== 'running' ? '沙箱运行后可查看占用' : '',
+      );
+      setStorageUsageLoading(false);
+      return;
+    }
+    setStorageUsageLoading(true);
+    try {
+      const res = await trpc.sandboxes.storageUsage.query({ id: sandboxId });
+      const next: Record<
+        string,
+        { usedBytes: number | null; totalBytes: number | null }
+      > = {};
+      for (const item of res.items) {
+        next[item.path] = {
+          usedBytes: item.usedBytes,
+          totalBytes: item.totalBytes,
+        };
+      }
+      setStorageUsedByPath(next);
+      setStorageUsageHint(res.detail?.trim() || '');
+    } catch (caught) {
+      setStorageUsedByPath({});
+      setStorageUsageHint(
+        caught instanceof Error ? caught.message : '读取占用失败',
+      );
+    } finally {
+      setStorageUsageLoading(false);
+    }
+  }, [sandbox, sandboxId]);
+
   useEffect(() => {
     tagsDirtyRef.current = false;
     portsDirtyRef.current = false;
@@ -218,6 +276,16 @@ export function SandboxDetailConsole({
     }, 5000);
     return () => window.clearInterval(timer);
   }, [load, loadLogs]);
+
+  useEffect(() => {
+    if (section !== 'storage') return;
+    void loadStorageUsage();
+    if (sandbox?.state !== 'running') return;
+    const timer = window.setInterval(() => {
+      void loadStorageUsage();
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [section, sandbox?.state, loadStorageUsage]);
 
   const resourceDirty =
     !!sandbox &&
@@ -912,6 +980,7 @@ export function SandboxDetailConsole({
                 <div className="sandbox-detail-console-thead sandbox-detail-console-storage">
                   <span>挂载路径</span>
                   <span>容量</span>
+                  <span>已占用</span>
                 </div>
                 {view.storage.map((item, index) => (
                   <div
@@ -920,8 +989,19 @@ export function SandboxDetailConsole({
                   >
                     <span className="sandbox-detail-console-value-mono">{item.path}</span>
                     <span>{item.size || '—'}</span>
+                    <span>
+                      {storageUsageLoading && !(item.path in storageUsedByPath)
+                        ? '读取中…'
+                        : formatStorageUsedPercent(
+                          storageUsedByPath[item.path]?.usedBytes,
+                          storageUsedByPath[item.path]?.totalBytes,
+                        )}
+                    </span>
                   </div>
                 ))}
+                {storageUsageHint ? (
+                  <div className="sandbox-detail-console-hint">{storageUsageHint}</div>
+                ) : null}
               </div>
             )
           ) : null}

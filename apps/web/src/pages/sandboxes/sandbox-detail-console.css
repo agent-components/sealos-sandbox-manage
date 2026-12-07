@@ -1,12 +1,23 @@
 .sandbox-detail-console {
-  --sdc-panel: #0a141a;
-  --sdc-line: #1c3340;
-  --sdc-accent: #3ecfbf;
-  --sdc-text: #e8f0f3;
-  --sdc-muted: #8a9aa4;
-  --sdc-danger: #e0705a;
-  --sdc-bg: #071016;
-  --sdc-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sdc-panel: var(--console-panel, #152531);
+  --sdc-line: var(--console-line, #314d5e);
+  --sdc-accent: var(--console-accent, #45d6c5);
+  --sdc-text: var(--console-text, #f3f8fa);
+  --sdc-muted: var(--console-muted, #a9b8c1);
+  --sdc-danger: var(--console-danger, #e8836f);
+  --sdc-bg: var(--console-bg, #0d1822);
+  --sdc-mono: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+
+  /* 复用 template-form 控件样式时补齐变量 */
+  --tfc-panel: var(--sdc-panel);
+  --tfc-line: var(--sdc-line);
+  --tfc-accent: var(--sdc-accent);
+  --tfc-text: var(--sdc-text);
+  --tfc-muted: var(--sdc-muted);
+  --tfc-placeholder: var(--console-placeholder, #7d909b);
+  --tfc-danger: var(--sdc-danger);
+  --tfc-bg: var(--sdc-bg);
+  --tfc-mono: var(--sdc-mono);
 
   display: flex;
   flex-direction: column;
@@ -338,7 +349,7 @@
 }
 
 .sandbox-detail-console-storage {
-  grid-template-columns: 1fr 120px;
+  grid-template-columns: 1fr 120px 140px;
 }
 
 .sandbox-detail-console-link {

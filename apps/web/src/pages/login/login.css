@@ -1,7 +1,7 @@
 .sandbox-root:has(.login-page) {
   height: 100dvh;
   min-height: 100dvh;
-  background: #071016;
+  background: #0d1822;
 }
 
 .sandbox-root:has(.login-page) .app-provider,
@@ -15,15 +15,15 @@
 }
 
 .login-page {
-  --login-bg: #071016;
-  --login-panel: #0c161c;
-  --login-line: #1c3340;
-  --login-accent: #3ecfbf;
-  --login-text: #e8f0f3;
-  --login-muted: #8a9aa4;
-  --login-placeholder: #5a6c74;
-  --login-input: #0a141a;
-  --login-check: #4a6570;
+  --login-bg: #0d1822;
+  --login-panel: #152531;
+  --login-line: #314d5e;
+  --login-accent: #45d6c5;
+  --login-text: #f3f8fa;
+  --login-muted: #a9b8c1;
+  --login-placeholder: #7d909b;
+  --login-input: #14222e;
+  --login-check: #5a7482;
   --login-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --login-mono: "IBM Plex Mono", ui-monospace, monospace;
 
@@ -85,7 +85,7 @@
   right: 0;
   left: 0;
   height: 220px;
-  background: linear-gradient(180deg, #071016 0%, rgba(7, 16, 22, 0) 100%);
+  background: linear-gradient(180deg, #0d1822 0%, rgba(13, 24, 34, 0) 100%);
 }
 
 .login-artwork {
@@ -348,7 +348,7 @@
 
 .login-field.is-invalid .login-control input,
 .login-field.is-invalid .login-control:focus-within input {
-  border-color: #e0705a;
+  border-color: #e8836f;
   box-shadow: none;
 }
 
@@ -417,7 +417,7 @@
 
 .login-field-error {
   margin: 8px 0 0;
-  color: #e0705a;
+  color: #e8836f;
   font-size: 12px;
   line-height: 18px;
 }
@@ -459,8 +459,8 @@
   width: 8px;
   height: 4px;
   margin-top: -1px;
-  border-bottom: 1.5px solid #071016;
-  border-left: 1.5px solid #071016;
+  border-bottom: 1.5px solid #0d1822;
+  border-left: 1.5px solid #0d1822;
   transform: rotate(-45deg);
 }
 
@@ -494,14 +494,14 @@
 }
 
 .login-banner-error {
-  border-color: #e0705a;
+  border-color: #e8836f;
   background: #3a1e1a;
-  color: #e0705a;
+  color: #e8836f;
 }
 
 .login-banner-success {
   border-color: var(--login-accent);
-  background: #0e2a26;
+  background: rgba(69, 214, 197, 0.12);
   color: var(--login-accent);
 }
 
@@ -516,7 +516,7 @@
   border: 0;
   border-radius: 2px;
   background: var(--login-accent);
-  color: #071016;
+  color: #0d1822;
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
@@ -545,7 +545,7 @@
 
 .login-submit:active:not(:disabled) {
   height: 42px;
-  background: #2bb8a8;
+  background: #45d6c5;
   box-shadow: none;
   opacity: 0.95;
   transform: translateY(1px);
@@ -557,7 +557,7 @@
 }
 
 .login-submit:disabled {
-  background: #14302e;
+  background: #255853;
   color: #5a7a76;
   box-shadow: none;
   cursor: not-allowed;
@@ -568,7 +568,7 @@
   gap: 10px;
   opacity: 0.8;
   background: var(--login-accent);
-  color: #071016;
+  color: #0d1822;
   cursor: wait;
 }
 
@@ -582,7 +582,7 @@
 
 .login-submit.is-success {
   background: var(--login-accent);
-  color: #071016;
+  color: #0d1822;
   cursor: default;
   opacity: 1;
 }

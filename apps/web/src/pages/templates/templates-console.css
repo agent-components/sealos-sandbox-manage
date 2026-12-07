@@ -1,12 +1,12 @@
 .templates-console {
-  --tpl-panel: #0a141a;
-  --tpl-line: #1c3340;
-  --tpl-accent: #3ecfbf;
-  --tpl-accent-muted: #1a4a46;
-  --tpl-text: #e8f0f3;
-  --tpl-muted: #8a9aa4;
-  --tpl-bg: #071016;
-  --tpl-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --tpl-panel: var(--console-panel, #152531);
+  --tpl-line: var(--console-line, #314d5e);
+  --tpl-accent: var(--console-accent, #45d6c5);
+  --tpl-accent-muted: var(--console-accent-muted, #255853);
+  --tpl-text: var(--console-text, #f3f8fa);
+  --tpl-muted: var(--console-muted, #a9b8c1);
+  --tpl-bg: var(--console-bg, #0d1822);
+  --tpl-mono: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
 
   display: flex;
   flex-direction: column;

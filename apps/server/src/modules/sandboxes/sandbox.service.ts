@@ -40,6 +40,7 @@ import {
 import { getDefaultRegion, getRegion } from '../sealos/regions';
 import { resolveSandboxForCommand } from './command';
 import { inspectEphemeralDisk } from './ephemeral-disk';
+import { inspectStorageUsage } from './storage-usage';
 import {
   contentDisposition,
   openSandboxArtifact,
@@ -520,6 +521,15 @@ export async function getEphemeralDisk(
 ) {
   bindBearerToken(token);
   return inspectEphemeralDisk(id, new Request('http://boat.local/'));
+}
+
+export async function getStorageUsage(
+  _username: string,
+  token: string | null,
+  id: string,
+) {
+  bindBearerToken(token);
+  return inspectStorageUsage(id);
 }
 
 export type ArtifactOpenResult =

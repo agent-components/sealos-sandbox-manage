@@ -1,13 +1,13 @@
 .template-form-console {
-  --tfc-panel: #0a141a;
-  --tfc-line: #1c3340;
-  --tfc-accent: #3ecfbf;
-  --tfc-text: #e8f0f3;
-  --tfc-muted: #8a9aa4;
-  --tfc-placeholder: #5a6c74;
-  --tfc-danger: #e0705a;
-  --tfc-bg: #071016;
-  --tfc-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --tfc-panel: var(--console-panel, #152531);
+  --tfc-line: var(--console-line, #314d5e);
+  --tfc-accent: var(--console-accent, #45d6c5);
+  --tfc-text: var(--console-text, #f3f8fa);
+  --tfc-muted: var(--console-muted, #a9b8c1);
+  --tfc-placeholder: var(--console-placeholder, #7d909b);
+  --tfc-danger: var(--console-danger, #e8836f);
+  --tfc-bg: var(--console-bg, #0d1822);
+  --tfc-mono: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
 
   display: flex;
   flex-direction: column;
@@ -242,18 +242,21 @@
 
 .template-form-console-switch {
   position: relative;
-  width: 40px;
-  height: 22px;
+  width: 44px;
+  height: 24px;
   flex-shrink: 0;
-  border: 0;
-  border-radius: 11px;
-  background: #1c3340;
+  padding: 0;
+  border: 2px solid #7d909b;
+  border-radius: 12px;
+  background: #314d5e;
+  box-sizing: border-box;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .template-form-console-switch.is-on {
-  background: var(--tfc-accent);
+  border-color: var(--tfc-accent, var(--console-accent, #45d6c5));
+  background: var(--tfc-accent, var(--console-accent, #45d6c5));
 }
 
 .template-form-console-switch::after {
@@ -261,15 +264,16 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: #e8f0f3;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   transition: transform 0.15s ease;
 }
 
 .template-form-console-switch.is-on::after {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .template-form-console-switch-hint {
