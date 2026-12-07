@@ -19,16 +19,15 @@ import { McpConnectModal } from './components/McpConnectModal';
 import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { EmbeddedBlockedPage } from '@/pages/login/EmbeddedBlockedPage';
 import { LoginPage } from '@/pages/login/LoginPage';
-import { CallLogListPage } from '@/pages/call-logs/CallLogListPage';
 import { OverviewPage } from '@/pages/overview/OverviewPage';
 import { SandboxListPage } from '@/pages/sandboxes/SandboxListPage';
 import { SandboxesConsolePage } from '@/pages/sandboxes/SandboxesConsolePage';
 import { TemplateListPage } from '@/pages/templates/TemplateListPage';
 import { TemplatesConsolePage } from '@/pages/templates/TemplatesConsolePage';
 
-type EmbeddedMenuKey = 'sandboxes' | 'templates' | 'call-logs';
+type EmbeddedMenuKey = 'sandboxes' | 'templates';
 
-const EMBEDDED_ROUTES: EmbeddedMenuKey[] = ['sandboxes', 'templates', 'call-logs'];
+const EMBEDDED_ROUTES: EmbeddedMenuKey[] = ['sandboxes', 'templates'];
 
 function embeddedMenuKeyFromPath(pathname: string): EmbeddedMenuKey {
   const key = pathname.replace(/^\//, '') as EmbeddedMenuKey;
@@ -192,7 +191,13 @@ function Shell() {
     } else if (embeddedKey === 'templates') {
       content = <TemplateListPage />;
     } else {
-      content = <CallLogListPage />;
+      content = (
+        <SandboxListPage
+          initialViewSandboxId={openSandboxViewId}
+          onConsumedInitialView={() => setOpenSandboxViewId(null)}
+          onNavigateTemplates={goTemplates}
+        />
+      );
     }
 
     return (
@@ -237,8 +242,6 @@ function Shell() {
     );
   } else if (activeKey === 'templates') {
     consoleContent = <TemplatesConsolePage />;
-  } else if (activeKey === 'call-logs') {
-    consoleContent = <CallLogListPage />;
   } else {
     consoleContent = <ConsolePlaceholder activeKey={activeKey} />;
   }

@@ -352,6 +352,43 @@
   grid-template-columns: 1fr 120px 140px;
 }
 
+.sandbox-detail-console-call-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 960px;
+}
+
+.sandbox-detail-console-call-logs-grid {
+  grid-template-columns: 170px minmax(0, 1fr) 72px 100px;
+}
+
+.sandbox-detail-console-call-logs-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--sdc-line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sandbox-detail-console-call-logs-row:hover {
+  background: rgba(69, 214, 197, 0.06);
+}
+
+.sandbox-detail-console-call-ok {
+  color: var(--sdc-accent);
+  font-family: var(--sdc-mono);
+  font-size: 12px;
+}
+
+.sandbox-detail-console-call-fail {
+  color: var(--sdc-danger);
+  font-family: var(--sdc-mono);
+  font-size: 12px;
+}
+
 .sandbox-detail-console-link {
   padding: 0;
   border: 0;

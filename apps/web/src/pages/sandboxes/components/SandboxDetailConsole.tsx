@@ -30,7 +30,11 @@ import { TemplateDiffList } from './TemplateDiffList';
 import { SandboxStatusPill } from './SandboxStatusPill';
 import { SandboxDesktopModal } from './SandboxDesktopModal';
 import { SandboxDiskUsageModal } from './SandboxDiskUsageModal';
+import { CallLogDetailDrawer } from '@/pages/call-logs/components/CallLogDetailDrawer';
 import { cursorIdeUrl } from '@/modules/sandbox/ide';
+import { operationLabel } from '@/modules/operations';
+import type { CallLogRow } from '@/modules/api/types';
+import { formatDuration, formatTime } from '@/pages/call-logs/types';
 import '@/pages/templates/template-form-console.css';
 import '../sandbox-detail-console.css';
 
@@ -43,6 +47,7 @@ const SECTIONS = [
   { key: 'storage', label: '目录映射' },
   { key: 'configMap', label: '文件映射' },
   { key: 'env', label: '环境变量' },
+  { key: 'callLogs', label: '调用日志' },
   { key: 'diagnose', label: '排查工具' },
 ] as const;
 
@@ -162,6 +167,11 @@ export function SandboxDetailConsole({
   const [diskOpen, setDiskOpen] = useState(false);
   const [ideOpening, setIdeOpening] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [callLogs, setCallLogs] = useState<CallLogRow[]>([]);
+  const [callLogsTotal, setCallLogsTotal] = useState(0);
+  const [callLogsLoading, setCallLogsLoading] = useState(false);
+  const [callLogsError, setCallLogsError] = useState('');
+  const [selectedCallLogId, setSelectedCallLogId] = useState<string | null>(null);
   const [resources, setResources] = useState<ResourceSpec | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [ports, setPorts] = useState<PortDraft[]>([]);
@@ -295,6 +305,26 @@ export function SandboxDetailConsole({
     return () => window.clearInterval(timer);
   }, [load, loadLogs]);
 
+  const loadCallLogs = useCallback(async () => {
+    setCallLogsLoading(true);
+    try {
+      const res = await trpc.callLogs.list.query({
+        sandboxId,
+        current: 1,
+        pageSize: 50,
+      });
+      setCallLogs(res.list);
+      setCallLogsTotal(res.total);
+      setCallLogsError('');
+    } catch (caught) {
+      setCallLogs([]);
+      setCallLogsTotal(0);
+      setCallLogsError(caught instanceof Error ? caught.message : '加载调用日志失败');
+    } finally {
+      setCallLogsLoading(false);
+    }
+  }, [sandboxId]);
+
   useEffect(() => {
     if (section !== 'storage') return;
     void loadStorageUsage();
@@ -304,6 +334,15 @@ export function SandboxDetailConsole({
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [section, sandbox?.state, loadStorageUsage]);
+
+  useEffect(() => {
+    if (section !== 'callLogs') return;
+    void loadCallLogs();
+    const timer = window.setInterval(() => {
+      void loadCallLogs();
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [section, loadCallLogs]);
 
   useEffect(() => {
     if (sandbox?.state !== 'running' || !sandbox.runningStartedAt) return;
@@ -1106,6 +1145,58 @@ export function SandboxDetailConsole({
             </div>
           ) : null}
 
+          {section === 'callLogs' ? (
+            <div className="sandbox-detail-console-call-logs">
+              <p className="sandbox-detail-console-hint">
+                仅显示针对当前沙箱的调用记录
+                {callLogsTotal > 0 ? ` · 共 ${callLogsTotal} 条` : ''}
+                {callLogsLoading ? ' · 刷新中' : ''}
+              </p>
+              {callLogsError ? (
+                <div className="sandbox-detail-console-form-error">{callLogsError}</div>
+              ) : null}
+              {callLogsLoading && callLogs.length === 0 ? (
+                <div className="sandbox-detail-console-empty">加载中…</div>
+              ) : callLogs.length === 0 ? (
+                <div className="sandbox-detail-console-empty">暂无调用记录</div>
+              ) : (
+                <div className="sandbox-detail-console-table">
+                  <div className="sandbox-detail-console-thead sandbox-detail-console-call-logs-grid">
+                    <span>时间</span>
+                    <span>操作</span>
+                    <span>状态</span>
+                    <span>耗时</span>
+                  </div>
+                  {callLogs.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="sandbox-detail-console-row sandbox-detail-console-call-logs-grid sandbox-detail-console-call-logs-row"
+                      onClick={() => setSelectedCallLogId(item.id)}
+                    >
+                      <span className="sandbox-detail-console-value-mono">
+                        {formatTime(item.startedAt || item.completedAt || item.createdAt)}
+                      </span>
+                      <span>{operationLabel(item.operation)}</span>
+                      <span
+                        className={
+                          item.ok
+                            ? 'sandbox-detail-console-call-ok'
+                            : 'sandbox-detail-console-call-fail'
+                        }
+                      >
+                        {item.status}
+                      </span>
+                      <span className="sandbox-detail-console-value-mono">
+                        {formatDuration(item.durationMs)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {section === 'diagnose' ? (
             <div className="sandbox-detail-console-diagnose">
               <p className="sandbox-detail-console-diagnose-lead">
@@ -1188,6 +1279,10 @@ export function SandboxDetailConsole({
         sandboxId={sandboxId}
         open={diskOpen}
         onClose={() => setDiskOpen(false)}
+      />
+      <CallLogDetailDrawer
+        logId={selectedCallLogId}
+        onClose={() => setSelectedCallLogId(null)}
       />
     </div>
   );

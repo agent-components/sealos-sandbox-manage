@@ -131,6 +131,12 @@
   color: var(--overview-text);
 }
 
+.overview-panel-hint {
+  color: var(--overview-muted);
+  font-size: 12px;
+  line-height: 1;
+}
+
 .overview-panel-body {
   display: flex;
   flex-direction: column;

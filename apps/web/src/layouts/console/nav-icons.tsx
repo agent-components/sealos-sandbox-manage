@@ -85,32 +85,10 @@ function TemplatesIcon() {
   );
 }
 
-function CallLogsIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path
-        d="M10 8H6.67M10 5.33H6.67M12.67 11.33V3.33C12.67 2.98 12.53 2.64 12.28 2.39C12.03 2.14 11.69 2 11.33 2H2.67"
-        stroke="currentColor"
-        strokeWidth="1.33"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M5.33 14H13.33C13.69 14 14.03 13.86 14.28 13.61C14.53 13.36 14.67 13.02 14.67 12.67V12C14.67 11.82 14.6 11.65 14.47 11.53C14.35 11.4 14.18 11.33 14 11.33H7.33C7.16 11.33 6.99 11.4 6.86 11.53C6.74 11.65 6.67 11.82 6.67 12V12.67C6.67 13.14 6.41 13.58 6 13.82C5.59 14.06 5.08 14.06 4.67 13.82C4.25 13.58 4 13.14 4 12.67V3.33C4 2.6 3.4 2 2.67 2C1.93 2 1.33 2.6 1.33 3.33V4.67C1.33 4.84 1.4 5.01 1.53 5.14C1.65 5.26 1.82 5.33 2 5.33H4"
-        stroke="currentColor"
-        strokeWidth="1.33"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 const ICONS: Record<ConsoleMenuKey, () => ReactElement> = {
   overview: OverviewIcon,
   sandboxes: SandboxesIcon,
   templates: TemplatesIcon,
-  'call-logs': CallLogsIcon,
 };
 
 export function ConsoleNavIcon({ menuKey }: { menuKey: ConsoleMenuKey }) {

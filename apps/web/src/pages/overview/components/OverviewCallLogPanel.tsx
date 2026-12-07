@@ -20,20 +20,12 @@ function formatClock(value: string) {
   });
 }
 
-export function OverviewCallLogPanel({
-  calls,
-  onViewAll,
-}: {
-  calls: OverviewCall[];
-  onViewAll: () => void;
-}) {
+export function OverviewCallLogPanel({ calls }: { calls: OverviewCall[] }) {
   return (
     <section className="overview-panel" aria-label="近期调用">
       <div className="overview-panel-head">
         <h2 className="overview-panel-title">近期调用</h2>
-        <button type="button" className="overview-panel-link" onClick={onViewAll}>
-          全部日志
-        </button>
+        <span className="overview-panel-hint">详情见各沙箱</span>
       </div>
       <div className="overview-panel-body">
         {calls.length === 0 ? (
@@ -47,9 +39,8 @@ export function OverviewCallLogPanel({
               </span>
               <span className="overview-call-operation">{operationLabel(item.operation)}</span>
               <span
-                className={`overview-call-status ${
-                  item.ok ? 'overview-call-status-ok' : 'overview-call-status-fail'
-                }`}
+                className={`overview-call-status ${item.ok ? 'overview-call-status-ok' : 'overview-call-status-fail'
+                  }`}
               >
                 {item.status}
               </span>

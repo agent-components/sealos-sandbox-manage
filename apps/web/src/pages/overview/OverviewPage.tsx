@@ -64,10 +64,7 @@ export function OverviewPage({
           onViewAll={() => onNavigate('templates')}
           onCreate={onCreateSandbox}
         />
-        <OverviewCallLogPanel
-          calls={data.recentCalls}
-          onViewAll={() => onNavigate('call-logs')}
-        />
+        <OverviewCallLogPanel calls={data.recentCalls} />
       </div>
     </div>
   );

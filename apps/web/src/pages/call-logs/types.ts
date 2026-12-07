@@ -1,9 +1,4 @@
-import type { Dayjs } from "dayjs";
 export type { CallLogRow } from "@/modules/api/types";
-
-export type CallLogFilters = {
-  range?: [Dayjs, Dayjs] | null;
-};
 
 export function formatTime(value?: string | null) {
   if (!value) return "—";
