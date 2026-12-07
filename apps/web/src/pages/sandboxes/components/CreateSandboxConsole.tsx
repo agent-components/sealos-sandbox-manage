@@ -16,7 +16,35 @@ import {
 } from '@/modules/sealos/resources';
 import type { Template } from '@/modules/template/schema';
 import { primaryDiskGi } from '@/modules/template/schema';
-import '@/pages/templates/template-form-console.css';
+import { cn } from '@/lib/cn';
+import {
+  sandboxLoading,
+  tfcActions,
+  tfcBody,
+  tfcBtnGhost,
+  tfcBtnPrimary,
+  tfcError,
+  tfcField,
+  tfcFields,
+  tfcHeader,
+  tfcHeaderCopy,
+  tfcHeaderDesc,
+  tfcHeaderTitle,
+  tfcHint,
+  tfcInline,
+  tfcInlineInput,
+  tfcInput,
+  tfcLabel,
+  tfcNav,
+  tfcNavItem,
+  tfcPanel,
+  tfcRequired,
+  tfcRoot,
+  tfcSwitch,
+  tfcSwitchHint,
+  tfcSwitchRow,
+  tfcTextarea,
+} from '@/pages/templates/components/TemplateFormConsole';
 
 const SECTIONS = [
   { key: 'basic', label: '基本信息' },
@@ -41,14 +69,14 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="template-form-console-field">
-      <div className="template-form-console-label">
+    <div className={tfcField}>
+      <div className={tfcLabel}>
         {label}
-        {required ? <span className="is-required"> *</span> : null}
+        {required ? <span className={tfcRequired}> *</span> : null}
       </div>
       {children}
-      {error ? <div className="template-form-console-error">{error}</div> : null}
-      {!error && hint ? <div className="template-form-console-hint">{hint}</div> : null}
+      {error ? <div className={tfcError}>{error}</div> : null}
+      {!error && hint ? <div className={tfcHint}>{hint}</div> : null}
     </div>
   );
 }
@@ -200,21 +228,21 @@ export function CreateSandboxConsole({
   }
 
   if (loading) {
-    return <div className="sandbox-form-console-loading">加载中…</div>;
+    return <div className={sandboxLoading}>加载中…</div>;
   }
 
   if (bootError) {
     return (
-      <div className="template-form-console">
-        <header className="template-form-console-header">
-          <div className="template-form-console-header-copy">
-            <h1>创建沙箱</h1>
-            <p>{bootError}</p>
+      <div className={tfcRoot}>
+        <header className={tfcHeader}>
+          <div className={tfcHeaderCopy}>
+            <h1 className={tfcHeaderTitle}>创建沙箱</h1>
+            <p className={tfcHeaderDesc}>{bootError}</p>
           </div>
-          <div className="template-form-console-actions">
+          <div className={tfcActions}>
             <button
               type="button"
-              className="template-form-console-btn template-form-console-btn-ghost"
+              className={tfcBtnGhost}
               onClick={onCancel}
             >
               返回
@@ -226,16 +254,16 @@ export function CreateSandboxConsole({
   }
 
   return (
-    <div className="template-form-console">
-      <header className="template-form-console-header">
-        <div className="template-form-console-header-copy">
-          <h1>创建沙箱</h1>
-          <p>选择模板与区域，创建后即可进入沙箱。</p>
+    <div className={tfcRoot}>
+      <header className={tfcHeader}>
+        <div className={tfcHeaderCopy}>
+          <h1 className={tfcHeaderTitle}>创建沙箱</h1>
+          <p className={tfcHeaderDesc}>选择模板与区域，创建后即可进入沙箱。</p>
         </div>
-        <div className="template-form-console-actions">
+        <div className={tfcActions}>
           <button
             type="button"
-            className="template-form-console-btn template-form-console-btn-ghost"
+            className={tfcBtnGhost}
             disabled={creating}
             onClick={onCancel}
           >
@@ -243,7 +271,7 @@ export function CreateSandboxConsole({
           </button>
           <button
             type="button"
-            className="template-form-console-btn template-form-console-btn-primary"
+            className={tfcBtnPrimary}
             disabled={creating || !templateId || !regionId}
             onClick={() => void create()}
           >
@@ -252,13 +280,13 @@ export function CreateSandboxConsole({
         </div>
       </header>
 
-      <div className="template-form-console-body">
-        <nav className="template-form-console-nav" aria-label="沙箱配置分区">
+      <div className={tfcBody}>
+        <nav className={tfcNav} aria-label="沙箱配置分区">
           {SECTIONS.map((item) => (
             <button
               key={item.key}
               type="button"
-              className={`template-form-console-nav-item${section === item.key ? ' is-active' : ''}`}
+              className={tfcNavItem(section === item.key)}
               onClick={() => setSection(item.key)}
             >
               {item.label}
@@ -266,9 +294,9 @@ export function CreateSandboxConsole({
           ))}
         </nav>
 
-        <div className="template-form-console-panel">
+        <div className={tfcPanel}>
           {section === 'basic' ? (
-            <div className="template-form-console-fields">
+            <div className={tfcFields}>
               <Field label="区域" required error={errors.regionId}>
                 <ConsoleSelect
                   value={regionId}
@@ -306,7 +334,7 @@ export function CreateSandboxConsole({
                 error={errors.name}
               >
                 <input
-                  className={`template-form-console-input${errors.name ? ' is-invalid' : ''}`}
+                  className={cn(tfcInput, errors.name && 'border-console-danger')}
                   value={name}
                   disabled={creating}
                   maxLength={48}
@@ -332,10 +360,10 @@ export function CreateSandboxConsole({
           ) : null}
 
           {section === 'advanced' ? (
-            <div className="template-form-console-fields">
+            <div className={tfcFields}>
               <Field label="环境变量" hint="每行一个 KEY=VALUE，以 # 开头的行为注释。">
                 <textarea
-                  className="template-form-console-textarea"
+                  className={tfcTextarea}
                   value={envText}
                   disabled={creating}
                   rows={10}
@@ -376,22 +404,22 @@ export function CreateSandboxConsole({
                 />
               </Field>
               <Field label="空闲关机">
-                <div className="template-form-console-switch-row">
+                <div className={tfcSwitchRow}>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={autoShutdown}
-                    className={`template-form-console-switch${autoShutdown ? ' is-on' : ''}`}
+                    className={tfcSwitch(autoShutdown)}
                     disabled={creating}
                     onClick={() => setAutoShutdown((value) => !value)}
                   />
-                  <span className="template-form-console-switch-hint">启用空闲自动关机</span>
+                  <span className={tfcSwitchHint}>启用空闲自动关机</span>
                 </div>
                 {autoShutdown ? (
-                  <div className="template-form-console-inline" style={{ marginTop: 10 }}>
+                  <div className={cn(tfcInline, 'mt-2.5')}>
                     <span>空闲超过</span>
                     <input
-                      className="template-form-console-input"
+                      className={tfcInlineInput}
                       type="number"
                       min={5}
                       max={10080}
