@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { trpc } from '@/api/trpc';
 import type { ConsoleMenuKey } from '@/layouts/console';
-import { CreateSandboxModal } from '@/pages/sandboxes/components/CreateSandboxModal';
 import { OverviewCallLogPanel } from './components/OverviewCallLogPanel';
 import { OverviewStatCards } from './components/OverviewStatCards';
 import { OverviewTemplatePanel } from './components/OverviewTemplatePanel';
@@ -11,14 +10,14 @@ type OverviewData = Awaited<ReturnType<typeof trpc.overview.get.query>>;
 
 export function OverviewPage({
   onNavigate,
+  onCreateSandbox,
 }: {
   onNavigate: (key: ConsoleMenuKey) => void;
+  onCreateSandbox: (templateId: string) => void;
 }) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [createOpen, setCreateOpen] = useState(false);
-  const [initialTemplateId, setInitialTemplateId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -37,16 +36,6 @@ export function OverviewPage({
   useEffect(() => {
     void load();
   }, [load]);
-
-  function openCreate(templateId: string) {
-    setInitialTemplateId(templateId);
-    setCreateOpen(true);
-  }
-
-  function closeCreate() {
-    setCreateOpen(false);
-    setInitialTemplateId(null);
-  }
 
   if (loading && !data) {
     return <div className="overview-state">加载中…</div>;
@@ -73,27 +62,13 @@ export function OverviewPage({
         <OverviewTemplatePanel
           templates={data.templates}
           onViewAll={() => onNavigate('templates')}
-          onCreate={openCreate}
+          onCreate={onCreateSandbox}
         />
         <OverviewCallLogPanel
           calls={data.recentCalls}
           onViewAll={() => onNavigate('call-logs')}
         />
       </div>
-
-      <CreateSandboxModal
-        open={createOpen}
-        initialTemplateId={initialTemplateId}
-        onClose={closeCreate}
-        onSaved={() => {
-          closeCreate();
-          void load();
-        }}
-        onNavigateTemplates={() => {
-          closeCreate();
-          onNavigate('templates');
-        }}
-      />
     </div>
   );
 }

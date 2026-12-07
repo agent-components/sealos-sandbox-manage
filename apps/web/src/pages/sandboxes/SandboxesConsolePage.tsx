@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trpc } from '@/api/trpc';
 import type { Sandbox } from '@/modules/sandbox/schema';
-import { CreateSandboxModal } from './components/CreateSandboxModal';
+import { CreateSandboxConsole } from './components/CreateSandboxConsole';
 import { SandboxDetailModal } from './components/SandboxDetailModal';
 import { SandboxesConsolePagination } from './components/SandboxesConsolePagination';
 import { SandboxStatusPill } from './components/SandboxStatusPill';
@@ -23,11 +23,15 @@ function formatCreatedAt(value?: string) {
 
 export function SandboxesConsolePage({
   initialViewSandboxId = null,
+  initialCreate = null,
   onConsumedInitialView,
+  onConsumedInitialCreate,
   onNavigateTemplates,
 }: {
   initialViewSandboxId?: string | null;
+  initialCreate?: { templateId: string | null } | null;
   onConsumedInitialView?: () => void;
+  onConsumedInitialCreate?: () => void;
   onNavigateTemplates?: () => void;
 }) {
   const [list, setList] = useState<Sandbox[]>([]);
@@ -36,7 +40,8 @@ export function SandboxesConsolePage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [templateNames, setTemplateNames] = useState<Record<string, string>>({});
-  const [createOpen, setCreateOpen] = useState(false);
+  const [mode, setMode] = useState<'list' | 'create'>('list');
+  const [createTemplateId, setCreateTemplateId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -73,11 +78,12 @@ export function SandboxesConsolePage({
   }, [load]);
 
   useEffect(() => {
+    if (mode !== 'list') return;
     const timer = window.setInterval(() => {
       void load({ silent: true });
     }, REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, mode]);
 
   useEffect(() => {
     if (!initialViewSandboxId) return;
@@ -85,12 +91,44 @@ export function SandboxesConsolePage({
     onConsumedInitialView?.();
   }, [initialViewSandboxId, onConsumedInitialView]);
 
+  useEffect(() => {
+    if (!initialCreate) return;
+    setCreateTemplateId(initialCreate.templateId);
+    setMode('create');
+    onConsumedInitialCreate?.();
+  }, [initialCreate, onConsumedInitialCreate]);
+
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   useEffect(() => {
     if (current > totalPages) setCurrent(totalPages);
   }, [current, totalPages]);
 
   const rows = useMemo(() => list, [list]);
+
+  function openCreate(templateId?: string | null) {
+    setCreateTemplateId(templateId ?? null);
+    setMode('create');
+  }
+
+  function closeCreate() {
+    setMode('list');
+    setCreateTemplateId(null);
+  }
+
+  if (mode === 'create') {
+    return (
+      <CreateSandboxConsole
+        key={createTemplateId ?? 'create'}
+        initialTemplateId={createTemplateId}
+        onCancel={closeCreate}
+        onSaved={() => {
+          closeCreate();
+          void load();
+        }}
+        onNavigateTemplates={onNavigateTemplates}
+      />
+    );
+  }
 
   return (
     <div className="sandboxes-console">
@@ -102,7 +140,7 @@ export function SandboxesConsolePage({
         <button
           type="button"
           className="sandboxes-console-create"
-          onClick={() => setCreateOpen(true)}
+          onClick={() => openCreate()}
         >
           创建沙箱
         </button>
@@ -180,16 +218,6 @@ export function SandboxesConsolePage({
         pageSize={PAGE_SIZE}
         total={total}
         onChange={setCurrent}
-      />
-
-      <CreateSandboxModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onSaved={() => {
-          setCreateOpen(false);
-          void load();
-        }}
-        onNavigateTemplates={onNavigateTemplates}
       />
 
       {detailId ? (

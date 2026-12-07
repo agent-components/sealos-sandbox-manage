@@ -67,6 +67,9 @@ function Shell() {
   const [mcpOpen, setMcpOpen] = useState(false);
   const [mcpEnabled, setMcpEnabled] = useState(false);
   const [openSandboxViewId, setOpenSandboxViewId] = useState<string | null>(null);
+  const [pendingSandboxCreate, setPendingSandboxCreate] = useState<{
+    templateId: string | null;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -220,12 +223,22 @@ function Shell() {
   const activeKey = menuKey as ConsoleMenuKey;
   let consoleContent: ReactNode;
   if (activeKey === 'overview') {
-    consoleContent = <OverviewPage onNavigate={navigateConsole} />;
+    consoleContent = (
+      <OverviewPage
+        onNavigate={navigateConsole}
+        onCreateSandbox={(templateId) => {
+          setPendingSandboxCreate({ templateId });
+          navigateConsole('sandboxes');
+        }}
+      />
+    );
   } else if (activeKey === 'sandboxes') {
     consoleContent = (
       <SandboxesConsolePage
         initialViewSandboxId={openSandboxViewId}
+        initialCreate={pendingSandboxCreate}
         onConsumedInitialView={() => setOpenSandboxViewId(null)}
+        onConsumedInitialCreate={() => setPendingSandboxCreate(null)}
         onNavigateTemplates={() => navigateConsole('templates')}
       />
     );

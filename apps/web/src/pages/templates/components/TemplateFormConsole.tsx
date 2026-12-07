@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { App as AntdApp } from 'antd';
+import { ConsoleSelect } from '@/components/console/ConsoleSelect';
 import { parseEnvText } from '@/modules/env-text';
 import {
   CPU_OPTIONS,
@@ -381,46 +382,40 @@ export function TemplateFormConsole({
                 </div>
               </Field>
               <Field label="CPU">
-                <select
-                  className="template-form-console-select"
+                <ConsoleSelect
                   value={form.resources.cpu}
                   disabled={saving}
-                  onChange={(e) =>
+                  options={CPU_OPTIONS.map((cpu) => ({
+                    value: cpu,
+                    label: `${cpu} 核`,
+                  }))}
+                  onChange={(cpu) =>
                     patch({
                       resources: {
                         ...form.resources,
-                        cpu: Number(e.target.value),
+                        cpu,
                       },
                     })
                   }
-                >
-                  {CPU_OPTIONS.map((cpu) => (
-                    <option key={cpu} value={cpu}>
-                      {cpu} 核
-                    </option>
-                  ))}
-                </select>
+                />
               </Field>
               <Field label="内存">
-                <select
-                  className="template-form-console-select"
+                <ConsoleSelect
                   value={form.resources.memoryGi}
                   disabled={saving}
-                  onChange={(e) =>
+                  options={MEMORY_OPTIONS.map((item) => ({
+                    value: item.gi,
+                    label: item.label,
+                  }))}
+                  onChange={(memoryGi) =>
                     patch({
                       resources: {
                         ...form.resources,
-                        memoryGi: Number(e.target.value),
+                        memoryGi,
                       },
                     })
                   }
-                >
-                  {MEMORY_OPTIONS.map((item) => (
-                    <option key={item.gi} value={item.gi}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </Field>
               <Field label="空闲关机">
                 <div className="template-form-console-switch-row">
@@ -487,25 +482,22 @@ export function TemplateFormConsole({
                         patch({ ports });
                       }}
                     />
-                    <select
-                      className="template-form-console-select"
+                    <ConsoleSelect
                       value={port.protocol}
                       disabled={saving}
-                      onChange={(e) => {
+                      options={PORT_PROTOCOLS.map((item) => ({
+                        value: item.value,
+                        label: item.label,
+                      }))}
+                      onChange={(protocol) => {
                         const ports = [...form.ports];
                         ports[index] = {
                           ...ports[index]!,
-                          protocol: e.target.value as typeof port.protocol,
+                          protocol,
                         };
                         patch({ ports });
                       }}
-                    >
-                      {PORT_PROTOCOLS.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          {item.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     <button
                       type="button"
                       role="switch"

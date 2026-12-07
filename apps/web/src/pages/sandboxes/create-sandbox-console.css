@@ -1,0 +1,72 @@
+.sandbox-form-console-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--tfc-line, #1c3340);
+  border-radius: 2px;
+  background: var(--tfc-panel, #0a141a);
+}
+
+.sandbox-form-console-tags:focus-within {
+  border-color: var(--tfc-accent, #3ecfbf);
+}
+
+.sandbox-form-console-tags.is-invalid {
+  border-color: var(--tfc-danger, #e0705a);
+}
+
+.sandbox-form-console-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 2px;
+  background: #1a4a46;
+  color: var(--tfc-accent, #3ecfbf);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.sandbox-form-console-tag button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tfc-muted, #8a9aa4);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sandbox-form-console-tag button:hover {
+  color: var(--tfc-text, #e8f0f3);
+}
+
+.sandbox-form-console-tags input {
+  flex: 1;
+  min-width: 140px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--tfc-text, #e8f0f3);
+  font-size: 13px;
+  outline: none;
+}
+
+.sandbox-form-console-tags input::placeholder {
+  color: var(--tfc-placeholder, #5a6c74);
+}
+
+.sandbox-form-console-loading,
+.sandbox-form-console-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  font-size: 13px;
+  color: var(--tfc-muted, #8a9aa4);
+}
