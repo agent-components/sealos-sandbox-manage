@@ -41,7 +41,7 @@ const sdcRoot = 'flex min-h-full flex-col gap-5 text-console-text';
 const sdcBack =
   'h-9 shrink-0 cursor-pointer rounded-[2px] border border-console-line bg-console-panel px-4 text-[13px] font-medium text-console-text hover:border-console-muted';
 const sdcBtn =
-  'h-9 cursor-pointer rounded-[2px] px-4 text-[13px] font-medium leading-none disabled:cursor-not-allowed disabled:opacity-55';
+  'h-9 cursor-pointer rounded-[2px] px-4 text-[13px] font-medium leading-none disabled:cursor-not-allowed disabled:opacity-[0.55]';
 const sdcBtnGhost = cn(
   sdcBtn,
   'border border-console-line bg-console-panel text-console-text hover:border-console-muted',
@@ -58,7 +58,7 @@ const sdcNavItem = (active: boolean) =>
   cn(
     'relative mx-1 flex h-9 cursor-pointer items-center rounded-[2px] border-0 bg-transparent px-3 text-left text-[13px] text-console-muted hover:text-console-text max-[960px]:m-0',
     active &&
-      'bg-console-panel font-medium text-console-text before:absolute before:top-2 before:left-0 before:h-5 before:w-0.5 before:bg-console-accent before:content-[""] max-[960px]:before:hidden',
+    'bg-console-panel font-medium text-console-text before:absolute before:top-2 before:left-0 before:h-5 before:w-0.5 before:bg-console-accent before:content-[""] max-[960px]:before:hidden',
   );
 const consoleFieldInput = cn(
   'box-border w-full rounded-[2px] border border-console-line bg-console-panel px-3 font-console-mono text-[13px] text-console-text outline-none placeholder:font-console placeholder:text-console-placeholder focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-70',
@@ -72,7 +72,8 @@ const consoleSwitch = (on: boolean) =>
     'relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-xl border-2 border-console-placeholder bg-console-line p-0 transition-[background,border-color] duration-150 ease-in-out after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.45)] after:transition-transform after:duration-150 after:ease-in-out after:content-[""]',
     on && 'border-console-accent bg-console-accent after:translate-x-5',
   );
-const sdcTableHead = 'flex h-9 items-center gap-3 px-3 text-[11px] text-console-muted';
+const sdcTableHead =
+  'grid h-9 items-center gap-3 border-b border-console-line px-3 text-[11px] text-console-muted';
 const sdcTableRow =
   'grid min-h-11 items-center gap-3 border-b border-console-line px-3 text-[13px] text-console-text last:border-b-0';
 const sdcKv = 'flex max-w-[964px] flex-col gap-4';
@@ -83,8 +84,7 @@ const sdcHint = 'text-[11px] text-console-muted';
 const sdcTableWrap = 'flex flex-col overflow-hidden rounded-[2px] border border-console-line';
 const sdcOutputBox =
   'max-h-80 min-h-[140px] overflow-auto rounded-[2px] border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap text-console-accent';
-const sdcPortsEditGrid =
-  'grid-cols-[120px_140px_100px_64px] [&_.console-select-trigger]:h-9 [&_input]:h-9';
+const sdcPortsEditGrid = 'grid-cols-[120px_140px_100px_64px]';
 
 const SECTIONS = [
   { key: 'basic', label: '基本信息' },
@@ -1056,6 +1056,7 @@ export function SandboxDetailConsole({
                     <ConsoleSelect
                       value={port.protocol || 'http'}
                       disabled={actionsDisabled}
+                      triggerClassName="h-9"
                       options={PORT_PROTOCOLS.map((item) => ({
                         value: item.value,
                         label: item.label,
@@ -1105,7 +1106,7 @@ export function SandboxDetailConsole({
               </div>
               <button
                 type="button"
-                className="mt-3 h-9 w-full cursor-pointer rounded-[2px] border border-dashed border-console-line bg-transparent text-[13px] text-console-muted hover:border-console-accent hover:text-console-accent disabled:cursor-not-allowed disabled:opacity-55"
+                className="mt-3 h-9 w-full cursor-pointer rounded-[2px] border border-dashed border-console-line bg-transparent text-[13px] text-console-muted hover:border-console-accent hover:text-console-accent disabled:cursor-not-allowed disabled:opacity-[0.55]"
                 disabled={actionsDisabled}
                 onClick={() => {
                   portsDirtyRef.current = true;

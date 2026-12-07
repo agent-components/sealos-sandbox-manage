@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { trpc } from '@/api/trpc';
 import type { ConsoleMenuKey } from '@/layouts/console';
-import { cn } from '@/lib/cn';
 import { OverviewCallLogPanel } from './components/OverviewCallLogPanel';
 import { OverviewStatCards } from './components/OverviewStatCards';
 import { OverviewTemplatePanel } from './components/OverviewTemplatePanel';

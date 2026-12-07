@@ -96,24 +96,7 @@ export function SandboxLogsModal({ sandboxId, open, onClose }: Props) {
             {hint}
           </Typography.Paragraph>
         ) : null}
-        <pre
-          style={{
-            flex: 1,
-            minHeight: 0,
-            margin: 0,
-            overflow: "auto",
-            padding: 12,
-            borderRadius: 8,
-            border: "1px solid var(--console-line, #314d5e)",
-            background: "var(--console-panel, #152531)",
-            color: "var(--console-text, #f3f8fa)",
-            fontSize: 12,
-            lineHeight: 1.55,
-            fontFamily: "var(--font-mono)",
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word",
-          }}
-        >
+        <pre className="m-0 min-h-0 flex-1 overflow-auto rounded-lg border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.55] break-words whitespace-pre-wrap text-console-text">
           {loading && !logs ? "加载中…" : logs || "（无日志输出）"}
         </pre>
       </div>

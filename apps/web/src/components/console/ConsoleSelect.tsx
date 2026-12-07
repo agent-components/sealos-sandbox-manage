@@ -110,7 +110,7 @@ export function ConsoleSelect<T extends string | number = string>({
         type="button"
         className={cn(
           'flex h-10 w-full cursor-pointer items-center justify-between gap-3 border border-console-line bg-console-panel px-3 text-left font-console-mono text-[13px] text-console-text',
-          'rounded-[2px] box-border hover:not(:disabled):border-console-muted disabled:cursor-not-allowed disabled:opacity-70',
+          'box-border rounded-[2px] enabled:hover:border-console-muted disabled:cursor-not-allowed disabled:opacity-70',
           'focus-visible:border-console-accent focus-visible:outline-none',
           open && 'border-console-accent',
           invalid && 'border-console-danger',

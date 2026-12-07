@@ -17,7 +17,7 @@ function buildPageItems(current: number, totalPages: number) {
 }
 
 const pageBtnClass =
-  'inline-flex h-7 w-7 cursor-pointer items-center justify-center border border-console-line bg-console-panel p-0 font-console-mono text-xs text-console-muted rounded-[2px] hover:not(:disabled):border-[rgba(62,207,191,0.45)] hover:not(:disabled):text-console-text disabled:cursor-not-allowed disabled:opacity-[0.45]';
+  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[2px] border border-console-line bg-console-panel p-0 font-console-mono text-xs text-console-muted enabled:hover:border-[rgba(62,207,191,0.45)] enabled:hover:text-console-text disabled:cursor-not-allowed disabled:opacity-[0.45]';
 
 export function SandboxesConsolePagination({
   current,
@@ -61,7 +61,7 @@ export function SandboxesConsolePagination({
               className={cn(
                 pageBtnClass,
                 item === current &&
-                  'border-console-accent bg-console-accent-muted text-console-accent',
+                'border-console-accent bg-console-accent-muted text-console-accent',
               )}
               onClick={() => onChange(item)}
             >
