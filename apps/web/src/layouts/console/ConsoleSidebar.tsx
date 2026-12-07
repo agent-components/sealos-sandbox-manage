@@ -49,7 +49,7 @@ export function ConsoleSidebar({
               key={item.key}
               type="button"
               className={cn(
-                'relative flex h-9 w-full cursor-pointer items-center gap-3 border border-transparent bg-transparent px-3 text-left text-[13px] leading-none text-console-muted transition-[color,background-color,border-color] duration-150 ease-out',
+                'relative flex h-9 w-full cursor-pointer items-center gap-3 rounded-[2px] border border-transparent bg-transparent px-3 text-left text-[13px] leading-none text-console-muted transition-[color,background-color,border-color] duration-150 ease-out',
                 'hover:border-[rgba(49,77,94,0.85)] hover:bg-[rgba(21,37,49,0.9)] hover:text-console-text',
                 active &&
                   'border-console-line bg-console-panel font-medium text-console-text before:absolute before:top-2 before:-left-px before:h-5 before:w-0.5 before:bg-console-accent before:shadow-[0_0_10px_rgba(69,214,197,0.4)] before:content-[""]',

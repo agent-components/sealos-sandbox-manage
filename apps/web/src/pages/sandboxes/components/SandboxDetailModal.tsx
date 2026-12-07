@@ -754,7 +754,10 @@ export function SandboxDetailModal({
                               />
                             ) : null}
                           </div>
-                          <pre className="sandbox-shell-block" style={{ margin: 0, maxHeight: 240 }}>
+                          <pre
+                            className="max-h-[360px] overflow-auto [overflow-wrap:anywhere] break-words rounded-lg bg-[#1e1e1e] px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#d4d4d4]"
+                            style={{ margin: 0, maxHeight: 240 }}
+                          >
                             {item.value || "（空）"}
                           </pre>
                         </div>
@@ -770,7 +773,7 @@ export function SandboxDetailModal({
               children: (
                 <DetailPane error={error}>
                   <Form
-                    className="template-drawer-panel is-wide sandbox-resource-form"
+                    className="box-border max-w-none p-0 [&>.ant-btn]:mt-3 [&>.ant-typography+.ant-btn]:mt-3 [&_.ant-form-item-control-input+.ant-form-item-extra]:mt-1 [&_.ant-form-item-control-input]:min-h-8 [&_.ant-form-item-extra]:mt-1 [&_.ant-form-item-extra]:text-xs [&_.ant-form-item-label>label]:h-8 [&_.ant-form-item-label>label]:leading-8 [&_.ant-form-item-label>label]:font-medium [&_.ant-form-item-label]:p-0! [&_.ant-form-item:last-child]:mb-0 [&_.ant-form-item]:mb-[18px] [&_.resource-config-form-item_.ant-form-item-control-input]:min-h-auto [&_.resource-config-form-item.ant-row]:items-start [&_.resource-config]:mt-1"
                     layout="horizontal"
                     disabled={busy !== null}
                     labelCol={{ flex: "96px" }}

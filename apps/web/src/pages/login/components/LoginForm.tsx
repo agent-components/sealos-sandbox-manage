@@ -179,7 +179,7 @@ export function LoginForm({ error, pending, succeeded, onSubmit }: LoginFormProp
       <label className="mt-5 flex w-fit cursor-pointer items-center gap-2 text-[13px] leading-4 text-console-text select-none">
         <input
           type="checkbox"
-          className="grid size-4 shrink-0 cursor-pointer appearance-none place-items-center rounded-[2px] border-2 border-login-check bg-console-elevated checked:border-console-accent checked:bg-console-accent checked:after:mt-[-1px] checked:after:h-1 checked:after:w-2 checked:after:rotate-[-45deg] checked:after:border-b-[1.5px] checked:after:border-l-[1.5px] checked:after:border-console-bg checked:after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent"
+          className="m-0 grid size-4 shrink-0 cursor-pointer appearance-none place-items-center rounded-[2px] border-2 border-login-check bg-console-elevated checked:border-console-accent checked:bg-console-accent checked:after:mt-[-1px] checked:after:h-1 checked:after:w-2 checked:after:rotate-[-45deg] checked:after:border-b-[1.5px] checked:after:border-l-[1.5px] checked:after:border-console-bg checked:after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent"
           checked={remember}
           disabled={locked}
           onChange={(event) => setRemember(event.target.checked)}

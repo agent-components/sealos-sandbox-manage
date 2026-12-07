@@ -2,7 +2,173 @@ import { useCallback, useEffect, useState } from "react";
 import { App, Modal } from "antd";
 import { trpc } from "@/api/trpc";
 import type { BillingPrices, RegionAdmin } from "@/modules/api/types";
-import "./system-settings-modal.css";
+import { cn } from "@/lib/cn";
+
+const settingsModalClass = cn(
+  "font-console",
+  "[&_.ant-modal-container]:border",
+  "[&_.ant-modal-container]:border-console-line",
+  "[&_.ant-modal-container]:bg-console-bg",
+  "[&_.ant-modal-container]:rounded-[2px]",
+  "[&_.ant-modal-container]:px-6",
+  "[&_.ant-modal-container]:py-[22px]",
+  "[&_.ant-modal-container]:pb-5",
+  "[&_.ant-modal-container]:text-console-text",
+  "[&_.ant-modal-container]:shadow-[0_16px_40px_rgba(0,0,0,0.45)]",
+  "[&_.ant-modal-body]:text-console-text",
+  "[&_.ant-modal-close]:end-4",
+  "[&_.ant-modal-close]:top-4",
+  "[&_.ant-modal-close]:text-console-muted",
+  "[&_.ant-modal-close]:hover:bg-transparent",
+  "[&_.ant-modal-close]:hover:text-console-text",
+  "[&_.ant-modal-header]:mb-[18px]",
+  "[&_.ant-modal-header]:bg-transparent",
+  "[&_.ant-modal-title]:text-base",
+  "[&_.ant-modal-title]:font-semibold",
+  "[&_.ant-modal-title]:leading-[1.3]",
+  "[&_.ant-modal-title]:text-console-text",
+);
+
+const settingsTabs =
+  "mb-[18px] -mt-1.5 flex gap-1 border-b border-console-line";
+
+function settingsTab(active: boolean) {
+  return cn(
+    "relative -mb-px h-9 cursor-pointer border-0 bg-transparent px-1 font-inherit text-[13px] text-console-muted outline-none hover:text-console-text [&+&]:ml-[18px]",
+    active &&
+      "font-semibold text-console-text after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-console-accent after:content-['']",
+  );
+}
+
+const settingsDesc =
+  "mb-[18px] text-[13px] leading-[1.65] text-console-muted";
+
+const settingsLogs = "max-w-[520px]";
+
+const settingsEmpty = "my-2 mb-1 text-[13px] text-console-muted";
+
+const settingsTable =
+  "overflow-hidden rounded-[2px] border border-console-line";
+
+const settingsThead = cn(
+  "grid h-8 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_148px] items-center gap-3 px-4 text-[11px] text-console-muted",
+  "[&_.is-end]:justify-self-end",
+);
+
+const settingsRow =
+  "grid min-h-14 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_148px] items-center gap-3 border-b border-console-line px-4 last:border-b-0 hover:bg-console-panel";
+
+const settingsRegion = "flex min-w-0 flex-col gap-1";
+
+const settingsRegionName =
+  "flex min-w-0 items-center gap-2 text-[13px] font-semibold text-console-text";
+
+const settingsRegionId =
+  "font-console-mono text-[11px] text-console-muted";
+
+const settingsMono = "font-console-mono text-xs text-console-muted";
+
+const settingsTime = "font-console-mono text-xs text-console-muted";
+
+const settingsTag =
+  "inline-flex h-5 items-center whitespace-nowrap rounded-[2px] border border-console-accent px-1.5 text-[11px] font-medium leading-none text-console-accent";
+
+const settingsStatus =
+  "inline-flex h-5 items-center whitespace-nowrap rounded-[2px] border border-console-line px-1.5 text-[11px] font-medium leading-none text-console-muted";
+
+function settingsStatusOn(configured: boolean) {
+  return cn(
+    settingsStatus,
+    configured && "border-console-accent text-console-accent",
+  );
+}
+
+const settingsActions = "flex items-center justify-self-end gap-3";
+
+const settingsLink =
+  "cursor-pointer border-0 bg-transparent p-0 font-inherit text-xs text-console-accent outline-none hover:enabled:brightness-105 disabled:cursor-not-allowed disabled:text-console-placeholder disabled:brightness-100";
+
+const settingsLinkDanger = "text-console-danger";
+
+const settingsBack = cn(
+  settingsLink,
+  "self-start text-[13px]",
+);
+
+const settingsForm = "flex flex-col gap-4";
+
+const settingsEditTitle =
+  "mb-2 text-[15px] font-semibold leading-[1.3] text-console-text";
+
+const settingsSwitchRow =
+  "mb-[18px] flex items-center justify-between gap-4 text-sm font-medium leading-snug text-console-text";
+
+function settingsSwitch(on: boolean) {
+  return cn(
+    "relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-xl border-2 border-console-placeholder bg-console-line p-0 outline-none transition-[background,border-color] duration-150 ease-in-out after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.45)] after:transition-transform after:duration-150 after:ease-in-out after:content-[''] disabled:cursor-not-allowed disabled:opacity-[0.55]",
+    on &&
+      "border-console-accent bg-console-accent after:translate-x-5",
+  );
+}
+
+const settingsField = "flex flex-col gap-2";
+
+const settingsLabel =
+  "text-[13px] font-medium leading-snug text-console-muted";
+
+const settingsRequired = "text-console-danger";
+
+function settingsInputWrap(invalid: boolean) {
+  return cn(
+    "flex h-10 items-center gap-3 rounded-[2px] border border-console-line bg-console-bg px-3 focus-within:border-console-accent has-[input:disabled]:opacity-[0.55]",
+    invalid && "border-console-danger [&_input::placeholder]:text-console-danger",
+  );
+}
+
+const settingsInputInner =
+  "h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-inherit text-sm text-console-text outline-none placeholder:text-console-placeholder disabled:cursor-not-allowed";
+
+function settingsTextarea(invalid: boolean) {
+  return cn(
+    "box-border min-h-[168px] w-full resize-y rounded-[2px] border border-console-line bg-console-bg px-3 py-2.5 font-console-mono text-xs leading-[1.55] text-console-text outline-none focus:border-console-accent disabled:cursor-not-allowed disabled:opacity-[0.55] placeholder:text-console-placeholder",
+    invalid && "border-console-danger placeholder:text-console-danger",
+  );
+}
+
+const settingsSuffix = "shrink-0 text-sm text-console-text";
+
+const settingsPriceGrid = "grid grid-cols-2 gap-x-4 gap-y-3.5";
+
+const settingsError = "m-0 text-[13px] leading-normal text-console-danger";
+
+const settingsHint = "m-0 text-[13px] leading-normal text-console-muted";
+
+const settingsHintInvalid = "text-console-danger";
+
+function settingsFooter(tight?: boolean) {
+  return cn(
+    "mt-7 flex justify-end gap-2.5",
+    tight && "mt-1",
+  );
+}
+
+const settingsBtn =
+  "h-8 cursor-pointer rounded-[2px] px-4 font-inherit text-[13px] leading-none outline-none disabled:cursor-not-allowed disabled:opacity-[0.55]";
+
+const settingsBtnGhost = cn(
+  settingsBtn,
+  "border border-console-line bg-transparent font-medium text-console-text hover:enabled:border-console-muted",
+);
+
+const settingsBtnPrimary = cn(
+  settingsBtn,
+  "border-0 bg-console-accent font-semibold text-console-bg hover:enabled:brightness-105",
+);
+
+const settingsBtnDanger = cn(
+  settingsBtn,
+  "border-0 bg-console-danger font-semibold text-[#1a1010] hover:enabled:brightness-105",
+);
 
 const MAX_RETENTION_DAYS = 3650;
 
@@ -43,27 +209,6 @@ function formatTime(value: string | null) {
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleString("zh-CN", { hour12: false });
 }
-
-const modalStyles = {
-  container: {
-    background: "var(--console-bg, #0d1822)",
-    border: "1px solid var(--console-line, #314d5e)",
-    borderRadius: 2,
-    boxShadow: "0 16px 40px rgba(0, 0, 0, 0.45)",
-    padding: "22px 24px 20px",
-    color: "var(--console-text, #f3f8fa)",
-  },
-  header: {
-    background: "transparent",
-    marginBottom: 18,
-  },
-  title: {
-    color: "var(--console-text, #f3f8fa)",
-  },
-  body: {
-    color: "var(--console-text, #f3f8fa)",
-  },
-};
 
 export function SystemSettingsModal({
   open,

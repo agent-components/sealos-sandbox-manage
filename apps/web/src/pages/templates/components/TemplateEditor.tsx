@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import {
   App,
   Button,
@@ -168,6 +169,15 @@ function toPayload(form: FormState) {
   };
 }
 
+const templateDrawerPanelClass =
+  "box-border max-w-[560px] px-6 pt-5 pb-6 [&>.ant-btn]:mt-3 [&>.ant-typography+.ant-btn]:mt-3 [&_.ant-form-item-control-input+.ant-form-item-extra]:mt-1 [&_.ant-form-item-control-input]:min-h-8 [&_.ant-form-item-extra]:mt-1 [&_.ant-form-item-extra]:text-xs [&_.ant-form-item-label>label]:h-8 [&_.ant-form-item-label>label]:leading-8 [&_.ant-form-item-label>label]:font-medium [&_.ant-form-item-label]:p-0! [&_.ant-form-item:last-child]:mb-0 [&_.ant-form-item]:mb-[18px] [&_.resource-config-form-item_.ant-form-item-control-input]:min-h-auto [&_.resource-config-form-item.ant-row]:items-start [&_.resource-config]:mt-1";
+
+const templateDrawerEditTableClass =
+  "overflow-hidden rounded-lg border border-[#f0f0f0] [&+_.ant-btn]:mt-3 [&_.ant-table-placeholder_.ant-table-cell]:px-3 [&_.ant-table-placeholder_.ant-table-cell]:py-6 [&_.ant-table-tbody>tr>td]:px-3 [&_.ant-table-tbody>tr>td]:py-2.5 [&_.ant-table-tbody>tr>td]:align-middle [&_.ant-table-thead>tr>th]:bg-[#fafafa] [&_.ant-table-thead>tr>th]:px-3 [&_.ant-table-thead>tr>th]:py-2.5 [&_.ant-table-thead>tr>th]:text-xs [&_.ant-table-thead>tr>th]:font-medium [&_.ant-table-thead>tr>th]:text-[#595959] [&_.ant-table]:m-0";
+
+const replicaStepperClass =
+  "w-[148px] [&_.ant-btn]:w-9 [&_.ant-btn]:px-0 [&_.ant-input-number-input]:text-center [&_.ant-input-number]:w-auto [&_.ant-input-number]:flex-1";
+
 function focusTemplateTab(key: string) {
   document
     .querySelector<HTMLElement>(
@@ -194,11 +204,7 @@ function TemplateForm({
       labelAlign="right"
       colon={false}
     >
-      <div
-        className={
-          wide ? "template-drawer-panel is-wide" : "template-drawer-panel"
-        }
-      >
+      <div className={cn(templateDrawerPanelClass, wide && "max-w-none")}>
         {children}
       </div>
     </Form>
@@ -440,7 +446,7 @@ export function TemplateEditor({
           children: (
             <TemplateForm saving={saving} wide>
               <Form.Item label="实例数">
-                <Space.Compact className="replica-stepper">
+                <Space.Compact className={replicaStepperClass}>
                   <Button
                     icon={<MinusOutlined />}
                     disabled={saving || form.replicas <= 1}
@@ -507,7 +513,7 @@ export function TemplateEditor({
           children: (
             <TemplateForm saving={saving} wide>
               <Table
-                className="template-drawer-edit-table"
+                className={templateDrawerEditTableClass}
                 size="small"
                 pagination={false}
                 rowKey="key"
@@ -641,7 +647,7 @@ export function TemplateEditor({
           children: (
             <TemplateForm saving={saving} wide>
               <Table
-                className="template-drawer-edit-table"
+                className={templateDrawerEditTableClass}
                 size="small"
                 pagination={false}
                 rowKey="key"
