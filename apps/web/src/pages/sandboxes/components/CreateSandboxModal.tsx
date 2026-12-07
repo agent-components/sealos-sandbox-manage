@@ -84,7 +84,7 @@ export function CreateSandboxModal({
           return;
         }
         if (regionRes.list.length === 0) {
-          message.error("尚未配置 Sealos 区域，请联系管理员在「集群设置」中填写");
+          message.error("尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写");
           onClose();
           return;
         }

@@ -73,6 +73,7 @@ export type ListSandboxesQuery = {
   keyword?: string;
   templateId?: string;
   state?: string;
+  name?: string;
   current?: number;
   pageSize?: number | null;
   sort?: "lastActivityAt";
@@ -115,9 +116,15 @@ export async function listSandboxes(
   const templates = await listTemplates(username);
   const templateById = new Map(templates.map((item) => [item.id, item]));
 
-  const sandboxes = records.map((record) =>
+  const nameQuery = query.name?.trim().toLowerCase();
+  let sandboxes = records.map((record) =>
     sandboxFromRecord(record, templateById.get(record.templateId))
   );
+  if (nameQuery) {
+    sandboxes = sandboxes.filter((item) =>
+      (item.name || item.id).toLowerCase().includes(nameQuery)
+    );
+  }
 
   if (
     query.sort === "lastActivityAt" &&

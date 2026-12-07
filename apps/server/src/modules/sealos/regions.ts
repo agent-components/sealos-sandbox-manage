@@ -123,7 +123,7 @@ export async function listRegionsAdmin(): Promise<RegionAdminView[]> {
   return REGION_CATALOG.map((entry) => {
     const row = byId.get(entry.id);
     const configured = Boolean(
-      row?.enabled && row.kubeconfig.trim() && row.launchpadBase.trim(),
+      row?.enabled && row.kubeconfig.trim() && row.launchpadBase.trim()
     );
     return {
       id: entry.id,
@@ -165,8 +165,8 @@ export async function getDefaultRegion(): Promise<RegionCredentials> {
     configured.find((r) => r.isDefault) ?? configured[0] ?? null;
   if (preferred) return preferred;
   throw new SealosApiError(
-    "尚未配置任何 Sealos 区域，请在「集群设置」中填写凭证",
-    400,
+    "尚未配置任何 Sealos 区域，请在「系统设置」中填写凭证",
+    400
   );
 }
 
@@ -178,7 +178,7 @@ export async function listConfiguredRegions(): Promise<RegionCredentials[]> {
 }
 
 export async function resolveRegionForSandbox(
-  sandboxId: string,
+  sandboxId: string
 ): Promise<RegionCredentials> {
   const record = await prisma.sandboxRecord.findUnique({
     where: { sandboxId },
@@ -198,7 +198,7 @@ export async function upsertRegionConfig(
     launchpadBase: string;
     kubeconfig?: string | null;
     prices?: Partial<BillingPrices> | null;
-  },
+  }
 ): Promise<RegionAdminView> {
   if (!isRegionId(id)) {
     throw new SealosApiError(`未知区域：${id}`, 400);
@@ -227,7 +227,7 @@ export async function upsertRegionConfig(
             storage: existing.priceStorage,
             port: existing.pricePort,
           }
-        : undefined),
+        : undefined)
   );
 
   const anyDefault = await prisma.sealosRegion.findFirst({
@@ -290,7 +290,7 @@ export async function clearRegionConfig(id: string): Promise<RegionAdminView> {
   if (sandboxCount > 0) {
     throw new SealosApiError(
       `区域「${regionName(id)}」仍有 ${sandboxCount} 个沙箱，无法清空凭证`,
-      409,
+      409
     );
   }
 
@@ -298,7 +298,10 @@ export async function clearRegionConfig(id: string): Promise<RegionAdminView> {
     where: { enabled: true, NOT: { kubeconfig: "" } },
   });
   if (existing.isDefault && configuredCount <= 1) {
-    throw new SealosApiError("不能清空唯一的默认区域，请先配置并指定其他默认区域", 409);
+    throw new SealosApiError(
+      "不能清空唯一的默认区域，请先配置并指定其他默认区域",
+      409
+    );
   }
 
   await prisma.$transaction(async (tx) => {
@@ -342,7 +345,7 @@ export async function setDefaultRegion(id: string): Promise<RegionAdminView> {
   if (!row || !row.enabled || !row.kubeconfig.trim()) {
     throw new SealosApiError(
       `区域「${regionName(id)}」尚未配置凭证，无法设为默认`,
-      400,
+      400
     );
   }
 
@@ -361,4 +364,3 @@ export async function setDefaultRegion(id: string): Promise<RegionAdminView> {
   const list = await listRegionsAdmin();
   return list.find((r) => r.id === id)!;
 }
-

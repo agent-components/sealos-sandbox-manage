@@ -5,11 +5,13 @@ export function ConsoleTagInput({
   value,
   disabled,
   invalid,
+  placeholder = '输入后回车，可添加多个',
   onChange,
 }: {
   value: string[];
   disabled?: boolean;
   invalid?: boolean;
+  placeholder?: string;
   onChange: (next: string[]) => void;
 }) {
   const [draft, setDraft] = useState('');
@@ -57,7 +59,7 @@ export function ConsoleTagInput({
       <input
         value={draft}
         disabled={disabled}
-        placeholder={value.length ? '继续添加' : '输入后回车，可添加多个'}
+        placeholder={value.length ? '继续添加' : placeholder}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={onKeyDown}
         onBlur={() => commit(draft)}

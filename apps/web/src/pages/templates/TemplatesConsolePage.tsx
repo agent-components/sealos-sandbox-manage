@@ -107,6 +107,7 @@ export function TemplatesConsolePage() {
           <span>显示名称</span>
           <span>模板 ID</span>
           <span>镜像名</span>
+          <span className="templates-console-col-count">沙箱数</span>
           <span className="templates-console-col-time">更新时间</span>
           <span className="templates-console-col-actions">操作</span>
         </div>
@@ -130,6 +131,9 @@ export function TemplatesConsolePage() {
                 </span>
                 <span className="templates-console-image" title={item.image}>
                   {item.image}
+                </span>
+                <span className="templates-console-count templates-console-col-count">
+                  {item.sandboxCount ?? 0}
                 </span>
                 <span className="templates-console-time templates-console-col-time">
                   {formatUpdatedAt(item.updatedAt)}

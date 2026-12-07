@@ -13,7 +13,6 @@ import {
 } from '@/layouts/console';
 import { getAppMode } from '@/modules/runtime/embed';
 import { useLogin } from '@/modules/auth/useLogin';
-import { ClusterSettingsModal } from './components/ClusterSettingsModal';
 import { McpConnectModal } from './components/McpConnectModal';
 import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { EmbeddedBlockedPage } from '@/pages/login/EmbeddedBlockedPage';
@@ -60,7 +59,6 @@ function Shell() {
       ? embeddedMenuKeyFromPath(window.location.pathname)
       : consoleMenuKeyFromPath(window.location.pathname);
   });
-  const [clusterOpen, setClusterOpen] = useState(false);
   const [systemOpen, setSystemOpen] = useState(false);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [mcpEnabled, setMcpEnabled] = useState(false);
@@ -133,15 +131,8 @@ function Shell() {
         onClick: () => navigateConsole('billing'),
       },
     ];
-    if (session?.role === 'ADMIN') {
-      items.unshift({
-        key: 'cluster-settings',
-        label: '集群设置',
-        onClick: () => setClusterOpen(true),
-      });
-    }
     return items;
-  }, [mcpEnabled, navigateConsole, session?.role]);
+  }, [mcpEnabled, navigateConsole]);
 
   if (!ready) {
     return null;
@@ -167,10 +158,7 @@ function Shell() {
     <>
       <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
       {session.role === 'ADMIN' ? (
-        <>
-          <ClusterSettingsModal open={clusterOpen} onClose={() => setClusterOpen(false)} />
-          <SystemSettingsModal open={systemOpen} onClose={() => setSystemOpen(false)} />
-        </>
+        <SystemSettingsModal open={systemOpen} onClose={() => setSystemOpen(false)} />
       ) : null}
     </>
   );

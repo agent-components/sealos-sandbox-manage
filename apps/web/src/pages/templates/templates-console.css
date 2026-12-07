@@ -73,7 +73,7 @@
 .templates-console-thead,
 .templates-console-row {
   display: grid;
-  grid-template-columns: minmax(160px, 220px) minmax(160px, 200px) minmax(180px, 1fr) 160px 72px;
+  grid-template-columns: minmax(140px, 200px) minmax(140px, 180px) minmax(160px, 1fr) 72px 148px 72px;
   align-items: center;
   gap: 12px;
   padding: 0 16px;
@@ -123,6 +123,12 @@
   white-space: nowrap;
 }
 
+.templates-console-count {
+  font-family: var(--tpl-mono);
+  font-size: 13px;
+  color: var(--tpl-text);
+}
+
 .templates-console-edit {
   padding: 0;
   border: 0;
@@ -155,7 +161,7 @@
 
   .templates-console-thead,
   .templates-console-row {
-    grid-template-columns: minmax(140px, 1fr) minmax(140px, 0.9fr) minmax(160px, 1.1fr) 72px;
+    grid-template-columns: minmax(120px, 1fr) minmax(120px, 0.8fr) minmax(140px, 1fr) 64px 72px;
   }
 
   .templates-console-col-time {

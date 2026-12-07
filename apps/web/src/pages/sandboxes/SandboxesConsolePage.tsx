@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trpc } from '@/api/trpc';
-import type { Sandbox } from '@/modules/sandbox/schema';
+import { ConsoleSelect } from '@/components/console/ConsoleSelect';
+import { ConsoleTagInput } from '@/components/console/ConsoleTagInput';
+import type { Sandbox, SandboxState } from '@/modules/sandbox/schema';
 import { CreateSandboxConsole } from './components/CreateSandboxConsole';
 import { SandboxDetailConsole } from './components/SandboxDetailConsole';
 import { SandboxesConsolePagination } from './components/SandboxesConsolePagination';
@@ -10,6 +12,15 @@ import './sandboxes-console.css';
 const PAGE_SIZE = 10;
 const REFRESH_MS = 5000;
 const BANNER_MS = 8000;
+const NAME_SEARCH_MS = 300;
+
+const STATE_OPTIONS: Array<{ value: '' | SandboxState; label: string }> = [
+  { value: '', label: '全部状态' },
+  { value: 'running', label: '运行中' },
+  { value: 'stopped', label: '已停止' },
+  { value: 'error', label: '异常' },
+  { value: 'starting', label: '创建中' },
+];
 
 function formatCreatedAt(value?: string) {
   if (!value) return '—';
@@ -40,7 +51,12 @@ export function SandboxesConsolePage({
   const [current, setCurrent] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [templateNames, setTemplateNames] = useState<Record<string, string>>({});
+  const [templates, setTemplates] = useState<Array<{ id: string; name: string }>>([]);
+  const [templateId, setTemplateId] = useState('');
+  const [filterTags, setFilterTags] = useState<string[]>([]);
+  const [stateFilter, setStateFilter] = useState<'' | SandboxState>('');
+  const [nameInput, setNameInput] = useState('');
+  const [nameKeyword, setNameKeyword] = useState('');
   const [mode, setMode] = useState<'list' | 'create' | 'detail'>('list');
   const [createTemplateId, setCreateTemplateId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -57,16 +73,21 @@ export function SandboxesConsolePage({
         trpc.sandboxes.list.query({
           current,
           pageSize: PAGE_SIZE,
+          ...(templateId ? { templateId } : {}),
+          ...(filterTags.length > 0 ? { tag: filterTags } : {}),
+          ...(stateFilter ? { state: stateFilter } : {}),
+          ...(nameKeyword ? { name: nameKeyword } : {}),
         }),
         trpc.templates.list.query(),
       ]);
       setList(sandboxesRes.list);
       setTotal(sandboxesRes.total);
-      const names: Record<string, string> = {};
-      for (const item of templatesRes.list) {
-        names[item.id] = item.name;
-      }
-      setTemplateNames(names);
+      setTemplates(
+        templatesRes.list.map((item) => ({
+          id: item.id,
+          name: item.name || item.id,
+        })),
+      );
     } catch (caught) {
       if (!opts?.silent) {
         setError(caught instanceof Error ? caught.message : '加载沙箱失败');
@@ -76,7 +97,17 @@ export function SandboxesConsolePage({
     } finally {
       if (!opts?.silent) setLoading(false);
     }
-  }, [current]);
+  }, [current, filterTags, nameKeyword, stateFilter, templateId]);
+
+  useEffect(() => {
+    const next = nameInput.trim();
+    if (next === nameKeyword) return;
+    const timer = window.setTimeout(() => {
+      setNameKeyword(next);
+      setCurrent(1);
+    }, NAME_SEARCH_MS);
+    return () => window.clearTimeout(timer);
+  }, [nameInput, nameKeyword]);
 
   useEffect(() => {
     void load();
@@ -116,6 +147,22 @@ export function SandboxesConsolePage({
   }, [current, totalPages]);
 
   const rows = useMemo(() => list, [list]);
+  const filtering =
+    Boolean(templateId) ||
+    filterTags.length > 0 ||
+    Boolean(stateFilter) ||
+    Boolean(nameKeyword);
+  const templateNames = useMemo(
+    () => Object.fromEntries(templates.map((item) => [item.id, item.name])),
+    [templates],
+  );
+  const templateOptions = useMemo(
+    () => [
+      { value: '', label: '全部模板' },
+      ...templates.map((item) => ({ value: item.id, label: item.name })),
+    ],
+    [templates],
+  );
 
   function openCreate(templateId?: string | null) {
     setCreateTemplateId(templateId ?? null);
@@ -199,13 +246,61 @@ export function SandboxesConsolePage({
         </div>
       ) : null}
 
+      <div className="sandboxes-console-filters">
+        <label className="sandboxes-console-filter sandboxes-console-filter-name">
+          <span>名称</span>
+          <input
+            className="sandboxes-console-search"
+            value={nameInput}
+            placeholder="搜索名称"
+            onChange={(event) => setNameInput(event.target.value)}
+          />
+        </label>
+        <label className="sandboxes-console-filter sandboxes-console-filter-state">
+          <span>状态</span>
+          <ConsoleSelect
+            value={stateFilter}
+            options={STATE_OPTIONS}
+            placeholder="全部状态"
+            onChange={(value) => {
+              setStateFilter(value);
+              setCurrent(1);
+            }}
+          />
+        </label>
+        <label className="sandboxes-console-filter sandboxes-console-filter-template">
+          <span>模板</span>
+          <ConsoleSelect
+            value={templateId}
+            options={templateOptions}
+            placeholder="全部模板"
+            onChange={(value) => {
+              setTemplateId(value);
+              setCurrent(1);
+            }}
+          />
+        </label>
+        <label className="sandboxes-console-filter sandboxes-console-filter-tags">
+          <span>标签</span>
+          <ConsoleTagInput
+            value={filterTags}
+            placeholder="输入标签后回车"
+            onChange={(next) => {
+              setFilterTags(next);
+              setCurrent(1);
+            }}
+          />
+        </label>
+      </div>
+
       <section className="sandboxes-console-table" aria-label="沙箱列表">
         <div className="sandboxes-console-thead">
           <span>名称</span>
           <span>状态</span>
           <span>标签</span>
           <span>模板</span>
-          <span className="sandboxes-console-col-time">创建时间</span>
+          <span className="sandboxes-console-col-created">创建时间</span>
+          <span className="sandboxes-console-col-active">上次活跃</span>
           <span className="sandboxes-console-col-actions">操作</span>
         </div>
 
@@ -214,7 +309,9 @@ export function SandboxesConsolePage({
         ) : error && rows.length === 0 ? (
           <div className="sandboxes-console-empty">{error}</div>
         ) : rows.length === 0 ? (
-          <div className="sandboxes-console-empty">暂无沙箱，点击右上角创建。</div>
+          <div className="sandboxes-console-empty">
+            {filtering ? '没有符合筛选条件的沙箱。' : '暂无沙箱，点击右上角创建。'}
+          </div>
         ) : (
           rows.map((item) => {
             const title = item.name?.trim() || item.id;
@@ -248,8 +345,11 @@ export function SandboxesConsolePage({
                     {templateId || '—'}
                   </span>
                 </div>
-                <div className="sandboxes-console-time sandboxes-console-col-time">
+                <div className="sandboxes-console-time sandboxes-console-col-created">
                   {formatCreatedAt(item.createdAt)}
+                </div>
+                <div className="sandboxes-console-time sandboxes-console-col-active">
+                  {formatCreatedAt(item.lastActivityAt)}
                 </div>
                 <div className="sandboxes-console-col-actions">
                   <button

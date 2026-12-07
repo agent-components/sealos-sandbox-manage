@@ -35,11 +35,210 @@
   color: var(--console-text, #f3f8fa);
 }
 
+.system-settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin: -6px 0 18px;
+  border-bottom: 1px solid var(--console-line, #314d5e);
+}
+
+.system-settings-tab {
+  position: relative;
+  height: 36px;
+  margin-bottom: -1px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--console-muted, #a9b8c1);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.system-settings-tab + .system-settings-tab {
+  margin-left: 18px;
+}
+
+.system-settings-tab:hover {
+  color: var(--console-text, #f3f8fa);
+}
+
+.system-settings-tab.is-active {
+  color: var(--console-text, #f3f8fa);
+  font-weight: 600;
+}
+
+.system-settings-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--console-accent, #45d6c5);
+}
+
 .system-settings-desc {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   color: var(--console-muted, #a9b8c1);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.system-settings-logs {
+  max-width: 520px;
+}
+
+.system-settings-empty {
+  margin: 8px 0 4px;
+  color: var(--console-muted, #a9b8c1);
+  font-size: 13px;
+}
+
+.system-settings-table {
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.system-settings-thead,
+.system-settings-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.5fr) 84px 100px 156px 148px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.system-settings-thead {
+  height: 32px;
+  border-bottom: 1px solid var(--console-line, #314d5e);
+  color: var(--console-muted, #a9b8c1);
+  font-size: 11px;
+}
+
+.system-settings-thead .is-end,
+.system-settings-actions {
+  justify-self: end;
+}
+
+.system-settings-row {
+  min-height: 56px;
+  border-bottom: 1px solid var(--console-line, #314d5e);
+}
+
+.system-settings-row:last-child {
+  border-bottom: 0;
+}
+
+.system-settings-row:hover {
+  background: var(--console-panel, #152531);
+}
+
+.system-settings-region {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.system-settings-region-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--console-text, #f3f8fa);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.system-settings-region-id,
+.system-settings-mono,
+.system-settings-time {
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--console-muted, #a9b8c1);
+}
+
+.system-settings-region-id {
+  font-size: 11px;
+}
+
+.system-settings-tag,
+.system-settings-status {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  color: var(--console-muted, #a9b8c1);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.system-settings-tag,
+.system-settings-status.is-on {
+  border-color: var(--console-accent, #45d6c5);
+  color: var(--console-accent, #45d6c5);
+}
+
+.system-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.system-settings-link,
+.system-settings-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--console-accent, #45d6c5);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.system-settings-link:hover:not(:disabled),
+.system-settings-back:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.system-settings-link:disabled,
+.system-settings-back:disabled {
+  color: var(--console-placeholder, #7d909b);
+  cursor: not-allowed;
+  filter: none;
+}
+
+.system-settings-link.is-danger:not(:disabled) {
+  color: var(--console-danger, #e8836f);
+}
+
+.system-settings-back {
+  align-self: flex-start;
+  font-size: 13px;
+}
+
+.system-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.system-settings-edit-title {
+  margin: 0 0 8px;
+  color: var(--console-text, #f3f8fa);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.system-settings-form .system-settings-desc {
+  margin-bottom: 0;
 }
 
 .system-settings-switch-row {
@@ -110,6 +309,10 @@
   line-height: 1.4;
 }
 
+.system-settings-label .is-required {
+  color: var(--console-danger, #e8836f);
+}
+
 .system-settings-input {
   display: flex;
   align-items: center;
@@ -121,7 +324,13 @@
   background: var(--console-bg, #0d1822);
 }
 
-.system-settings-input.is-invalid {
+.system-settings-input:focus-within,
+.system-settings-textarea:focus {
+  border-color: var(--console-accent, #45d6c5);
+}
+
+.system-settings-input.is-invalid,
+.system-settings-textarea.is-invalid {
   border-color: var(--console-danger, #e8836f);
 }
 
@@ -138,26 +347,52 @@
   outline: none;
 }
 
-.system-settings-input input::placeholder {
+.system-settings-input input::placeholder,
+.system-settings-textarea::placeholder {
   color: var(--console-placeholder, #7d909b);
 }
 
-.system-settings-input.is-invalid input::placeholder {
+.system-settings-input.is-invalid input::placeholder,
+.system-settings-textarea.is-invalid::placeholder {
   color: var(--console-danger, #e8836f);
 }
 
-.system-settings-input input:disabled {
+.system-settings-input input:disabled,
+.system-settings-textarea:disabled {
   cursor: not-allowed;
 }
 
-.system-settings-input:has(input:disabled) {
+.system-settings-input:has(input:disabled),
+.system-settings-textarea:disabled {
   opacity: 0.55;
+}
+
+.system-settings-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 168px;
+  padding: 10px 12px;
+  border: 1px solid var(--console-line, #314d5e);
+  border-radius: 2px;
+  background: var(--console-bg, #0d1822);
+  color: var(--console-text, #f3f8fa);
+  font-family: var(--console-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
 }
 
 .system-settings-suffix {
   flex-shrink: 0;
   color: var(--console-text, #f3f8fa);
   font-size: 14px;
+}
+
+.system-settings-price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
 }
 
 .system-settings-error,
@@ -185,6 +420,10 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 28px;
+}
+
+.system-settings-footer.is-tight {
+  margin-top: 4px;
 }
 
 .system-settings-btn {
@@ -221,5 +460,16 @@
 }
 
 .system-settings-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.system-settings-btn-danger {
+  border: 0;
+  background: var(--console-danger, #e8836f);
+  color: #1a1010;
+  font-weight: 600;
+}
+
+.system-settings-btn-danger:hover:not(:disabled) {
   filter: brightness(1.05);
 }

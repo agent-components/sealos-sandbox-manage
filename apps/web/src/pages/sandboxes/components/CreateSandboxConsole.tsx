@@ -107,7 +107,7 @@ export function CreateSandboxConsole({
           return;
         }
         if (regionRes.list.length === 0) {
-          setBootError('尚未配置 Sealos 区域，请联系管理员在「集群设置」中填写');
+          setBootError('尚未配置 Sealos 区域，请联系管理员在「系统设置」中填写');
           setLoading(false);
           return;
         }

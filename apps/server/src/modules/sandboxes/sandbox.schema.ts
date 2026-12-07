@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   CreateSandboxSchema,
   RunSandboxCommandSchema,
   SandboxStateSchema,
   TagsSchema,
   UpdateSandboxSchema,
-} from './schema';
+} from "./schema";
 
 export const listSandboxesInputSchema = z.object({
   tag: z.array(z.string()).optional(),
@@ -13,10 +13,11 @@ export const listSandboxesInputSchema = z.object({
   keyword: z.string().optional(),
   templateId: z.string().optional(),
   state: SandboxStateSchema.optional(),
+  name: z.string().optional(),
   current: z.number().int().min(1).optional(),
   pageSize: z.number().int().min(1).max(100).nullable().optional(),
-  sort: z.enum(['lastActivityAt']).optional(),
-  order: z.enum(['ascend', 'descend']).optional(),
+  sort: z.enum(["lastActivityAt"]).optional(),
+  order: z.enum(["ascend", "descend"]).optional(),
 });
 
 export const sandboxIdSchema = z.object({

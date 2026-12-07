@@ -188,7 +188,7 @@ const createSandboxBody = {
       type: "string",
       enum: ["gzg", "hzh", "bja"],
       description:
-        "可选。区域 ID（gzg 广州 / hzh 杭州 / bja 北京）。省略时使用「集群设置」中的默认区域",
+        "可选。区域 ID（gzg 广州 / hzh 杭州 / bja 北京）。省略时使用「系统设置」中的默认区域",
     },
     name: {
       type: "string",
@@ -306,7 +306,8 @@ export function openApiDocument() {
           ],
           responses: {
             "200": {
-              description: "可用模板。list 为当前页，total 为符合筛选条件的总数",
+              description:
+                "可用模板。list 为当前页，total 为符合筛选条件的总数",
               content: {
                 "application/json": {
                   schema: {
@@ -317,7 +318,14 @@ export function openApiDocument() {
                         type: "array",
                         items: {
                           type: "object",
-                          required: ["id", "name", "image", "cpu", "memoryGi", "diskGi"],
+                          required: [
+                            "id",
+                            "name",
+                            "image",
+                            "cpu",
+                            "memoryGi",
+                            "diskGi",
+                          ],
                           properties: {
                             id: { type: "string" },
                             name: { type: "string" },
@@ -684,11 +692,7 @@ export function openApiDocument() {
                             { $ref: "#/components/schemas/BillingUsage" },
                             {
                               type: "object",
-                              required: [
-                                "regionId",
-                                "regionName",
-                                "sandboxes",
-                              ],
+                              required: ["regionId", "regionName", "sandboxes"],
                               properties: {
                                 regionId: {
                                   type: "string",
