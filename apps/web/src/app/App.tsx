@@ -13,12 +13,12 @@ import {
 } from '@/layouts/console';
 import { getAppMode } from '@/modules/runtime/embed';
 import { useLogin } from '@/modules/auth/useLogin';
-import { BillingModal } from './components/BillingModal';
 import { ClusterSettingsModal } from './components/ClusterSettingsModal';
 import { McpConnectModal } from './components/McpConnectModal';
 import { SystemSettingsModal } from './components/SystemSettingsModal';
 import { EmbeddedBlockedPage } from '@/pages/login/EmbeddedBlockedPage';
 import { LoginPage } from '@/pages/login/LoginPage';
+import { BillingConsolePage } from '@/pages/billing/BillingConsolePage';
 import { OverviewPage } from '@/pages/overview/OverviewPage';
 import { SandboxListPage } from '@/pages/sandboxes/SandboxListPage';
 import { SandboxesConsolePage } from '@/pages/sandboxes/SandboxesConsolePage';
@@ -62,7 +62,6 @@ function Shell() {
   });
   const [clusterOpen, setClusterOpen] = useState(false);
   const [systemOpen, setSystemOpen] = useState(false);
-  const [billingOpen, setBillingOpen] = useState(false);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [mcpEnabled, setMcpEnabled] = useState(false);
   const [openSandboxViewId, setOpenSandboxViewId] = useState<string | null>(null);
@@ -131,7 +130,7 @@ function Shell() {
       {
         key: 'billing',
         label: '用量账单',
-        onClick: () => setBillingOpen(true),
+        onClick: () => navigateConsole('billing'),
       },
     ];
     if (session?.role === 'ADMIN') {
@@ -142,7 +141,7 @@ function Shell() {
       });
     }
     return items;
-  }, [mcpEnabled, session?.role]);
+  }, [mcpEnabled, navigateConsole, session?.role]);
 
   if (!ready) {
     return null;
@@ -167,7 +166,6 @@ function Shell() {
   const shellModals = (
     <>
       <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
-      <BillingModal open={billingOpen} onClose={() => setBillingOpen(false)} />
       {session.role === 'ADMIN' ? (
         <>
           <ClusterSettingsModal open={clusterOpen} onClose={() => setClusterOpen(false)} />
@@ -242,6 +240,8 @@ function Shell() {
     );
   } else if (activeKey === 'templates') {
     consoleContent = <TemplatesConsolePage />;
+  } else if (activeKey === 'billing') {
+    consoleContent = <BillingConsolePage />;
   } else {
     consoleContent = <ConsolePlaceholder activeKey={activeKey} />;
   }

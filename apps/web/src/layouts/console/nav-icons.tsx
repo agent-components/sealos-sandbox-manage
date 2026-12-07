@@ -85,7 +85,7 @@ function TemplatesIcon() {
   );
 }
 
-const ICONS: Record<ConsoleMenuKey, () => ReactElement> = {
+const ICONS: Partial<Record<ConsoleMenuKey, () => ReactElement>> = {
   overview: OverviewIcon,
   sandboxes: SandboxesIcon,
   templates: TemplatesIcon,
@@ -93,6 +93,7 @@ const ICONS: Record<ConsoleMenuKey, () => ReactElement> = {
 
 export function ConsoleNavIcon({ menuKey }: { menuKey: ConsoleMenuKey }) {
   const Icon = ICONS[menuKey];
+  if (!Icon) return null;
   return (
     <span className="console-nav-icon">
       <Icon />
