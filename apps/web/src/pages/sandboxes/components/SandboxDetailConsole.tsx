@@ -75,6 +75,16 @@ const consoleSwitch = (on: boolean) =>
 const sdcTableHead = 'flex h-9 items-center gap-3 px-3 text-[11px] text-console-muted';
 const sdcTableRow =
   'grid min-h-11 items-center gap-3 border-b border-console-line px-3 text-[13px] text-console-text last:border-b-0';
+const sdcKv = 'flex max-w-[964px] flex-col gap-4';
+const sdcKvItem = 'flex flex-col gap-2';
+const sdcLabel = 'text-[11px] text-console-muted';
+const sdcValue = 'text-[13px] break-words text-console-text';
+const sdcHint = 'text-[11px] text-console-muted';
+const sdcTableWrap = 'flex flex-col overflow-hidden rounded-[2px] border border-console-line';
+const sdcOutputBox =
+  'max-h-80 min-h-[140px] overflow-auto rounded-[2px] border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap text-console-accent';
+const sdcPortsEditGrid =
+  'grid-cols-[120px_140px_100px_64px] [&_.console-select-trigger]:h-9 [&_input]:h-9';
 
 const SECTIONS = [
   { key: 'basic', label: '基本信息' },
@@ -674,18 +684,24 @@ export function SandboxDetailConsole({
   }
 
   if (loading && !sandbox) {
-    return <div className="sandbox-detail-console-loading">加载中…</div>;
+    return (
+      <div className="flex min-h-[240px] items-center justify-center text-[13px] text-console-muted">
+        加载中…
+      </div>
+    );
   }
 
   if (error && !sandbox) {
     return (
-      <div className="sandbox-detail-console">
-        <header className="sandbox-detail-console-header">
-          <div className="sandbox-detail-console-header-copy">
-            <h1>沙箱详情</h1>
-            <p className="sandbox-detail-console-error">{error}</p>
+      <div className={sdcRoot}>
+        <header className="flex items-start justify-between gap-6">
+          <div className="flex min-w-0 flex-col gap-2.5">
+            <h1 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text">
+              沙箱详情
+            </h1>
+            <p className="m-0 text-[13px] leading-[1.55] text-console-danger">{error}</p>
           </div>
-          <button type="button" className="sandbox-detail-console-back" onClick={onBack}>
+          <button type="button" className={sdcBack} onClick={onBack}>
             返回
           </button>
         </header>
@@ -703,24 +719,31 @@ export function SandboxDetailConsole({
   const actionsDisabled = busy !== null;
 
   return (
-    <div className="sandbox-detail-console">
-      <header className="sandbox-detail-console-header">
-        <div className="sandbox-detail-console-header-copy">
-          <h1>沙箱详情</h1>
-          <p>查看并编辑配置、输出，并执行停止、启动或回收。</p>
+    <div className={sdcRoot}>
+      <header className="flex items-start justify-between gap-6">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <h1 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text">
+            沙箱详情
+          </h1>
+          <p className="m-0 text-[13px] leading-[1.55] text-console-muted">
+            查看并编辑配置、输出，并执行停止、启动或回收。
+          </p>
         </div>
-        <button type="button" className="sandbox-detail-console-back" onClick={onBack}>
+        <button type="button" className={sdcBack} onClick={onBack}>
           返回列表
         </button>
       </header>
 
-      <div className="sandbox-detail-console-body">
-        <nav className="sandbox-detail-console-nav" aria-label="沙箱详情分区">
+      <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1">
+        <nav
+          className="flex min-h-[480px] flex-col gap-0.5 rounded-[2px] border border-console-line py-1 max-[960px]:min-h-0 max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:gap-1 max-[960px]:p-2"
+          aria-label="沙箱详情分区"
+        >
           {SECTIONS.map((item) => (
             <button
               key={item.key}
               type="button"
-              className={`sandbox-detail-console-nav-item${section === item.key ? ' is-active' : ''}`}
+              className={sdcNavItem(section === item.key)}
               onClick={() => setSection(item.key)}
             >
               {item.label}
@@ -728,24 +751,28 @@ export function SandboxDetailConsole({
           ))}
         </nav>
 
-        <div className="sandbox-detail-console-panel">
+        <div className="min-w-0 px-0 pt-1 pb-6">
           {formError ? (
-            <div className="sandbox-detail-console-form-error">{formError}</div>
+            <div className="mb-4 rounded-[2px] border border-console-danger bg-[rgba(224,112,90,0.08)] px-3 py-2.5 text-[13px] text-console-danger">
+              {formError}
+            </div>
           ) : null}
 
-          <div className="sandbox-detail-console-title-row">
-            <div className="sandbox-detail-console-title">
-              <div className="sandbox-detail-console-name-row">
-                <span className="sandbox-detail-console-name">{title}</span>
+          <div className="mb-6 flex items-start justify-between gap-4 max-[960px]:flex-col">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-console-mono text-lg leading-snug text-console-text">
+                  {title}
+                </span>
                 <SandboxStatusPill state={sandbox.state} />
               </div>
-              <div className="sandbox-detail-console-id">{sandbox.id}</div>
+              <div className="font-console-mono text-xs text-console-muted">{sandbox.id}</div>
             </div>
-            <div className="sandbox-detail-console-actions">
+            <div className="flex shrink-0 gap-2.5">
               {sandbox.templateId ? (
                 <button
                   type="button"
-                  className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                  className={sdcBtnGhost}
                   disabled={actionsDisabled}
                   onClick={() => void syncFromTemplate()}
                 >
@@ -755,7 +782,7 @@ export function SandboxDetailConsole({
               {canStop ? (
                 <button
                   type="button"
-                  className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                  className={sdcBtnGhost}
                   disabled={actionsDisabled}
                   onClick={() => void stopSandbox()}
                 >
@@ -765,10 +792,7 @@ export function SandboxDetailConsole({
               {canResume ? (
                 <button
                   type="button"
-                  className={`sandbox-detail-console-btn ${dirty
-                    ? 'sandbox-detail-console-btn-ghost'
-                    : 'sandbox-detail-console-btn-primary'
-                    }`}
+                  className={dirty ? sdcBtnGhost : sdcBtnPrimary}
                   disabled={actionsDisabled}
                   onClick={() => void resumeSandbox()}
                 >
@@ -778,7 +802,7 @@ export function SandboxDetailConsole({
               {dirty ? (
                 <button
                   type="button"
-                  className="sandbox-detail-console-btn sandbox-detail-console-btn-primary"
+                  className={sdcBtnPrimary}
                   disabled={actionsDisabled}
                   onClick={() => void save()}
                 >
@@ -787,7 +811,7 @@ export function SandboxDetailConsole({
               ) : null}
               <button
                 type="button"
-                className="sandbox-detail-console-btn sandbox-detail-console-btn-danger"
+                className={sdcBtnDanger}
                 disabled={actionsDisabled}
                 onClick={confirmDelete}
               >
@@ -798,28 +822,28 @@ export function SandboxDetailConsole({
 
           {section === 'basic' ? (
             <>
-              <div className="sandbox-detail-console-meta">
-                <div className="sandbox-detail-console-field">
-                  <div className="sandbox-detail-console-label">模板</div>
-                  <div className="sandbox-detail-console-value">
+              <div className="mb-[22px] grid grid-cols-4 gap-x-6 gap-y-5 max-[1100px]:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="text-[11px] text-console-muted">模板</div>
+                  <div className="text-[13px] break-words text-console-text">
                     {templateName || sandbox.templateId || '—'}
                   </div>
                 </div>
-                <div className="sandbox-detail-console-field">
-                  <div className="sandbox-detail-console-label">模板 ID</div>
-                  <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="text-[11px] text-console-muted">模板 ID</div>
+                  <div className="font-console-mono text-[13px] break-words text-console-text">
                     {sandbox.templateId || '—'}
                   </div>
                 </div>
-                <div className="sandbox-detail-console-field">
-                  <div className="sandbox-detail-console-label">创建时间</div>
-                  <div className="sandbox-detail-console-value">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="text-[11px] text-console-muted">创建时间</div>
+                  <div className="text-[13px] break-words text-console-text">
                     {formatCreatedAt(sandbox.createdAt)}
                   </div>
                 </div>
-                <div className="sandbox-detail-console-field">
-                  <div className="sandbox-detail-console-label">运行时长</div>
-                  <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="text-[11px] text-console-muted">运行时长</div>
+                  <div className="font-console-mono text-[13px] break-words text-console-text">
                     {sandbox.state === 'running'
                       ? formatRunningDuration(sandbox.runningStartedAt, nowMs)
                       : '—'}
@@ -827,8 +851,8 @@ export function SandboxDetailConsole({
                 </div>
               </div>
 
-              <div className="sandbox-detail-console-field" style={{ marginBottom: 22 }}>
-                <div className="sandbox-detail-console-label">标签</div>
+              <div className="mb-[22px] flex flex-col gap-2">
+                <div className="text-[11px] text-console-muted">标签</div>
                 <ConsoleTagInput
                   value={tags}
                   disabled={actionsDisabled}
@@ -840,17 +864,20 @@ export function SandboxDetailConsole({
                 />
               </div>
 
-              <div className="sandbox-detail-console-field">
-                <div className="sandbox-detail-console-label">描述</div>
-                <div className="sandbox-detail-console-value">
+              <div className="flex flex-col gap-2">
+                <div className="text-[11px] text-console-muted">描述</div>
+                <div className="text-[13px] break-words text-console-text">
                   {templateDescription || '—'}
                 </div>
               </div>
 
-              <div className="sandbox-detail-console-block">
-                <div className="sandbox-detail-console-block-title">输出</div>
+              <div className="mt-[22px] flex flex-col gap-2.5">
+                <div className="text-xs font-medium text-console-muted">输出</div>
                 <pre
-                  className={`sandbox-detail-console-output${logs ? '' : ' is-empty'}`}
+                  className={cn(
+                    'max-h-80 min-h-[140px] overflow-auto rounded-[2px] border border-console-line bg-console-panel p-3 font-console-mono text-xs leading-[1.7] break-words whitespace-pre-wrap',
+                    logs ? 'text-console-accent' : 'text-console-muted',
+                  )}
                 >
                   {logs || '暂无输出'}
                 </pre>
@@ -859,28 +886,28 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'image' ? (
-            <div className="sandbox-detail-console-kv">
+            <div className={sdcKv}>
               {applyTemplatePending ? (
-                <div className="sandbox-detail-console-hint">
+                <div className={sdcHint}>
                   已应用最新模板（未保存）
                 </div>
               ) : null}
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">镜像名</div>
-                <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>镜像名</div>
+                <div className={cn(sdcValue, 'font-console-mono')}>
                   {view.image || '—'}
                 </div>
               </div>
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">私有镜像仓库</div>
-                <div className="sandbox-detail-console-value">
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>私有镜像仓库</div>
+                <div className={sdcValue}>
                   {view.imageRegistry ? (
                     <>
-                      <div className="sandbox-detail-console-value-mono">
+                      <div className={cn(sdcValue, 'font-console-mono')}>
                         {view.imageRegistry.serverAddress || '已配置'}
                       </div>
                       {view.imageRegistry.username ? (
-                        <div className="sandbox-detail-console-empty" style={{ marginTop: 4 }}>
+                        <div className="text-console-muted" style={{ marginTop: 4 }}>
                           用户 {view.imageRegistry.username}
                         </div>
                       ) : null}
@@ -894,16 +921,16 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'command' ? (
-            <div className="sandbox-detail-console-kv">
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">Command</div>
-                <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
+            <div className={sdcKv}>
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>Command</div>
+                <div className={cn(sdcValue, 'font-console-mono')}>
                   {view.launchCommand?.command?.trim() || '—'}
                 </div>
               </div>
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">Args</div>
-                <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>Args</div>
+                <div className={cn(sdcValue, 'font-console-mono')}>
                   {(view.launchCommand?.args ?? []).join(' ') || '—'}
                 </div>
               </div>
@@ -911,9 +938,9 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'resources' ? (
-            <div className="sandbox-detail-console-kv">
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">CPU</div>
+            <div className={sdcKv}>
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>CPU</div>
                 <ConsoleSelect
                   value={resources.cpu}
                   disabled={actionsDisabled}
@@ -930,8 +957,8 @@ export function SandboxDetailConsole({
                   }}
                 />
               </div>
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">内存</div>
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>内存</div>
                 <ConsoleSelect
                   value={resources.memoryGi}
                   disabled={actionsDisabled}
@@ -948,18 +975,18 @@ export function SandboxDetailConsole({
                   }}
                 />
               </div>
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">实例数</div>
-                <div className="sandbox-detail-console-value">{sandbox.replicas}</div>
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>实例数</div>
+                <div className={sdcValue}>{sandbox.replicas}</div>
               </div>
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">空闲关机</div>
-                <div className="template-form-console-switch-row">
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>空闲关机</div>
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     role="switch"
                     aria-checked={autoShutdown}
-                    className={`template-form-console-switch${autoShutdown ? ' is-on' : ''}`}
+                    className={consoleSwitch(autoShutdown)}
                     disabled={actionsDisabled}
                     onClick={() => {
                       idleDirtyRef.current = true;
@@ -967,13 +994,13 @@ export function SandboxDetailConsole({
                       setFormError('');
                     }}
                   />
-                  <span className="template-form-console-switch-hint">启用空闲自动关机</span>
+                  <span className="text-[13px] text-console-text">启用空闲自动关机</span>
                 </div>
                 {autoShutdown ? (
-                  <div className="template-form-console-inline" style={{ marginTop: 10 }}>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-console-muted [&_input]:h-9 [&_input]:w-[88px]">
                     <span>空闲超过</span>
                     <input
-                      className="template-form-console-input"
+                      className={cn(consoleFieldInput, 'h-9')}
                       type="number"
                       min={5}
                       max={10080}
@@ -995,9 +1022,9 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'network' ? (
-            <div className="sandbox-detail-console-kv">
-              <div className="sandbox-detail-console-table">
-                <div className="sandbox-detail-console-thead sandbox-detail-console-ports-edit">
+            <div className={sdcKv}>
+              <div className={sdcTableWrap}>
+                <div className={cn(sdcTableHead, sdcPortsEditGrid, 'grid')}>
                   <span>端口号</span>
                   <span>协议</span>
                   <span>公网访问</span>
@@ -1006,10 +1033,10 @@ export function SandboxDetailConsole({
                 {ports.map((port, index) => (
                   <div
                     key={port.key}
-                    className="sandbox-detail-console-row sandbox-detail-console-ports-edit"
+                    className={cn(sdcTableRow, sdcPortsEditGrid)}
                   >
                     <input
-                      className="template-form-console-input"
+                      className={cn(consoleFieldInput, 'h-9')}
                       type="number"
                       min={1}
                       max={65535}
@@ -1048,8 +1075,7 @@ export function SandboxDetailConsole({
                       type="button"
                       role="switch"
                       aria-checked={port.isPublic ?? true}
-                      className={`template-form-console-switch${port.isPublic ?? true ? ' is-on' : ''
-                        }`}
+                      className={consoleSwitch(port.isPublic ?? true)}
                       disabled={actionsDisabled}
                       onClick={() => {
                         portsDirtyRef.current = true;
@@ -1064,7 +1090,7 @@ export function SandboxDetailConsole({
                     />
                     <button
                       type="button"
-                      className="sandbox-detail-console-link"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={actionsDisabled || ports.length <= 1}
                       onClick={() => {
                         portsDirtyRef.current = true;
@@ -1079,7 +1105,7 @@ export function SandboxDetailConsole({
               </div>
               <button
                 type="button"
-                className="sandbox-detail-console-add"
+                className="mt-3 h-9 w-full cursor-pointer rounded-[2px] border border-dashed border-console-line bg-transparent text-[13px] text-console-muted hover:border-console-accent hover:text-console-accent disabled:cursor-not-allowed disabled:opacity-55"
                 disabled={actionsDisabled}
                 onClick={() => {
                   portsDirtyRef.current = true;
@@ -1100,7 +1126,7 @@ export function SandboxDetailConsole({
                 添加端口
               </button>
               {ports.some((port) => port.publicAddress || port.privateAddress) ? (
-                <div className="sandbox-detail-console-hint">
+                <div className={sdcHint}>
                   公网 / 内网地址由平台分配，保存后刷新可见。
                 </div>
               ) : null}
@@ -1109,10 +1135,10 @@ export function SandboxDetailConsole({
 
           {section === 'storage' ? (
             view.storage.length === 0 ? (
-              <div className="sandbox-detail-console-empty">暂无目录映射</div>
+              <div className="text-console-muted">暂无目录映射</div>
             ) : (
-              <div className="sandbox-detail-console-table">
-                <div className="sandbox-detail-console-thead sandbox-detail-console-storage">
+              <div className={sdcTableWrap}>
+                <div className={cn(sdcTableHead, 'grid grid-cols-[1fr_120px_140px]')}>
                   <span>挂载路径</span>
                   <span>容量</span>
                   <span>已占用</span>
@@ -1120,9 +1146,9 @@ export function SandboxDetailConsole({
                 {view.storage.map((item, index) => (
                   <div
                     key={`${item.path}-${index}`}
-                    className="sandbox-detail-console-row sandbox-detail-console-storage"
+                    className={cn(sdcTableRow, 'grid grid-cols-[1fr_120px_140px]')}
                   >
-                    <span className="sandbox-detail-console-value-mono">{item.path}</span>
+                    <span className={cn(sdcValue, 'font-console-mono')}>{item.path}</span>
                     <span>{item.size || '—'}</span>
                     <span>
                       {storageUsageLoading && !(item.path in storageUsedByPath)
@@ -1135,7 +1161,7 @@ export function SandboxDetailConsole({
                   </div>
                 ))}
                 {storageUsageHint ? (
-                  <div className="sandbox-detail-console-hint">{storageUsageHint}</div>
+                  <div className={sdcHint}>{storageUsageHint}</div>
                 ) : null}
               </div>
             )
@@ -1143,15 +1169,15 @@ export function SandboxDetailConsole({
 
           {section === 'configMap' ? (
             view.configMap.length === 0 ? (
-              <div className="sandbox-detail-console-empty">暂无文件映射</div>
+              <div className="text-console-muted">暂无文件映射</div>
             ) : (
-              <div className="sandbox-detail-console-kv">
+              <div className={sdcKv}>
                 {view.configMap.map((item, index) => (
-                  <div key={`${item.path}-${index}`} className="sandbox-detail-console-kv-item">
-                    <div className="sandbox-detail-console-label">
+                  <div key={`${item.path}-${index}`} className={sdcKvItem}>
+                    <div className={sdcLabel}>
                       {item.path || '未命名路径'}
                     </div>
-                    <pre className="sandbox-detail-console-output">
+                    <pre className={sdcOutputBox}>
                       {item.value || '（空）'}
                     </pre>
                   </div>
@@ -1161,11 +1187,11 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'env' ? (
-            <div className="sandbox-detail-console-kv">
-              <div className="sandbox-detail-console-kv-item">
-                <div className="sandbox-detail-console-label">环境变量</div>
+            <div className={sdcKv}>
+              <div className={sdcKvItem}>
+                <div className={sdcLabel}>环境变量</div>
                 <textarea
-                  className="template-form-console-textarea"
+                  className={consoleTextarea}
                   value={envText}
                   disabled={actionsDisabled}
                   rows={14}
@@ -1176,7 +1202,7 @@ export function SandboxDetailConsole({
                     setFormError('');
                   }}
                 />
-                <div className="sandbox-detail-console-hint">
+                <div className={sdcHint}>
                   每行一个 KEY=VALUE，以 # 开头的行为注释。
                 </div>
               </div>
@@ -1184,22 +1210,29 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'callLogs' ? (
-            <div className="sandbox-detail-console-call-logs">
-              <p className="sandbox-detail-console-hint">
+            <div className="flex max-w-[960px] flex-col gap-3">
+              <p className={sdcHint}>
                 仅显示针对当前沙箱的调用记录
                 {callLogsTotal > 0 ? ` · 共 ${callLogsTotal} 条` : ''}
                 {callLogsLoading ? ' · 刷新中' : ''}
               </p>
               {callLogsError ? (
-                <div className="sandbox-detail-console-form-error">{callLogsError}</div>
+                <div className="mb-4 rounded-[2px] border border-console-danger bg-[rgba(224,112,90,0.08)] px-3 py-2.5 text-[13px] text-console-danger">
+                  {callLogsError}
+                </div>
               ) : null}
               {callLogsLoading && callLogs.length === 0 ? (
-                <div className="sandbox-detail-console-empty">加载中…</div>
+                <div className="text-console-muted">加载中…</div>
               ) : callLogs.length === 0 ? (
-                <div className="sandbox-detail-console-empty">暂无调用记录</div>
+                <div className="text-console-muted">暂无调用记录</div>
               ) : (
-                <div className="sandbox-detail-console-table">
-                  <div className="sandbox-detail-console-thead sandbox-detail-console-call-logs-grid">
+                <div className={sdcTableWrap}>
+                  <div
+                    className={cn(
+                      sdcTableHead,
+                      'grid grid-cols-[170px_minmax(0,1fr)_72px_100px]',
+                    )}
+                  >
                     <span>时间</span>
                     <span>操作</span>
                     <span>状态</span>
@@ -1209,23 +1242,26 @@ export function SandboxDetailConsole({
                     <button
                       key={item.id}
                       type="button"
-                      className="sandbox-detail-console-row sandbox-detail-console-call-logs-grid sandbox-detail-console-call-logs-row"
+                      className={cn(
+                        sdcTableRow,
+                        'grid w-full cursor-pointer rounded-none border-0 bg-transparent text-left hover:bg-[rgba(69,214,197,0.06)]',
+                        'grid-cols-[170px_minmax(0,1fr)_72px_100px]',
+                      )}
                       onClick={() => setSelectedCallLogId(item.id)}
                     >
-                      <span className="sandbox-detail-console-value-mono">
+                      <span className={cn(sdcValue, 'font-console-mono')}>
                         {formatTime(item.startedAt || item.completedAt || item.createdAt)}
                       </span>
                       <span>{operationLabel(item.operation)}</span>
                       <span
-                        className={
-                          item.ok
-                            ? 'sandbox-detail-console-call-ok'
-                            : 'sandbox-detail-console-call-fail'
-                        }
+                        className={cn(
+                          'font-console-mono text-xs',
+                          item.ok ? 'text-console-accent' : 'text-console-danger',
+                        )}
                       >
                         {item.status}
                       </span>
-                      <span className="sandbox-detail-console-value-mono">
+                      <span className={cn(sdcValue, 'font-console-mono')}>
                         {formatDuration(item.durationMs)}
                       </span>
                     </button>
@@ -1236,22 +1272,22 @@ export function SandboxDetailConsole({
           ) : null}
 
           {section === 'diagnose' ? (
-            <div className="sandbox-detail-console-diagnose">
-              <p className="sandbox-detail-console-diagnose-lead">
+            <div className="flex max-w-[720px] flex-col gap-4">
+              <p className="m-0 text-[13px] leading-relaxed text-console-muted">
                 这些入口用于出问题后定位，不是日常工作流。桌面偏浅度看现场，IDE 偏深度改代码，可写层占用用于怀疑装包撑爆临时盘时检查。
               </p>
-              <div className="sandbox-detail-console-diagnose-list">
+              <div className="flex flex-col gap-2.5">
                 {sandbox.desktopEnabled ? (
-                  <div className="sandbox-detail-console-diagnose-item">
-                    <div className="sandbox-detail-console-diagnose-copy">
-                      <div className="sandbox-detail-console-diagnose-title">桌面</div>
-                      <div className="sandbox-detail-console-diagnose-desc">
+                  <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="text-sm font-medium text-console-text">桌面</div>
+                      <div className="text-xs leading-normal text-console-muted">
                         远程桌面（固定 6080）。沙箱 running 后桌面服务仍可能稍晚就绪，打开时会自动等待。
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                      className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
                       disabled={!canUseDiagnose || actionsDisabled}
                       onClick={() => setDesktopOpen(true)}
                     >
@@ -1260,16 +1296,16 @@ export function SandboxDetailConsole({
                   </div>
                 ) : null}
                 {sandbox.ideEnabled ? (
-                  <div className="sandbox-detail-console-diagnose-item">
-                    <div className="sandbox-detail-console-diagnose-copy">
-                      <div className="sandbox-detail-console-diagnose-title">IDE</div>
-                      <div className="sandbox-detail-console-diagnose-desc">
+                  <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="text-sm font-medium text-console-text">IDE</div>
+                      <div className="text-xs leading-normal text-console-muted">
                         用 Cursor 远程打开沙箱，改代码深挖。
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                      className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
                       disabled={!canUseDiagnose || actionsDisabled || ideOpening}
                       onClick={() => void openIde()}
                     >
@@ -1281,16 +1317,16 @@ export function SandboxDetailConsole({
                     </button>
                   </div>
                 ) : null}
-                <div className="sandbox-detail-console-diagnose-item">
-                  <div className="sandbox-detail-console-diagnose-copy">
-                    <div className="sandbox-detail-console-diagnose-title">可写层占用</div>
-                    <div className="sandbox-detail-console-diagnose-desc">
+                <div className="flex items-center justify-between gap-4 rounded-[2px] border border-console-line bg-console-panel px-4 py-3.5 max-[960px]:flex-col max-[960px]:items-start">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="text-sm font-medium text-console-text">可写层占用</div>
+                    <div className="text-xs leading-normal text-console-muted">
                       检查镜像可写层是否逼近 Sealos 100MB 上限（与目录映射 PVC 无关）。容器异常且怀疑装包撑爆临时盘时使用。
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                    className={cn(sdcBtnGhost, 'shrink-0 whitespace-nowrap')}
                     disabled={!canUseDiagnose || actionsDisabled}
                     onClick={() => setDiskOpen(true)}
                   >
@@ -1299,7 +1335,7 @@ export function SandboxDetailConsole({
                 </div>
               </div>
               {!sandbox.desktopEnabled && !sandbox.ideEnabled ? (
-                <div className="sandbox-detail-console-hint">
+                <div className={sdcHint}>
                   当前沙箱未配置桌面（6080 + NOVNC_TOKEN）或 IDE（22 公网）前置条件，仅保留可写层占用检查。
                 </div>
               ) : null}
