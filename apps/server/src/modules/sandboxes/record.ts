@@ -19,6 +19,7 @@ export type SandboxRecordDoc = {
   idleMinutes: number;
   ideEnabled: boolean;
   desktopEnabled: boolean;
+  runningStartedAt: Date | null;
   inflight: number;
   lastActivityAt: Date;
   createdAt: Date;
@@ -35,6 +36,7 @@ type RecordRow = {
   idleMinutes: number;
   ideEnabled: boolean;
   desktopEnabled: boolean;
+  runningStartedAt: Date | null;
   inflight: number;
   lastActivityAt: Date;
   createdAt: Date;
@@ -72,11 +74,26 @@ function toRecord(row: RecordRow): SandboxRecordDoc {
         : DEFAULT_IDLE_CONFIG.idleMinutes,
     ideEnabled: !!row.ideEnabled,
     desktopEnabled: !!row.desktopEnabled,
+    runningStartedAt: row.runningStartedAt ?? null,
     inflight:
       typeof row.inflight === "number" && row.inflight >= 0 ? row.inflight : 0,
     lastActivityAt: row.lastActivityAt,
     createdAt: row.createdAt,
   };
+}
+
+/** 进入 running 记启动时刻；离开 running 清空。同状态不重复刷新启动时间。 */
+function runningStartedAtPatch(
+  previous: SandboxState,
+  next: SandboxState
+): { runningStartedAt?: Date | null } {
+  if (next === "running" && previous !== "running") {
+    return { runningStartedAt: new Date() };
+  }
+  if (next !== "running" && previous === "running") {
+    return { runningStartedAt: null };
+  }
+  return {};
 }
 
 export async function saveSandboxRecord(
@@ -103,6 +120,7 @@ export async function saveSandboxRecord(
       idleMinutes: config.idleMinutes,
       ideEnabled: opts?.features?.ideEnabled ?? false,
       desktopEnabled: opts?.features?.desktopEnabled ?? false,
+      runningStartedAt: state === "running" ? new Date() : null,
     },
   });
 }
@@ -124,9 +142,19 @@ export async function setSandboxState(
   sandboxId: string,
   state: SandboxState
 ): Promise<void> {
+  const current = await prisma.sandboxRecord.findUnique({
+    where: { sandboxId },
+    select: { state: true },
+  });
+  if (!current) return;
+  const previous = asState(current.state);
+  if (previous === state) return;
   await prisma.sandboxRecord.updateMany({
     where: { sandboxId },
-    data: { state },
+    data: {
+      state,
+      ...runningStartedAtPatch(previous, state),
+    },
   });
 }
 
@@ -135,6 +163,7 @@ export async function setSandboxState(
  * 空列表不写（避免接口异常时把全部打成 error）；
  * 非空时：对齐已有项，库里有而 Sealos 没有的标为 error。
  * 传入 regionId 时只影响该区域的记录（多区域同步）。
+ * 进入 / 离开 running 时同步维护 runningStartedAt。
  */
 export async function syncSandboxStates(
   states: Map<string, SandboxState>,
@@ -144,26 +173,44 @@ export async function syncSandboxStates(
 
   const ids = [...states.keys()];
   const regionFilter = opts?.regionId ? { regionId: opts.regionId } : {};
-  await prisma.$transaction([
-    ...ids.map((sandboxId) =>
+  const existing = await prisma.sandboxRecord.findMany({
+    where: regionFilter,
+    select: { sandboxId: true, state: true },
+  });
+  const previousById = new Map(
+    existing.map((row) => [row.sandboxId, asState(row.state)])
+  );
+
+  const updates = ids.flatMap((sandboxId) => {
+    const next = states.get(sandboxId)!;
+    const previous = previousById.get(sandboxId);
+    if (!previous || previous === next) return [];
+    return [
       prisma.sandboxRecord.updateMany({
-        where: {
-          sandboxId,
-          ...regionFilter,
-          NOT: { state: states.get(sandboxId)! },
+        where: { sandboxId, ...regionFilter },
+        data: {
+          state: next,
+          ...runningStartedAtPatch(previous, next),
         },
-        data: { state: states.get(sandboxId)! },
-      })
-    ),
+      }),
+    ];
+  });
+
+  const missing = existing.filter(
+    (row) => !states.has(row.sandboxId) && asState(row.state) !== "error"
+  );
+  const missingUpdates = missing.map((row) =>
     prisma.sandboxRecord.updateMany({
-      where: {
-        ...regionFilter,
-        sandboxId: { notIn: ids },
-        NOT: { state: "error" },
+      where: { sandboxId: row.sandboxId, ...regionFilter },
+      data: {
+        state: "error",
+        ...runningStartedAtPatch(asState(row.state), "error"),
       },
-      data: { state: "error" },
-    }),
-  ]);
+    })
+  );
+
+  if (updates.length === 0 && missingUpdates.length === 0) return;
+  await prisma.$transaction([...updates, ...missingUpdates]);
 }
 
 export async function deleteSandboxRecord(sandboxId: string): Promise<void> {

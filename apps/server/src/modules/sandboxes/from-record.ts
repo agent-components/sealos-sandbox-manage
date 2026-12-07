@@ -34,6 +34,9 @@ export function sandboxFromRecord(
     idleMinutes: record.idleMinutes,
     ideEnabled: record.ideEnabled,
     desktopEnabled: record.desktopEnabled,
+    runningStartedAt: record.runningStartedAt
+      ? record.runningStartedAt.toISOString()
+      : null,
     inflight: record.inflight,
     lastActivityAt: record.lastActivityAt.toISOString(),
     createdAt: record.createdAt.toISOString(),

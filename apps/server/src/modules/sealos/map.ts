@@ -158,6 +158,7 @@ export function toSandbox(app: LaunchpadApp, templateId?: string): Sandbox {
     idleMinutes: 5,
     ideEnabled: false,
     desktopEnabled: false,
+    runningStartedAt: null,
     inflight: 0,
     createdAt: app.createdAt,
     upTime: app.upTime,

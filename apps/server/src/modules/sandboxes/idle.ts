@@ -1,9 +1,5 @@
 import { db as prisma } from "../../infrastructure/database";
-import {
-  DEFAULT_IDLE_CONFIG,
-  type IdleConfig,
-  type Sandbox,
-} from "./schema";
+import { DEFAULT_IDLE_CONFIG, type IdleConfig, type Sandbox } from "./schema";
 
 type IdleRow = {
   sandboxId: string;
@@ -69,6 +65,7 @@ export async function withSandboxIdle(
       autoShutdown: true,
       idleMinutes: true,
       lastActivityAt: true,
+      runningStartedAt: true,
     },
   });
   const byId = new Map(rows.map((row) => [row.sandboxId, row]));
@@ -82,6 +79,9 @@ export async function withSandboxIdle(
       lastActivityAt: row?.lastActivityAt
         ? row.lastActivityAt.toISOString()
         : sandbox.lastActivityAt,
+      runningStartedAt: row?.runningStartedAt
+        ? row.runningStartedAt.toISOString()
+        : sandbox.runningStartedAt ?? null,
     };
   });
 }

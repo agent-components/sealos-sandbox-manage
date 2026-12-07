@@ -112,9 +112,17 @@ function formatCreatedAt(value?: string) {
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
-function formatUpTime(value?: string) {
-  if (!value?.trim()) return '—';
-  return value.trim();
+function formatRunningDuration(startedAt?: string | null, nowMs = Date.now()) {
+  if (!startedAt) return '—';
+  const start = Date.parse(startedAt);
+  if (!Number.isFinite(start)) return '—';
+  const totalSec = Math.max(0, Math.floor((nowMs - start) / 1000));
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  if (hours > 0) return `${hours}小时${minutes}分`;
+  if (minutes > 0) return `${minutes}分${seconds}秒`;
+  return `${seconds}秒`;
 }
 
 function formatStorageUsedPercent(
@@ -153,6 +161,7 @@ export function SandboxDetailConsole({
   const [desktopOpen, setDesktopOpen] = useState(false);
   const [diskOpen, setDiskOpen] = useState(false);
   const [ideOpening, setIdeOpening] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [resources, setResources] = useState<ResourceSpec | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [ports, setPorts] = useState<PortDraft[]>([]);
@@ -295,6 +304,13 @@ export function SandboxDetailConsole({
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [section, sandbox?.state, loadStorageUsage]);
+
+  useEffect(() => {
+    if (sandbox?.state !== 'running' || !sandbox.runningStartedAt) return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [sandbox?.state, sandbox?.runningStartedAt]);
 
   const resourceDirty =
     !!sandbox &&
@@ -727,7 +743,9 @@ export function SandboxDetailConsole({
                 <div className="sandbox-detail-console-field">
                   <div className="sandbox-detail-console-label">运行时长</div>
                   <div className="sandbox-detail-console-value sandbox-detail-console-value-mono">
-                    {formatUpTime(sandbox.upTime)}
+                    {sandbox.state === 'running'
+                      ? formatRunningDuration(sandbox.runningStartedAt, nowMs)
+                      : '—'}
                   </div>
                 </div>
               </div>

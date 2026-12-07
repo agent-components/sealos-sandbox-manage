@@ -136,6 +136,8 @@ export const SandboxSchema = z.object({
   idleMinutes: IdleMinutesSchema.default(5),
   ideEnabled: z.boolean().default(false),
   desktopEnabled: z.boolean().default(false),
+  /** 本次进入 running 的时间；未运行时为空 */
+  runningStartedAt: z.string().nullable().optional(),
   inflight: z.number().int().min(0).default(0),
   lastActivityAt: z.string().optional(),
   createdAt: z.string().optional(),
