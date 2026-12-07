@@ -1,6 +1,5 @@
 import { App as AntdApp } from "antd";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { trpc } from "@/api/trpc";
 import { McpConnectModal } from "@/app/McpConnectModal";
 import { useLogin } from "@/domains/auth/useLogin";
 import {
@@ -42,28 +41,12 @@ export function Shell() {
     return consoleMenuKeyFromPath(window.location.pathname);
   });
   const [mcpOpen, setMcpOpen] = useState(false);
-  const [mcpEnabled, setMcpEnabled] = useState(false);
   const [openSandboxViewId, setOpenSandboxViewId] = useState<string | null>(
     null,
   );
   const [pendingSandboxCreate, setPendingSandboxCreate] = useState<{
     templateId: string | null;
   } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    trpc.auth.config
-      .query(undefined, { context: { silent: true } })
-      .then((config) => {
-        if (!cancelled) setMcpEnabled(config.mcpEnabled);
-      })
-      .catch(() => {
-        // 读取失败按关闭处理。
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const navigateConsole = useCallback((key: ConsoleMenuKey) => {
     setMenuKey(key);
@@ -99,15 +82,11 @@ export function Shell() {
 
   const profileItems = useMemo((): ConsoleProfileItem[] => {
     const items: ConsoleProfileItem[] = [
-      ...(mcpEnabled
-        ? [
-          {
-            key: "mcp",
-            label: "接入 MCP",
-            onClick: () => setMcpOpen(true),
-          },
-        ]
-        : []),
+      {
+        key: "mcp",
+        label: "接入 MCP",
+        onClick: () => setMcpOpen(true),
+      },
       {
         key: "docs",
         label: "接口文档",
@@ -120,7 +99,7 @@ export function Shell() {
       },
     ];
     return items;
-  }, [mcpEnabled, navigateConsole]);
+  }, [navigateConsole]);
 
   if (!ready) {
     return null;

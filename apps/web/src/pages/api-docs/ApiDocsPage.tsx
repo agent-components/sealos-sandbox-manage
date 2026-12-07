@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/shared/lib/cn";
 import { consoleHairline, consoleSurface } from "@/shared/ui/console/control";
+import { McpDocs } from "./McpDocs";
 import {
   isOpenApiDocument,
   listOperations,
@@ -24,7 +25,60 @@ const PARAMETER_IN: Record<string, string> = {
   cookie: "Cookie",
 };
 
+type DocsLane = "openapi" | "mcp";
+
+function laneTab(selected: boolean) {
+  return cn(
+    "min-h-9 cursor-pointer rounded-console-sm border-0 px-3.5 text-[13px] leading-5",
+    "transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+    "active:scale-[0.98]",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+    selected
+      ? "bg-console-panel font-semibold text-console-text"
+      : "bg-transparent font-medium text-console-muted hover:text-console-text",
+  );
+}
+
 export function ApiDocsPage() {
+  const [lane, setLane] = useState<DocsLane>("openapi");
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <header className="flex shrink-0 flex-col gap-3">
+        <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
+          接口文档
+        </h1>
+        <div
+          role="tablist"
+          aria-label="接口分档"
+          className="inline-flex w-fit gap-0.5 rounded-console-sm bg-black/[0.04] p-1 dark:bg-white/[0.07]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={lane === "openapi"}
+            className={laneTab(lane === "openapi")}
+            onClick={() => setLane("openapi")}
+          >
+            OpenAPI
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={lane === "mcp"}
+            className={laneTab(lane === "mcp")}
+            onClick={() => setLane("mcp")}
+          >
+            MCP
+          </button>
+        </div>
+      </header>
+      {lane === "openapi" ? <OpenApiDocs /> : <McpDocs />}
+    </div>
+  );
+}
+
+function OpenApiDocs() {
   const [doc, setDoc] = useState<OpenApiDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -78,16 +132,11 @@ export function ApiDocsPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
-      <header className="flex shrink-0 flex-col gap-2.5">
-        <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
-          接口文档
-        </h1>
-        {doc.info?.description ? (
-          <p className="m-0 max-w-[720px] text-[15px] leading-6 text-console-muted">
-            {prose(doc.info.description)}
-          </p>
-        ) : null}
-      </header>
+      {doc.info?.description ? (
+        <p className="m-0 max-w-[520px] shrink-0 text-[15px] leading-6 text-console-muted">
+          {prose(doc.info.description)}
+        </p>
+      ) : null}
 
       <div className="grid min-h-0 flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
         <nav
@@ -155,107 +204,149 @@ function OperationDetail({
   const requestEntries = Object.entries(operation.requestBody?.content ?? {});
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-[520px] flex-col gap-5">
       <header className="flex flex-col gap-2">
         <h2 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-console-text">
           {operation.summary}
         </h2>
-        <p className="m-0 font-console-mono text-[13px] leading-5 break-all text-console-accent">
+        <p className="m-0 font-console-mono text-[13px] leading-5 break-all">
           <span className={methodTone(operation.method)}>{operation.method}</span>
           <span className="text-console-text"> {operation.href}</span>
         </p>
         {operation.description ? (
-          <p className="m-0 max-w-[720px] text-[13px] leading-6 text-console-muted">
+          <p className="m-0 text-[13px] leading-6 text-console-muted">
             {prose(operation.description)}
           </p>
         ) : null}
       </header>
 
       {parameters.length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <h3 className="m-0 text-[13px] font-medium text-console-muted">参数</h3>
-          <div>
-            {parameters.map((item) => {
-              const schema = resolveSchema(item.schema, components);
-              const where = PARAMETER_IN[item.in ?? ""] ?? item.in ?? "";
-              return (
-                <div
-                  key={`${item.in}-${item.name}`}
-                  className={cn(
-                    "grid grid-cols-[minmax(140px,200px)_minmax(0,1fr)] items-start gap-3 py-2.5",
-                    consoleHairline,
-                  )}
-                >
-                  <div className="min-w-0">
-                    <div className="font-console-mono text-[13px] break-all text-console-text">
-                      {item.name}
-                      {item.required ? (
-                        <span className="text-console-danger"> *</span>
-                      ) : null}
-                    </div>
-                    <div className="mt-0.5 font-console-mono text-[11px] text-console-muted">
-                      {[where, schemaType(schema)].filter(Boolean).join(" · ")}
-                    </div>
-                  </div>
-                  <p className="m-0 text-[13px] leading-5 text-console-muted">
-                    {prose(item.description || schema.description || "")}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+        <section className="flex flex-col">
+          <h3 className="m-0 mb-1 text-[13px] font-medium text-console-muted">参数</h3>
+          {parameters.map((item) => {
+            const schema = resolveSchema(item.schema, components);
+            const where = PARAMETER_IN[item.in ?? ""] ?? item.in ?? "";
+            return (
+              <FieldLine
+                key={`${item.in}-${item.name}`}
+                name={item.name ?? ""}
+                type={[where, schemaType(schema)].filter(Boolean).join(" · ")}
+                description={prose(item.description || schema.description || "")}
+                required={item.required}
+              />
+            );
+          })}
         </section>
       ) : null}
 
       {requestEntries.length > 0 ? (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-2">
           <h3 className="m-0 text-[13px] font-medium text-console-muted">请求体</h3>
           {requestEntries.map(([mediaType, media]) => (
-            <MediaBlock
+            <div
               key={mediaType}
-              mediaType={mediaType}
-              media={media}
-              components={components}
-            />
+              className="overflow-hidden rounded-console-md bg-black/[0.03] px-3.5 py-2.5 dark:bg-white/[0.05]"
+            >
+              <div className="mb-1 font-console-mono text-[11px] text-console-muted">
+                {mediaType}
+              </div>
+              <MediaBlock media={media} components={components} />
+            </div>
           ))}
         </section>
       ) : null}
 
       {operation.responses.length > 0 ? (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-3">
           <h3 className="m-0 text-[13px] font-medium text-console-muted">响应</h3>
-          {operation.responses.map((response) => (
-            <div key={response.status} className="flex flex-col gap-3">
-              <div className="flex items-baseline gap-3">
-                <span className="font-console-mono text-[13px] text-console-text">
-                  {response.status}
-                </span>
-                <span className="text-[13px] leading-5 text-console-muted">
-                  {prose(response.description)}
-                </span>
+          {operation.responses.map((response) => {
+            const bodies = Object.entries(response.content ?? {});
+            return (
+              <div
+                key={response.status}
+                className="overflow-hidden rounded-console-md bg-black/[0.03] dark:bg-white/[0.05]"
+              >
+                <div className="flex flex-col gap-1 px-3.5 py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span
+                      className={cn(
+                        "font-console-mono text-[15px] font-semibold",
+                        response.status.startsWith("2")
+                          ? "text-console-accent"
+                          : "text-console-danger",
+                      )}
+                    >
+                      {response.status}
+                    </span>
+                    {bodies.length > 0 ? (
+                      <span className="font-console-mono text-[11px] text-console-muted">
+                        {bodies.map(([mediaType]) => mediaType).join("、")}
+                      </span>
+                    ) : null}
+                  </div>
+                  {response.description ? (
+                    <p className="m-0 text-[13px] leading-5 text-console-text">
+                      {prose(response.description)}
+                    </p>
+                  ) : null}
+                </div>
+                {bodies.length > 0 ? (
+                  <div className="flex flex-col gap-2 px-3.5 pb-3">
+                    {bodies.map(([mediaType, media]) => (
+                      <MediaBlock
+                        key={`${response.status}-${mediaType}`}
+                        media={media}
+                        components={components}
+                      />
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              {Object.entries(response.content ?? {}).map(([mediaType, media]) => (
-                <MediaBlock
-                  key={`${response.status}-${mediaType}`}
-                  mediaType={mediaType}
-                  media={media}
-                  components={components}
-                />
-              ))}
-            </div>
-          ))}
+            );
+          })}
         </section>
       ) : null}
     </div>
   );
 }
 
+function FieldLine({
+  name,
+  type,
+  description,
+  required,
+  depth = 0,
+}: {
+  name: string;
+  type: string;
+  description: string;
+  required?: boolean;
+  depth?: number;
+}) {
+  return (
+    <div className={cn("py-2", consoleHairline, depth === 1 && "pl-3", depth === 2 && "pl-6")}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 font-console-mono text-[13px] break-all text-console-text">
+          {name}
+          {required ? <span className="text-console-danger"> *</span> : null}
+        </span>
+        {type ? (
+          <span className="shrink-0 text-right font-console-mono text-[11px] text-console-muted">
+            {type}
+          </span>
+        ) : null}
+      </div>
+      {description ? (
+        <p className="m-0 mt-0.5 text-[13px] leading-5 text-console-muted">{description}</p>
+      ) : null}
+    </div>
+  );
+}
+
 function MediaBlock({
-  mediaType,
   media,
   components,
 }: {
-  mediaType: string;
   media: OpenApiMedia;
   components: Record<string, JsonSchema>;
 }) {
@@ -265,10 +356,9 @@ function MediaBlock({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="font-console-mono text-[11px] text-console-muted">{mediaType}</div>
       <SchemaFields schema={schema} components={components} />
       {example ? (
-        <pre className="m-0 overflow-auto rounded-console-md bg-black/[0.04] px-3.5 py-3 font-console-mono text-xs leading-relaxed text-console-text dark:bg-white/[0.06]">
+        <pre className="m-0 overflow-auto rounded-console-sm bg-console-panel px-3.5 py-3 font-console-mono text-xs leading-relaxed text-console-text">
           {example}
         </pre>
       ) : null}
@@ -300,40 +390,26 @@ function SchemaFields({
   const required = new Set(resolved.required ?? []);
 
   return (
-    <div className={cn(depth > 0 && "pl-3")}>
+    <div>
       {properties.map(([name, property]) => {
         const field = resolveSchema(property, components);
         const nested = Object.keys(field.properties ?? {}).length > 0;
-        const itemFields = Object.keys(
-          resolveSchema(field.items, components).properties ?? {},
-        ).length;
+        const items = resolveSchema(field.items, components);
+        const itemFields = Object.keys(items.properties ?? {}).length > 0;
         return (
-          <div key={name} className={cn("py-2.5", consoleHairline)}>
-            <div className="grid grid-cols-[minmax(140px,200px)_minmax(0,1fr)] items-start gap-3">
-              <div className="min-w-0">
-                <div className="font-console-mono text-[13px] break-all text-console-text">
-                  {name}
-                  {required.has(name) ? (
-                    <span className="text-console-danger"> *</span>
-                  ) : null}
-                </div>
-                <div className="mt-0.5 font-console-mono text-[11px] text-console-muted">
-                  {schemaType(field)}
-                </div>
-              </div>
-              <p className="m-0 text-[13px] leading-5 text-console-muted">
-                {prose(field.description || "")}
-              </p>
-            </div>
-            {nested && depth < 3 ? (
+          <div key={name}>
+            <FieldLine
+              name={name}
+              type={schemaType(field)}
+              description={prose(field.description || "")}
+              required={required.has(name)}
+              depth={depth}
+            />
+            {nested && depth < 2 ? (
               <SchemaFields schema={field} components={components} depth={depth + 1} />
             ) : null}
-            {itemFields > 0 && depth < 3 ? (
-              <SchemaFields
-                schema={resolveSchema(field.items, components)}
-                components={components}
-                depth={depth + 1}
-              />
+            {itemFields && depth < 2 ? (
+              <SchemaFields schema={items} components={components} depth={depth + 1} />
             ) : null}
           </div>
         );

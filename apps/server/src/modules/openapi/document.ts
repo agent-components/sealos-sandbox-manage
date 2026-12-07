@@ -657,7 +657,7 @@ export function openApiDocument() {
           operationId: "getBilling",
           summary: "用量账单",
           description:
-            "按 Sealos 广州可用区口径汇总当前用户的 CPU、内存、存储卷与公网端口用量及费用。不含外网流量；不计功能上线前的历史用量。省略 from/to 时默认本月月初至当前时刻。",
+            "按每个沙箱所属区域汇总当前用户的 CPU、内存、存储卷与公网端口用量及费用。区域为广州、杭州、北京；沙箱没有有效区域时归入广州，区域未配置单价时使用内置默认单价。不含外网流量；不计功能上线前的历史用量。省略 from/to 时默认本月月初至当前时刻。",
           security: [{ bearerAuth: [] }],
           parameters: [
             {

@@ -1,16 +1,16 @@
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { config } from 'dotenv';
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { config } from "dotenv";
 
 config({
-  path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env'),
+  path: resolve(dirname(fileURLToPath(import.meta.url)), "../../.env"),
   quiet: true,
 });
 
 export function requireDatabaseUrl() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error('DATABASE_URL is not set');
+    throw new Error("DATABASE_URL is not set");
   }
   return connectionString;
 }
@@ -20,7 +20,7 @@ export function requireDatabaseUrl() {
  * 独立运行可不配置。
  */
 export function getHarnessOrigin(): string | null {
-  const origin = process.env.HARNESS_ORIGIN?.trim().replace(/\/+$/, '');
+  const origin = process.env.HARNESS_ORIGIN?.trim().replace(/\/+$/, "");
   return origin || null;
 }
 
@@ -31,13 +31,4 @@ export function getHarnessOrigin(): string | null {
 export function getHarnessComponentId(): string | null {
   const componentId = process.env.HARNESS_COMPONENT_ID?.trim();
   return componentId || null;
-}
-
-/**
- * 独立运行时由本服务提供 MCP（POST /api/mcp）。
- * 默认关闭。嵌入 Harness 时由宿主提供工具调用，保持关闭即可。
- */
-export function isMcpEnabled(): boolean {
-  const raw = process.env.MCP_ENABLED?.trim().toLowerCase();
-  return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on';
 }

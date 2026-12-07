@@ -16,7 +16,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 - 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
 - 配置项：`HARNESS_ORIGIN`、`HARNESS_COMPONENT_ID`（仅服务端校验需要时配置）
 
-需要本服务对外提供 MCP 时，设置 `MCP_ENABLED=true`（默认关闭），端点为 `POST /api/mcp`。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。控制台「接入 MCP」入口跟随该开关。
+MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。
 
 ## 环境要求
 
