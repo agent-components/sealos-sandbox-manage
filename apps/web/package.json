@@ -15,7 +15,6 @@
     "@trpc/server": "^11.29.4",
     "antd": "^6.7.1",
     "dayjs": "^1.11.23",
-    "listpage-components": "^1.0.45",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server": "workspace:*",

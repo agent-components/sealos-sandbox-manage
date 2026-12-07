@@ -20,12 +20,12 @@ export type TemplateDiffItem = {
 
 export function draftFromTemplate(
   template: Template,
-  diskGi: number,
+  diskGi: number
 ): TemplateDraft {
   const storage = assignStorageNames(
     (template.storage ?? []).map((item, index) =>
-      index === 0 ? { ...item, size: `${diskGi}Gi` } : item,
-    ),
+      index === 0 ? { ...item, size: `${diskGi}Gi` } : item
+    )
   );
   return {
     image: template.image,
@@ -34,7 +34,8 @@ export function draftFromTemplate(
           username: template.imageRegistry.username,
           serverAddress: template.imageRegistry.serverAddress,
           hasPassword: Boolean(
-            template.imageRegistry.password || template.imageRegistry.hasPassword,
+            template.imageRegistry.password ||
+              template.imageRegistry.hasPassword
           ),
         }
       : null,
@@ -128,7 +129,7 @@ function pushDiff(
   items: TemplateDiffItem[],
   label: string,
   before: string,
-  after: string,
+  after: string
 ) {
   if (before === after) return;
   items.push({ label, before, after });
@@ -163,44 +164,44 @@ export function buildTemplateApplyDiff(input: {
     items,
     "镜像",
     formatEmpty(input.current.image ?? ""),
-    formatEmpty(input.nextDraft.image ?? ""),
+    formatEmpty(input.nextDraft.image ?? "")
   );
   pushDiff(
     items,
     "私有镜像仓库",
     formatRegistry(input.current.imageRegistry),
-    formatRegistry(input.nextDraft.imageRegistry),
+    formatRegistry(input.nextDraft.imageRegistry)
   );
   pushDiff(
     items,
     "运行命令",
     formatLaunchCommand(input.current.launchCommand),
-    formatLaunchCommand(input.nextDraft.launchCommand),
+    formatLaunchCommand(input.nextDraft.launchCommand)
   );
   pushDiff(
     items,
     "网络配置",
     formatPorts(input.current.ports),
-    formatPorts(input.nextDraft.ports),
+    formatPorts(input.nextDraft.ports)
   );
   pushDiff(
     items,
     "目录映射",
     formatStorage(input.current.storage),
-    formatStorage(input.nextDraft.storage),
+    formatStorage(input.nextDraft.storage)
   );
   pushDiff(
     items,
     "文件映射",
     formatConfigMap(input.current.configMap),
-    formatConfigMap(input.nextDraft.configMap),
+    formatConfigMap(input.nextDraft.configMap)
   );
 
   const currentEnv = new Map(
-    normalizeEnv(input.current.env).map((item) => [item.name, item.value]),
+    normalizeEnv(input.current.env).map((item) => [item.name, item.value])
   );
   const nextEnv = new Map(
-    normalizeEnv(input.nextEnv).map((item) => [item.name, item.value]),
+    normalizeEnv(input.nextEnv).map((item) => [item.name, item.value])
   );
   const envNames = new Set([...currentEnv.keys(), ...nextEnv.keys()]);
   for (const name of [...envNames].sort()) {
@@ -232,7 +233,7 @@ export function buildTemplateApplyDiff(input: {
     items,
     "自动关机",
     formatIdle(input.current.idle),
-    formatIdle(input.nextIdle),
+    formatIdle(input.nextIdle)
   );
 
   if (
@@ -243,38 +244,9 @@ export function buildTemplateApplyDiff(input: {
       items,
       "环境变量",
       formatEnv(input.current.env),
-      formatEnv(input.nextEnv),
+      formatEnv(input.nextEnv)
     );
   }
 
   return items;
-}
-
-/** 按沙箱当前磁盘，算出套用最新模板后的字段，供 diff 使用。 */
-export function previewTemplateApply(sandbox: Sandbox, template: Template) {
-  const nextDraft = draftFromTemplate(template, sandbox.diskGi);
-  const nextEnv = mergeEnvWithTemplate(sandbox.env, template.env);
-  const nextIdle = {
-    autoShutdown: template.autoShutdown ?? false,
-    idleMinutes: template.idleMinutes ?? 5,
-  };
-  const diffs = buildTemplateApplyDiff({
-    current: {
-      image: sandbox.image,
-      imageRegistry: sandbox.imageRegistry,
-      launchCommand: sandbox.launchCommand,
-      ports: sandbox.ports ?? [],
-      storage: sandbox.storage ?? [],
-      configMap: sandbox.configMap ?? [],
-      env: sandbox.env ?? [],
-      idle: {
-        autoShutdown: sandbox.autoShutdown,
-        idleMinutes: sandbox.idleMinutes,
-      },
-    },
-    nextDraft,
-    nextEnv,
-    nextIdle,
-  });
-  return { nextDraft, nextEnv, nextIdle, diffs };
 }

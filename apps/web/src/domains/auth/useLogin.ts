@@ -2,13 +2,6 @@ import { TRPCClientError } from "@trpc/client";
 import { useEffect, useRef, useState } from "react";
 import { setUnauthorizedHandler } from "@/api/errorLink";
 import { trpc } from "@/api/trpc";
-import { getAppMode } from "@/domains/runtime/embed";
-import {
-  exchangeHarnessSsoOnce,
-  peekHarnessSsoInflight,
-  peekHarnessSsoSuccess,
-  takeHarnessSsoCode,
-} from "./harness-sso-client";
 import {
   clearSessionStartedAt,
   ensureSessionStartedAt,
@@ -16,7 +9,6 @@ import {
 } from "./session-started";
 import { clearToken, readToken, writeToken, type Session } from "./session";
 
-const EMBED_OPEN_HINT = "请从 Harness Admin 打开";
 const SUCCESS_HOLD_MS = 720;
 
 function isUnauthorized(error: unknown) {
@@ -36,21 +28,6 @@ function loginErrorMessage(error: unknown) {
   } catch {
     return message || "登录失败";
   }
-}
-
-async function restoreEmbeddedSession() {
-  const cached = peekHarnessSsoSuccess();
-  if (cached) return cached.user;
-
-  const pending = peekHarnessSsoInflight();
-  if (pending) {
-    const result = await pending;
-    return result.user;
-  }
-
-  const token = readToken();
-  if (!token) return null;
-  return trpc.auth.me.query(undefined, { context: { silent: true } });
 }
 
 export function useLogin() {
@@ -73,44 +50,8 @@ export function useLogin() {
 
   useEffect(() => {
     let cancelled = false;
-    const mode = getAppMode();
 
     async function boot() {
-      if (mode === "embedded") {
-        const code = takeHarnessSsoCode();
-
-        try {
-          if (code) {
-            const result = await exchangeHarnessSsoOnce(code);
-            if (cancelled) return;
-            ensureSessionStartedAt();
-            setSession(result.user);
-            setError("");
-          } else {
-            const user = await restoreEmbeddedSession();
-            if (cancelled) return;
-            if (user) {
-              ensureSessionStartedAt();
-              setSession(user);
-              setError("");
-            } else {
-              setSession(null);
-              setError(EMBED_OPEN_HINT);
-            }
-          }
-        } catch {
-          clearToken();
-          clearSessionStartedAt();
-          if (!cancelled) {
-            setSession(null);
-            setError(EMBED_OPEN_HINT);
-          }
-        } finally {
-          if (!cancelled) setReady(true);
-        }
-        return;
-      }
-
       const token = readToken();
       if (!token) {
         if (!cancelled) setReady(true);
@@ -143,11 +84,6 @@ export function useLogin() {
   }, []);
 
   async function login(input: { username: string; password: string }) {
-    if (getAppMode() === "embedded") {
-      setError(EMBED_OPEN_HINT);
-      return;
-    }
-
     const attempt = ++loginAttempt.current;
     setError("");
     setSucceeded(false);

@@ -109,38 +109,8 @@ export type TemplateEnv = z.infer<typeof TemplateEnvSchema>;
 export type TemplateStorage = z.infer<typeof TemplateStorageSchema>;
 export type TemplateConfigMap = z.infer<typeof TemplateConfigMapSchema>;
 
-export const CreateTemplateSchema = z.object({
-  /** 可省略；省略时由服务端生成随机英文 ID */
-  id: slugSchema.optional(),
-  name: z.string().min(1).max(64),
-  description: z.string().max(200).optional(),
-  image: z.string().min(1).max(256),
-  imageRegistry: TemplateImageRegistryWriteSchema.nullable().optional(),
-  launchCommand: TemplateLaunchCommandSchema.optional(),
-  cpu: ResourceSpecSchema.shape.cpu.default(0.5),
-  memoryGi: ResourceSpecSchema.shape.memoryGi.default(0.5),
-  replicas: z.number().int().min(1).max(20).default(1),
-  autoShutdown: z.boolean().default(false),
-  idleMinutes: IdleMinutesSchema.default(5),
-  ports: z
-    .array(TemplatePortSchema)
-    .min(1)
-    .default([{ number: 80, protocol: "http", isPublic: true }]),
-  env: z.array(TemplateEnvSchema).default([]),
-  storage: z.array(TemplateStorageSchema).default([]),
-  configMap: z.array(TemplateConfigMapSchema).default([]),
-});
-
-export const UpdateTemplateSchema = CreateTemplateSchema.omit({
-  id: true,
-}).partial();
-
 export function defaultTemplatePorts(): TemplatePort[] {
   return [{ number: 80, protocol: "http", isPublic: true }];
-}
-
-export function defaultTemplateStorage(): TemplateStorage[] {
-  return [{ name: sealosStorageName("/data"), path: "/data", size: "3Gi" }];
 }
 
 /** 解析 Sealos size 字符串（如 3Gi、1Ti）为 Gi 数值 */

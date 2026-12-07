@@ -5,10 +5,10 @@
 ```
 src/
 ├── main.tsx                 # 入口
-├── app/                     # 应用壳：Provider、鉴权门控、模式路由
+├── app/                     # 应用壳：Provider、鉴权门控、路由
 ├── api/                     # 网络层：tRPC client、错误链路、DTO
-├── domains/                 # 领域层：schema、纯函数、auth/runtime hooks
-├── shared/                  # 共享层：lib + 跨页面 UI（含 console 设计系统）
+├── domains/                 # 领域层：schema、纯函数、auth hooks
+├── shared/                  # 共享层：lib + Console UI
 ├── layouts/                 # 布局壳（侧栏、导航）
 ├── pages/                   # 路由级页面（按业务特性分子目录）
 └── styles/                  # 全局样式 / Design Token
@@ -16,20 +16,22 @@ src/
 
 ## 分层约定
 
-| 层         | 职责                                   | 可依赖                                   |
-| ---------- | -------------------------------------- | ---------------------------------------- |
-| `app/`     | 组装 Provider、Shell、全局浮层         | 任意下层                                 |
-| `pages/`   | 页面编排、页面私有组件与 listpage 配置 | `api` / `domains` / `shared` / `layouts` |
-| `layouts/` | 控制台框架与导航                       | `shared` / `domains`（轻量）             |
-| `shared/`  | 无业务归属的 UI 与工具                 | `domains`（仅类型/纯函数时）             |
-| `domains/` | 业务规则、Zod schema、会话             | `api`（仅 auth 等基础设施）              |
-| `api/`     | 传输与契约类型                         | `domains`（DTO 引用 schema）             |
+| 层         | 职责                           | 可依赖                                   |
+| ---------- | ------------------------------ | ---------------------------------------- |
+| `app/`     | 组装 Provider、Shell、全局浮层 | 任意下层                                 |
+| `pages/`   | 页面编排与页面私有组件         | `api` / `domains` / `shared` / `layouts` |
+| `layouts/` | 控制台框架与导航               | `shared` / `domains`（轻量）             |
+| `shared/`  | 无业务归属的 UI 与工具         | `domains`（仅类型/纯函数时）             |
+| `domains/` | 业务规则、Zod schema、会话     | `api`（仅 auth 等基础设施）              |
+| `api/`     | 传输与契约类型                 | `domains`（DTO 引用 schema）             |
 
 禁止：
 
 - `domains/` 引用 `pages/` 或 `layouts/`
 - `shared/ui` 引用具体页面路径
 - 把页面业务备注直接渲染到 DOM（见仓库 UI 规则）
+
+本应用为独立控制台，不再作为 Harness iframe 子应用；已移除 `listpage-components` 与 embedded 双模式。
 
 ## 路径别名
 
@@ -42,24 +44,28 @@ import type { Sandbox } from "@/domains/sandbox/schema";
 import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
 ```
 
-优先从子路径导入；各层 `index.ts` 仅作公共 API 聚合，避免循环依赖。
-
 ## 页面目录习惯
 
 ```
 pages/<feature>/
-├── <Feature>Page.tsx           # 路由入口（Console 或 Embedded）
+├── <Feature>ConsolePage.tsx    # 路由入口
 ├── components/                 # 仅本页使用的 UI
-├── config/                     # listpage 列 / 筛选 / request（embedded）
+│   └── <feature-detail>/       # 大组件拆分（hook / sections / styles）
 └── *.ts                        # 页面私有 model
 ```
 
-双模式说明：
-
-- `*ConsolePage`：standalone 控制台视觉
-- `*ListPage`：Harness embedded（listpage-components）
-
 跨页复用的控件上移到 `shared/ui`，跨页纯逻辑上移到 `domains/`。
+Console 表单样式与字段走 `shared/ui/console/form-styles` + `ConsoleFormField`。
+
+### 大文件拆分约定
+
+入口文件保持薄编排（一般 <300 行）：
+
+1. `styles.ts` / `*-styles.ts`：className token
+2. `helpers.ts` / `model.ts`：纯函数与表单 model
+3. `useXxx.ts(x)`：状态、请求、副作用
+4. `sections/` 或 `components/`：分区 / Tab UI
+5. 原路径继续 export 公共组件，避免打断引用
 
 ## 新增代码指引
 

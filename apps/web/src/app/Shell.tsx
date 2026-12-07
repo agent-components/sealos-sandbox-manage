@@ -1,17 +1,8 @@
-import { ApiOutlined } from "@ant-design/icons";
-import { App as AntdApp, FloatButton } from "antd";
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { App as AntdApp } from "antd";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { trpc } from "@/api/trpc";
 import { McpConnectModal } from "@/app/components/McpConnectModal";
 import { useLogin } from "@/domains/auth/useLogin";
-import { getAppMode } from "@/domains/runtime/embed";
 import {
   ConsoleLayout,
   ConsolePlaceholder,
@@ -21,23 +12,11 @@ import {
   type ConsoleProfileItem,
 } from "@/layouts/console";
 import { BillingConsolePage } from "@/pages/billing/BillingConsolePage";
-import { EmbeddedBlockedPage } from "@/pages/login/EmbeddedBlockedPage";
 import { LoginPage } from "@/pages/login/LoginPage";
 import { OverviewPage } from "@/pages/overview/OverviewPage";
-import { SandboxListPage } from "@/pages/sandboxes/SandboxListPage";
 import { SandboxesConsolePage } from "@/pages/sandboxes/SandboxesConsolePage";
 import { SystemSettingsPage } from "@/pages/settings/SystemSettingsPage";
-import { TemplateListPage } from "@/pages/templates/TemplateListPage";
 import { TemplatesConsolePage } from "@/pages/templates/TemplatesConsolePage";
-
-type EmbeddedMenuKey = "sandboxes" | "templates";
-
-const EMBEDDED_ROUTES: EmbeddedMenuKey[] = ["sandboxes", "templates"];
-
-function embeddedMenuKeyFromPath(pathname: string): EmbeddedMenuKey {
-  const key = pathname.replace(/^\//, "") as EmbeddedMenuKey;
-  return EMBEDDED_ROUTES.includes(key) ? key : "sandboxes";
-}
 
 function PageSuspense({ children }: { children: ReactNode }) {
   return (
@@ -53,25 +32,14 @@ function PageSuspense({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * 应用壳：鉴权门控、standalone / embedded 双模式路由、全局浮层。
- * 页面内容只从 pages/* 组装，不在此写业务表单逻辑。
- */
+/** 应用壳：鉴权门控、控制台路由、全局浮层。 */
 export function Shell() {
-  const appMode = useMemo(() => getAppMode(), []);
-  const embedded = appMode === "embedded";
   const { session, error, pending, succeeded, ready, login, logout } =
     useLogin();
-  const [menuKey, setMenuKey] = useState<ConsoleMenuKey | EmbeddedMenuKey>(
-    () => {
-      if (typeof window === "undefined") {
-        return embedded ? "sandboxes" : CONSOLE_HOME_KEY;
-      }
-      return embedded
-        ? embeddedMenuKeyFromPath(window.location.pathname)
-        : consoleMenuKeyFromPath(window.location.pathname);
-    },
-  );
+  const [menuKey, setMenuKey] = useState<ConsoleMenuKey>(() => {
+    if (typeof window === "undefined") return CONSOLE_HOME_KEY;
+    return consoleMenuKeyFromPath(window.location.pathname);
+  });
   const [mcpOpen, setMcpOpen] = useState(false);
   const [mcpEnabled, setMcpEnabled] = useState(false);
   const [openSandboxViewId, setOpenSandboxViewId] = useState<string | null>(
@@ -96,10 +64,6 @@ export function Shell() {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.appMode = appMode;
-  }, [appMode]);
-
   const navigateConsole = useCallback((key: ConsoleMenuKey) => {
     setMenuKey(key);
     if (window.location.pathname !== `/${key}`) {
@@ -108,7 +72,7 @@ export function Shell() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !session || embedded) return;
+    if (typeof window === "undefined" || !session) return;
     const params = new URLSearchParams(window.location.search);
     const view = params.get("view");
     if (!view) return;
@@ -117,10 +81,10 @@ export function Shell() {
     params.delete("view");
     const qs = params.toString();
     window.history.replaceState(null, "", `/sandboxes${qs ? `?${qs}` : ""}`);
-  }, [embedded, session]);
+  }, [session]);
 
   useEffect(() => {
-    if (embedded || typeof window === "undefined" || !session) return;
+    if (typeof window === "undefined" || !session) return;
     const key = consoleMenuKeyFromPath(window.location.pathname);
     if (key === "settings" && session.role !== "ADMIN") {
       navigateConsole(CONSOLE_HOME_KEY);
@@ -130,18 +94,18 @@ export function Shell() {
       window.history.replaceState(null, "", `/${key}${window.location.search}`);
     }
     setMenuKey(key);
-  }, [embedded, navigateConsole, session]);
+  }, [navigateConsole, session]);
 
   const profileItems = useMemo((): ConsoleProfileItem[] => {
     const items: ConsoleProfileItem[] = [
       ...(mcpEnabled
         ? [
-            {
-              key: "mcp",
-              label: "接入 MCP",
-              onClick: () => setMcpOpen(true),
-            },
-          ]
+          {
+            key: "mcp",
+            label: "接入 MCP",
+            onClick: () => setMcpOpen(true),
+          },
+        ]
         : []),
       {
         key: "billing",
@@ -157,11 +121,6 @@ export function Shell() {
   }
 
   if (!session) {
-    if (embedded) {
-      return (
-        <EmbeddedBlockedPage message={error || "请从 Harness Admin 打开"} />
-      );
-    }
     return (
       <AntdApp>
         <LoginPage
@@ -174,63 +133,8 @@ export function Shell() {
     );
   }
 
-  const goTemplates = () => {
-    setMenuKey("templates");
-    window.history.replaceState(
-      null,
-      "",
-      `/templates${window.location.search}`,
-    );
-  };
-
-  const shellModals = (
-    <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
-  );
-
-  if (embedded) {
-    const embeddedKey = embeddedMenuKeyFromPath(`/${menuKey}`);
-    let content: ReactNode = null;
-    if (embeddedKey === "sandboxes") {
-      content = (
-        <SandboxListPage
-          initialViewSandboxId={openSandboxViewId}
-          onConsumedInitialView={() => setOpenSandboxViewId(null)}
-          onNavigateTemplates={goTemplates}
-        />
-      );
-    } else if (embeddedKey === "templates") {
-      content = <TemplateListPage />;
-    } else {
-      content = (
-        <SandboxListPage
-          initialViewSandboxId={openSandboxViewId}
-          onConsumedInitialView={() => setOpenSandboxViewId(null)}
-          onNavigateTemplates={goTemplates}
-        />
-      );
-    }
-
-    return (
-      <>
-        <div className="box-border h-full min-h-full overflow-auto p-6">
-          <PageSuspense>{content}</PageSuspense>
-        </div>
-        {mcpEnabled ? (
-          <FloatButton
-            icon={<ApiOutlined />}
-            tooltip="接入 MCP"
-            onClick={() => setMcpOpen(true)}
-            style={{ insetInlineStart: 24, insetInlineEnd: "auto" }}
-          />
-        ) : null}
-        {shellModals}
-      </>
-    );
-  }
-
-  const activeKey = menuKey as ConsoleMenuKey;
   let consoleContent: ReactNode;
-  if (activeKey === "overview") {
+  if (menuKey === "overview") {
     consoleContent = (
       <OverviewPage
         onNavigate={navigateConsole}
@@ -240,7 +144,7 @@ export function Shell() {
         }}
       />
     );
-  } else if (activeKey === "sandboxes") {
+  } else if (menuKey === "sandboxes") {
     consoleContent = (
       <SandboxesConsolePage
         initialViewSandboxId={openSandboxViewId}
@@ -250,11 +154,11 @@ export function Shell() {
         onNavigateTemplates={() => navigateConsole("templates")}
       />
     );
-  } else if (activeKey === "templates") {
+  } else if (menuKey === "templates") {
     consoleContent = <TemplatesConsolePage />;
-  } else if (activeKey === "billing") {
+  } else if (menuKey === "billing") {
     consoleContent = <BillingConsolePage />;
-  } else if (activeKey === "settings") {
+  } else if (menuKey === "settings") {
     consoleContent =
       session.role === "ADMIN" ? (
         <SystemSettingsPage />
@@ -268,13 +172,13 @@ export function Shell() {
         />
       );
   } else {
-    consoleContent = <ConsolePlaceholder activeKey={activeKey} />;
+    consoleContent = <ConsolePlaceholder activeKey={menuKey} />;
   }
 
   return (
     <>
       <ConsoleLayout
-        activeKey={activeKey}
+        activeKey={menuKey}
         username={session.username}
         displayName={session.displayName || session.username}
         profileItems={profileItems}
@@ -286,9 +190,9 @@ export function Shell() {
         onNavigate={navigateConsole}
         onLogout={() => void logout()}
       >
-        {consoleContent}
+        <PageSuspense>{consoleContent}</PageSuspense>
       </ConsoleLayout>
-      {shellModals}
+      <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
     </>
   );
 }

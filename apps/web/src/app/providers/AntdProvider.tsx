@@ -1,18 +1,44 @@
-import { useMemo, type ReactNode } from "react";
-import { AppProvider, useProTheme } from "listpage-components";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ConfigProvider, theme as antdTheme } from "antd";
+import zhCN from "antd/locale/zh_CN";
 import { cn } from "@/shared/lib/cn";
-import { readHarnessThemeId } from "@/domains/runtime/harness-query";
+
+function usePrefersDark() {
+  const [dark, setDark] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => setDark(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  return dark;
+}
 
 const shellFill = [
-  "[&:has(.console-layout)_.app-provider]:flex [&:has(.console-layout)_.app-provider]:h-full [&:has(.console-layout)_.app-provider]:min-h-0 [&:has(.console-layout)_.app-provider]:w-full [&:has(.console-layout)_.app-provider]:flex-1 [&:has(.console-layout)_.app-provider]:flex-col",
   "[&:has(.console-layout)_.ant-app]:flex [&:has(.console-layout)_.ant-app]:h-full [&:has(.console-layout)_.ant-app]:min-h-0 [&:has(.console-layout)_.ant-app]:w-full [&:has(.console-layout)_.ant-app]:flex-1 [&:has(.console-layout)_.ant-app]:flex-col",
-  "[&:has(.login-page)_.app-provider]:flex [&:has(.login-page)_.app-provider]:h-full [&:has(.login-page)_.app-provider]:min-h-0 [&:has(.login-page)_.app-provider]:w-full [&:has(.login-page)_.app-provider]:flex-1 [&:has(.login-page)_.app-provider]:flex-col",
   "[&:has(.login-page)_.ant-app]:flex [&:has(.login-page)_.ant-app]:h-full [&:has(.login-page)_.ant-app]:min-h-0 [&:has(.login-page)_.ant-app]:w-full [&:has(.login-page)_.ant-app]:flex-1 [&:has(.login-page)_.ant-app]:flex-col",
 ].join(" ");
 
 export function AntdProvider({ children }: { children: ReactNode }) {
-  const defaultThemeId = useMemo(() => readHarnessThemeId() ?? undefined, []);
-  const theme = useProTheme({ defaultThemeId });
+  const dark = usePrefersDark();
+  const theme = useMemo(
+    () => ({
+      algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      token: {
+        colorPrimary: "#0071e3",
+        borderRadius: 10,
+        fontFamily:
+          '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif',
+      },
+    }),
+    [dark],
+  );
 
   return (
     <div
@@ -23,7 +49,9 @@ export function AntdProvider({ children }: { children: ReactNode }) {
         shellFill,
       )}
     >
-      <AppProvider {...theme.appProviderProps}>{children}</AppProvider>
+      <ConfigProvider locale={zhCN} theme={theme}>
+        {children}
+      </ConfigProvider>
     </div>
   );
 }

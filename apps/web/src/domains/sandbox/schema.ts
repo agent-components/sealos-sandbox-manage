@@ -58,18 +58,6 @@ export const IdleMinutesSchema = z
   .min(5, "等待时长至少 5 分钟")
   .max(10080, "等待时长最长 7 天");
 
-export const IdleConfigSchema = z.object({
-  autoShutdown: z.boolean(),
-  idleMinutes: IdleMinutesSchema,
-});
-
-export type IdleConfig = z.infer<typeof IdleConfigSchema>;
-
-export const DEFAULT_IDLE_CONFIG: IdleConfig = {
-  autoShutdown: false,
-  idleMinutes: 5,
-};
-
 export const SandboxPortSchema = z.object({
   number: z.number().int(),
   protocol: z.enum(["http", "grpc", "ws", "tcp", "udp", "sctp"]).optional(),
@@ -150,85 +138,3 @@ export const CreateSandboxEnvSchema = z.object({
   name: z.string().min(1).max(128),
   value: z.string().max(4096).default(""),
 });
-
-export const CreateSandboxSchema = z.object({
-  templateId: z.string().min(1, "请选择模板"),
-  regionId: RegionIdSchema.optional(),
-  cpu: ResourceSpecSchema.shape.cpu.optional(),
-  memoryGi: ResourceSpecSchema.shape.memoryGi.optional(),
-  diskGi: ResourceSpecSchema.shape.diskGi.optional(),
-  env: z.array(CreateSandboxEnvSchema).default([]),
-  tags: TagsSchema.default([]),
-  autoShutdown: z.boolean().optional(),
-  idleMinutes: IdleMinutesSchema.optional(),
-  name: z
-    .string()
-    .min(1)
-    .max(48)
-    .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, {
-      message: "名称只能包含小写字母、数字和连字符，且首尾为字母或数字",
-    })
-    .optional(),
-});
-
-export const RunSandboxCommandSchema = z.object({
-  command: z
-    .string()
-    .trim()
-    .min(1, "请提供命令")
-    .max(16384, "命令最长 16384 个字符"),
-});
-
-export const ArtifactPathSchema = z
-  .string()
-  .trim()
-  .min(1, "请提供文件路径")
-  .max(4096, "路径最长 4096 个字符")
-  .refine((value) => value.startsWith("/"), "路径必须是沙箱内的绝对路径")
-  .refine((value) => !value.includes("\0"), "路径无效");
-
-export type RunSandboxCommand = z.infer<typeof RunSandboxCommandSchema>;
-
-export const UpdateSandboxPortSchema = z.object({
-  number: z.number().int().min(1).max(65535),
-  protocol: z
-    .enum(["http", "grpc", "ws", "tcp", "udp", "sctp"])
-    .default("http"),
-  isPublic: z.boolean().default(true),
-});
-
-export const UpdateSandboxSchema = z
-  .object({
-    cpu: ResourceSpecSchema.shape.cpu.optional(),
-    memoryGi: ResourceSpecSchema.shape.memoryGi.optional(),
-    diskGi: ResourceSpecSchema.shape.diskGi.optional(),
-    env: z.array(CreateSandboxEnvSchema).optional(),
-    ports: z.array(UpdateSandboxPortSchema).min(1).optional(),
-    tags: TagsSchema.optional(),
-    autoShutdown: z.boolean().optional(),
-    idleMinutes: IdleMinutesSchema.optional(),
-    /** 为 true 时按关联模板最新配置同步到 Sealos（保存时触发） */
-    applyTemplate: z.boolean().optional(),
-  })
-  .refine(
-    (value) =>
-      value.cpu !== undefined ||
-      value.memoryGi !== undefined ||
-      value.diskGi !== undefined ||
-      value.env !== undefined ||
-      value.ports !== undefined ||
-      value.tags !== undefined ||
-      value.autoShutdown !== undefined ||
-      value.idleMinutes !== undefined ||
-      value.applyTemplate === true,
-    { message: "没有可更新的字段" }
-  )
-  .refine(
-    (value) => {
-      const count = [value.cpu, value.memoryGi, value.diskGi].filter(
-        (item) => item !== undefined
-      ).length;
-      return count === 0 || count === 3;
-    },
-    { message: "更新规格时需要同时提供 CPU、内存和磁盘" }
-  );

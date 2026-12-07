@@ -1,7 +1,31 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { App as AntdApp } from "antd";
 import { ConsoleSelect } from "@/shared/ui/console/ConsoleSelect";
 import { ConsoleTagInput } from "@/shared/ui/console/ConsoleTagInput";
+import { ConsoleFormField } from "@/shared/ui/console/ConsoleFormField";
+import {
+  consoleFormLoading,
+  tfcActions,
+  tfcBody,
+  tfcBtnGhost,
+  tfcBtnPrimary,
+  tfcFields,
+  tfcHeader,
+  tfcHeaderCopy,
+  tfcHeaderDesc,
+  tfcHeaderTitle,
+  tfcInline,
+  tfcInlineInput,
+  tfcInput,
+  tfcNav,
+  tfcNavItem,
+  tfcPanel,
+  tfcRoot,
+  tfcSwitch,
+  tfcSwitchHint,
+  tfcSwitchRow,
+  tfcTextarea,
+} from "@/shared/ui/console/form-styles";
 import { trpc } from "@/api/trpc";
 import type { RegionPublic } from "@/api/types";
 import { formatEnvText, parseEnvText } from "@/domains/env-text";
@@ -17,34 +41,6 @@ import {
 import type { Template } from "@/domains/template/schema";
 import { primaryDiskGi } from "@/domains/template/schema";
 import { cn } from "@/shared/lib/cn";
-import {
-  sandboxLoading,
-  tfcActions,
-  tfcBody,
-  tfcBtnGhost,
-  tfcBtnPrimary,
-  tfcError,
-  tfcField,
-  tfcFields,
-  tfcHeader,
-  tfcHeaderCopy,
-  tfcHeaderDesc,
-  tfcHeaderTitle,
-  tfcHint,
-  tfcInline,
-  tfcInlineInput,
-  tfcInput,
-  tfcLabel,
-  tfcNav,
-  tfcNavItem,
-  tfcPanel,
-  tfcRequired,
-  tfcRoot,
-  tfcSwitch,
-  tfcSwitchHint,
-  tfcSwitchRow,
-  tfcTextarea,
-} from "@/pages/templates/components/TemplateFormConsole";
 
 const SECTIONS = [
   { key: "basic", label: "基本信息" },
@@ -56,32 +52,6 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
 type FieldErrors = Partial<
   Record<"regionId" | "templateId" | "name" | "tags", string>
 >;
-
-function Field({
-  label,
-  required,
-  hint,
-  error,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  hint?: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={tfcField}>
-      <div className={tfcLabel}>
-        {label}
-        {required ? <span className={tfcRequired}> *</span> : null}
-      </div>
-      {children}
-      {error ? <div className={tfcError}>{error}</div> : null}
-      {!error && hint ? <div className={tfcHint}>{hint}</div> : null}
-    </div>
-  );
-}
 
 export function CreateSandboxConsole({
   initialTemplateId = null,
@@ -243,7 +213,7 @@ export function CreateSandboxConsole({
   }
 
   if (loading) {
-    return <div className={sandboxLoading}>加载中…</div>;
+    return <div className={consoleFormLoading}>加载中…</div>;
   }
 
   if (bootError) {
@@ -308,7 +278,7 @@ export function CreateSandboxConsole({
         <div className={tfcPanel}>
           {section === "basic" ? (
             <div className={tfcFields}>
-              <Field label="区域" required error={errors.regionId}>
+              <ConsoleFormField label="区域" required error={errors.regionId}>
                 <ConsoleSelect
                   value={regionId}
                   disabled={creating}
@@ -324,8 +294,8 @@ export function CreateSandboxConsole({
                     setRegionId(next);
                   }}
                 />
-              </Field>
-              <Field label="模板" required error={errors.templateId}>
+              </ConsoleFormField>
+              <ConsoleFormField label="模板" required error={errors.templateId}>
                 <ConsoleSelect
                   value={templateId}
                   disabled={creating}
@@ -340,8 +310,8 @@ export function CreateSandboxConsole({
                     if (tpl) applyTemplate(tpl);
                   }}
                 />
-              </Field>
-              <Field
+              </ConsoleFormField>
+              <ConsoleFormField
                 label="沙箱 ID"
                 hint="可自行填写，留空则创建时自动生成。"
                 error={errors.name}
@@ -361,8 +331,8 @@ export function CreateSandboxConsole({
                     setName(e.target.value.toLowerCase());
                   }}
                 />
-              </Field>
-              <Field
+              </ConsoleFormField>
+              <ConsoleFormField
                 label="标签"
                 hint="输入后回车添加，可用逗号分隔。"
                 error={errors.tags}
@@ -376,13 +346,13 @@ export function CreateSandboxConsole({
                     setTags(next);
                   }}
                 />
-              </Field>
+              </ConsoleFormField>
             </div>
           ) : null}
 
           {section === "advanced" ? (
             <div className={tfcFields}>
-              <Field
+              <ConsoleFormField
                 label="环境变量"
                 hint="每行一个 KEY=VALUE，以 # 开头的行为注释。"
               >
@@ -394,8 +364,8 @@ export function CreateSandboxConsole({
                   placeholder={"KEY=value\n# comment"}
                   onChange={(e) => setEnvText(e.target.value)}
                 />
-              </Field>
-              <Field label="CPU">
+              </ConsoleFormField>
+              <ConsoleFormField label="CPU">
                 <ConsoleSelect
                   value={resources.cpu}
                   disabled={creating}
@@ -410,8 +380,8 @@ export function CreateSandboxConsole({
                     }))
                   }
                 />
-              </Field>
-              <Field label="内存">
+              </ConsoleFormField>
+              <ConsoleFormField label="内存">
                 <ConsoleSelect
                   value={resources.memoryGi}
                   disabled={creating}
@@ -426,8 +396,8 @@ export function CreateSandboxConsole({
                     }))
                   }
                 />
-              </Field>
-              <Field label="空闲关机">
+              </ConsoleFormField>
+              <ConsoleFormField label="空闲关机">
                 <div className={tfcSwitchRow}>
                   <button
                     type="button"
@@ -461,7 +431,7 @@ export function CreateSandboxConsole({
                     <span>分钟后关机</span>
                   </div>
                 ) : null}
-              </Field>
+              </ConsoleFormField>
             </div>
           ) : null}
         </div>

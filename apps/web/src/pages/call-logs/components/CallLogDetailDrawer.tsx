@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { App, Typography } from "antd";
-import { ProDrawer } from "listpage-components/ProDrawer";
+import { App, Drawer, Typography } from "antd";
 import { trpc } from "@/api/trpc";
 import { cn } from "@/shared/lib/cn";
 import { formatTime, sandboxIdOf } from "@/domains/call-log/format";
@@ -253,24 +252,16 @@ export function CallLogDetailDrawer({
   }, [logId, message, onClose]);
 
   return (
-    <ProDrawer
+    <Drawer
       open={!!logId}
-      size="medium"
+      width={560}
       title={
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 16, lineHeight: 1.4 }}>
+        <div className="min-w-0">
+          <div className="text-base leading-snug text-console-text">
             {sandboxIdOf(detail?.log) || "调用详情"}
           </div>
           {detail ? (
-            <div
-              style={{
-                marginTop: 2,
-                fontSize: 12,
-                fontWeight: 400,
-                lineHeight: 1.4,
-                color: "var(--ant-color-text-secondary)",
-              }}
-            >
+            <div className="mt-0.5 text-xs font-normal leading-snug text-console-muted">
               {formatTime(
                 detail.log.startedAt ||
                 detail.log.completedAt ||
@@ -281,12 +272,13 @@ export function CallLogDetailDrawer({
         </div>
       }
       onClose={onClose}
+      destroyOnHidden
     >
       {detailLoading || !detail ? (
         <Typography.Text type="secondary">加载中…</Typography.Text>
       ) : (
         <LogBody detail={detail} />
       )}
-    </ProDrawer>
+    </Drawer>
   );
 }
