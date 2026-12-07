@@ -44,6 +44,9 @@ export function SandboxesConsolePage({
   const [mode, setMode] = useState<'list' | 'create' | 'detail'>('list');
   const [createTemplateId, setCreateTemplateId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailSection, setDetailSection] = useState<
+    'basic' | 'diagnose' | undefined
+  >(undefined);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -124,13 +127,15 @@ export function SandboxesConsolePage({
     setCreateTemplateId(null);
   }
 
-  function openDetail(id: string) {
+  function openDetail(id: string, section?: 'basic' | 'diagnose') {
     setDetailId(id);
+    setDetailSection(section);
     setMode('detail');
   }
 
   function closeDetail() {
     setDetailId(null);
+    setDetailSection(undefined);
     setMode('list');
   }
 
@@ -154,8 +159,9 @@ export function SandboxesConsolePage({
   if (mode === 'detail' && detailId) {
     return (
       <SandboxDetailConsole
-        key={detailId}
+        key={`${detailId}-${detailSection ?? 'basic'}`}
         sandboxId={detailId}
+        initialSection={detailSection}
         onBack={closeDetail}
         onChanged={() => void load({ silent: true })}
       />
@@ -246,6 +252,13 @@ export function SandboxesConsolePage({
                   {formatCreatedAt(item.createdAt)}
                 </div>
                 <div className="sandboxes-console-col-actions">
+                  <button
+                    type="button"
+                    className="sandboxes-console-link"
+                    onClick={() => openDetail(item.id, 'diagnose')}
+                  >
+                    排查
+                  </button>
                   <button
                     type="button"
                     className="sandboxes-console-enter"

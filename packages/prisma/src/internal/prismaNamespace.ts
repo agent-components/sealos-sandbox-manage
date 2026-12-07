@@ -1014,6 +1014,8 @@ export const SandboxRecordScalarFieldEnum = {
   state: 'state',
   autoShutdown: 'autoShutdown',
   idleMinutes: 'idleMinutes',
+  ideEnabled: 'ideEnabled',
+  desktopEnabled: 'desktopEnabled',
   lastActivityAt: 'lastActivityAt',
   inflight: 'inflight',
   updatedAt: 'updatedAt',

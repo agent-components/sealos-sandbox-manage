@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
-import { Alert, Flex, Modal, Spin } from "antd";
+import { Alert, Button, Flex, Modal, Spin, Typography } from "antd";
 import { trpc } from '@/api/trpc';
 import {
   SANDBOX_DESKTOP_HEIGHT,
@@ -16,6 +16,9 @@ type Props = {
 
 const VIEW_GUTTER = 48;
 const HEADER_HEIGHT = 48;
+/** Sealos running 后，6080/noVNC 仍可能晚几秒到一分钟才有公网地址。 */
+const READY_POLL_MS = 3_000;
+const READY_TIMEOUT_MS = 90_000;
 
 /** 在视口里放下一块 1920×1080 的画面，并给出等比缩放。 */
 function fitDesktop(viewportWidth: number, viewportHeight: number) {
@@ -36,11 +39,21 @@ function fitDesktop(viewportWidth: number, viewportHeight: number) {
   };
 }
 
+function isWaitingForDesktop(error: string) {
+  return (
+    error.includes("尚无公网地址") ||
+    error.includes("请先开机") ||
+    error.includes("未就绪")
+  );
+}
+
 export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fit, setFit] = useState(() => fitDesktop(1440, 900));
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -54,35 +67,66 @@ export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
     if (!open || !sandboxId) {
       setUrl(null);
       setError(null);
+      setWaiting(false);
       setLoading(false);
       return;
     }
+
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const startedAt = Date.now();
+
     setUrl(null);
     setError(null);
+    setWaiting(false);
     setLoading(true);
-    void trpc
-      .sandboxes.get.query({ id: sandboxId })
-      .then(({ sandbox }) => {
+
+    const probe = async () => {
+      try {
+        const { sandbox } = await trpc.sandboxes.get.query({ id: sandboxId });
         if (cancelled) return;
         const result = sandboxDesktopUrl(sandbox);
-        if (!result.ok) {
-          setError(result.error);
+        if (result.ok) {
+          setUrl(result.url);
+          setError(null);
+          setWaiting(false);
+          setLoading(false);
           return;
         }
-        setUrl(result.url);
-      })
-      .catch((err: unknown) => {
+
+        const elapsed = Date.now() - startedAt;
+        if (isWaitingForDesktop(result.error) && elapsed < READY_TIMEOUT_MS) {
+          setWaiting(true);
+          setError(null);
+          setLoading(true);
+          timer = setTimeout(() => {
+            void probe();
+          }, READY_POLL_MS);
+          return;
+        }
+
+        setError(
+          isWaitingForDesktop(result.error)
+            ? "沙箱已标记运行中，但 6080 桌面服务仍未就绪（公网地址未分配或 noVNC 未起来）。请稍后再试。"
+            : result.error,
+        );
+        setWaiting(false);
+        setLoading(false);
+      } catch (err: unknown) {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : "打开桌面失败");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+        setWaiting(false);
+        setLoading(false);
+      }
+    };
+
+    void probe();
+
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
     };
-  }, [open, sandboxId]);
+  }, [open, sandboxId, attempt]);
 
   return (
     <Modal
@@ -133,13 +177,27 @@ export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
         },
       }}
     >
-      {loading ? (
-        <Flex align="center" justify="center" style={{ minHeight: 160 }}>
+      {loading || waiting ? (
+        <Flex
+          vertical
+          align="center"
+          justify="center"
+          gap={12}
+          style={{ minHeight: 180, padding: 24 }}
+        >
           <Spin />
+          <Typography.Text type="secondary" style={{ textAlign: "center" }}>
+            {waiting
+              ? "沙箱已运行，正在等待 6080 桌面服务就绪（公网地址 / noVNC）…"
+              : "正在连接桌面…"}
+          </Typography.Text>
         </Flex>
       ) : error ? (
         <div style={{ padding: 24 }}>
-          <Alert type="error" showIcon title={error} />
+          <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />
+          <Button type="primary" onClick={() => setAttempt((value) => value + 1)}>
+            重试
+          </Button>
         </div>
       ) : url ? (
         <div
@@ -148,6 +206,7 @@ export function SandboxDesktopModal({ sandboxId, open, onClose }: Props) {
             height: fit.height,
             overflow: "hidden",
             background: "#000",
+            position: "relative",
           }}
         >
           <div

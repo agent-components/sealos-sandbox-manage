@@ -1,21 +1,18 @@
-import { parsePageQuery, slicePage } from '../../infrastructure/page';
-import { bindBearerToken } from '../auth/bind-request';
-import { resolveSandboxRegion } from '../auth/resolve';
-import { AuthError } from '../sealos/errors';
-import { mapLaunchpadStatus, toSandbox } from '../sealos/map';
-import { getPodLogs, listAppPods, execInPod } from '../sealos/kube';
-import { getVisibleTemplate, listTemplates } from '../templates/store';
-import { createSandboxId } from './id';
+import { parsePageQuery, slicePage } from "../../infrastructure/page";
+import { bindBearerToken } from "../auth/bind-request";
+import { resolveSandboxRegion } from "../auth/resolve";
+import { AuthError } from "../sealos/errors";
+import { mapLaunchpadStatus, toSandbox } from "../sealos/map";
+import { getPodLogs, listAppPods, execInPod } from "../sealos/kube";
+import { getVisibleTemplate, listTemplates } from "../templates/store";
+import { createSandboxId } from "./id";
 import {
   setSandboxIdleConfig,
   touchSandboxActivity,
   withSandboxIdle,
-} from './idle';
-import { sandboxFromRecord } from './from-record';
-import {
-  attachRegion,
-  launchpadClientFor,
-} from './region-fields';
+} from "./idle";
+import { sandboxFromRecord } from "./from-record";
+import { attachRegion, launchpadClientFor } from "./region-fields";
 import {
   CreateSandboxSchema,
   DEFAULT_IDLE_CONFIG,
@@ -24,27 +21,26 @@ import {
   TagsSchema,
   UpdateSandboxSchema,
   RunSandboxCommandSchema,
-} from './schema';
+} from "./schema";
 import {
   deleteSandboxRecord,
   listSandboxRecords,
   saveSandboxRecord,
   setSandboxState,
-} from './record';
-import { assertOwnedBy } from './ownership';
-import { setSandboxTags, withSandboxTags } from './tags';
+} from "./record";
+import { assertOwnedBy } from "./ownership";
+import { setSandboxTags, withSandboxTags } from "./tags";
+import { deriveSandboxFeatures } from "./features";
 import {
-  reconcileSandboxUsage,
-  snapshotFromApp,
-} from '../billing/meter';
-import { getDefaultRegion, getRegion } from '../sealos/regions';
-import { resolveSandboxForCommand } from './command';
-import { inspectEphemeralDisk } from './ephemeral-disk';
-import { inspectStorageUsage } from './storage-usage';
-import {
-  contentDisposition,
-  openSandboxArtifact,
-} from './artifact';
+  syncSandboxFeaturesFromApp,
+  withSandboxFeatures,
+} from "./with-features";
+import { reconcileSandboxUsage, snapshotFromApp } from "../billing/meter";
+import { getDefaultRegion, getRegion } from "../sealos/regions";
+import { resolveSandboxForCommand } from "./command";
+import { inspectEphemeralDisk } from "./ephemeral-disk";
+import { inspectStorageUsage } from "./storage-usage";
+import { contentDisposition, openSandboxArtifact } from "./artifact";
 import {
   runFsDelete,
   runFsEdit,
@@ -53,17 +49,20 @@ import {
   runFsGrep,
   runFsRead,
   runFsWrite,
-} from './fs-ops';
-import type { JsonResponse } from '../errors/response';
-import { jsonOk } from '../errors/response';
+} from "./fs-ops";
+import type { JsonResponse } from "../errors/response";
+import { jsonOk } from "../errors/response";
 async function withSandboxExtras(
   owner: string,
   sandbox: ReturnType<typeof toSandbox>,
-  regionId: string,
+  regionId: string
 ) {
-  const [enriched] = await withSandboxIdle(
+  const [enriched] = await withSandboxFeatures(
     owner,
-    await withSandboxTags(owner, [attachRegion(sandbox, regionId)]),
+    await withSandboxIdle(
+      owner,
+      await withSandboxTags(owner, [attachRegion(sandbox, regionId)])
+    )
   );
   return enriched!;
 }
@@ -76,24 +75,27 @@ export type ListSandboxesQuery = {
   state?: string;
   current?: number;
   pageSize?: number | null;
-  sort?: 'lastActivityAt';
-  order?: 'ascend' | 'descend';
+  sort?: "lastActivityAt";
+  order?: "ascend" | "descend";
 };
 
 function pageFromQuery(query: ListSandboxesQuery) {
   const sp = new URLSearchParams();
-  if (query.current != null) sp.set('current', String(query.current));
-  if (query.pageSize != null) sp.set('pageSize', String(query.pageSize));
+  if (query.current != null) sp.set("current", String(query.current));
+  if (query.pageSize != null) sp.set("pageSize", String(query.pageSize));
   return parsePageQuery(sp);
 }
 
-export async function listSandboxes(username: string, query: ListSandboxesQuery) {
+export async function listSandboxes(
+  username: string,
+  query: ListSandboxesQuery
+) {
   const tagQuery = query.tag ?? [];
-  const keyword = (query.q ?? '')
+  const keyword = (query.q ?? "")
     .split(/[\s,]+/)
     .map((v) => v.trim())
     .filter(Boolean);
-  const text = (query.keyword ?? '').trim().toLowerCase();
+  const text = (query.keyword ?? "").trim().toLowerCase();
   const templateId = query.templateId?.trim() || undefined;
   const stateRaw = query.state?.trim() || undefined;
   const state = stateRaw ? SandboxStateSchema.parse(stateRaw) : undefined;
@@ -114,14 +116,14 @@ export async function listSandboxes(username: string, query: ListSandboxesQuery)
   const templateById = new Map(templates.map((item) => [item.id, item]));
 
   const sandboxes = records.map((record) =>
-    sandboxFromRecord(record, templateById.get(record.templateId)),
+    sandboxFromRecord(record, templateById.get(record.templateId))
   );
 
   if (
-    query.sort === 'lastActivityAt' &&
-    (query.order === 'ascend' || query.order === 'descend')
+    query.sort === "lastActivityAt" &&
+    (query.order === "ascend" || query.order === "descend")
   ) {
-    const dir = query.order === 'ascend' ? 1 : -1;
+    const dir = query.order === "ascend" ? 1 : -1;
     sandboxes.sort((a, b) => {
       const at = a.lastActivityAt ? Date.parse(a.lastActivityAt) : 0;
       const bt = b.lastActivityAt ? Date.parse(b.lastActivityAt) : 0;
@@ -136,7 +138,7 @@ export async function createSandbox(username: string, raw: unknown) {
   const input = CreateSandboxSchema.parse(raw);
   const region = input.regionId
     ? await getRegion(input.regionId)
-  : await getDefaultRegion();
+    : await getDefaultRegion();
 
   const template = await getVisibleTemplate(input.templateId, username);
   if (!template) {
@@ -168,20 +170,22 @@ export async function createSandbox(username: string, raw: unknown) {
       idle: idleConfig,
       state: mapLaunchpadStatus(app.status),
       regionId: region.id,
+      features: deriveSandboxFeatures(app.ports, app.env),
     });
     await setSandboxTags(username, id, input.tags);
     await reconcileSandboxUsage(snapshotFromApp(app, username));
   } catch (error) {
     await client.deleteApp(id).catch(() => undefined);
     await deleteSandboxRecord(id).catch(() => undefined);
-    await reconcileSandboxUsage({ sandboxId: id, end: true }).catch(() => undefined);
+    await reconcileSandboxUsage({ sandboxId: id, end: true }).catch(
+      () => undefined
+    );
     throw error;
   }
-  const [sandbox] = await withSandboxIdle(
+  const sandbox = await withSandboxExtras(
     username,
-    await withSandboxTags(username, [
-      attachRegion(toSandbox(app, template.id), region.id),
-    ]),
+    toSandbox(app, template.id),
+    region.id
   );
   return { status: 201 as const, body: { sandbox } };
 }
@@ -192,16 +196,22 @@ export async function getSandbox(username: string, id: string) {
   const app = await client.getApp(id);
   const templateId = await assertOwnedBy(app, username);
   await setSandboxState(id, mapLaunchpadStatus(app.status));
+  // 已有沙箱兜底：按当前 app 配置回填能力标记
+  await syncSandboxFeaturesFromApp(id, app.ports, app.env);
   return {
     sandbox: await withSandboxExtras(
       username,
       toSandbox(app, templateId),
-      region.id,
+      region.id
     ),
   };
 }
 
-export async function updateSandbox(username: string, id: string, raw: unknown) {
+export async function updateSandbox(
+  username: string,
+  id: string,
+  raw: unknown
+) {
   const body = UpdateSandboxSchema.parse(raw);
   const region = await resolveSandboxRegion(id);
   const client = launchpadClientFor(region);
@@ -221,7 +231,7 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
   let app = existing;
   if (body.applyTemplate) {
     if (!templateId) {
-      throw new AuthError('该沙箱未关联模板，无法从模板更新', 400);
+      throw new AuthError("该沙箱未关联模板，无法从模板更新", 400);
     }
     const template = await getVisibleTemplate(templateId, username);
     if (!template) {
@@ -241,12 +251,15 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
     });
     if (body.autoShutdown === undefined && body.idleMinutes === undefined) {
       await setSandboxIdleConfig(username, id, {
-        autoShutdown:
-          template.autoShutdown ?? DEFAULT_IDLE_CONFIG.autoShutdown,
+        autoShutdown: template.autoShutdown ?? DEFAULT_IDLE_CONFIG.autoShutdown,
         idleMinutes: template.idleMinutes ?? DEFAULT_IDLE_CONFIG.idleMinutes,
       });
     }
-  } else if (resourcePatch || body.env !== undefined || body.ports !== undefined) {
+  } else if (
+    resourcePatch ||
+    body.env !== undefined ||
+    body.ports !== undefined
+  ) {
     app = await client.updateApp(id, {
       ...(resourcePatch ? { resources: resourcePatch } : {}),
       ...(body.env !== undefined ? { env: body.env } : {}),
@@ -261,7 +274,7 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
     const current = await withSandboxExtras(
       username,
       toSandbox(existing, templateId),
-      region.id,
+      region.id
     );
     await setSandboxIdleConfig(username, id, {
       autoShutdown:
@@ -275,12 +288,13 @@ export async function updateSandbox(username: string, id: string, raw: unknown) 
     });
   }
   await setSandboxState(id, mapLaunchpadStatus(app.status));
+  await syncSandboxFeaturesFromApp(id, app.ports, app.env);
   await reconcileSandboxUsage(snapshotFromApp(app, username));
   return {
     sandbox: await withSandboxExtras(
       username,
       toSandbox(app, templateId),
-      region.id,
+      region.id
     ),
   };
 }
@@ -309,7 +323,7 @@ export async function stopSandbox(username: string, id: string) {
     username,
     await withSandboxTags(username, [
       attachRegion(toSandbox(app, templateId), region.id),
-    ]),
+    ])
   );
   return { sandbox };
 }
@@ -328,7 +342,7 @@ export async function resumeSandbox(username: string, id: string) {
     username,
     await withSandboxTags(username, [
       attachRegion(toSandbox(app, templateId), region.id),
-    ]),
+    ])
   );
   return { sandbox };
 }
@@ -340,7 +354,7 @@ export async function syncSandboxTemplate(username: string, id: string) {
   const templateId = await assertOwnedBy(existing, username);
 
   if (!templateId) {
-    throw new AuthError('该沙箱未关联模板，无法从模板更新', 400);
+    throw new AuthError("该沙箱未关联模板，无法从模板更新", 400);
   }
 
   const template = await getVisibleTemplate(templateId, username);
@@ -350,6 +364,7 @@ export async function syncSandboxTemplate(username: string, id: string) {
 
   const app = await client.syncAppFromTemplate(id, existing, template);
   await setSandboxState(id, mapLaunchpadStatus(app.status));
+  await syncSandboxFeaturesFromApp(id, app.ports, app.env);
   await reconcileSandboxUsage(snapshotFromApp(app, username));
 
   await setSandboxIdleConfig(username, id, {
@@ -357,11 +372,10 @@ export async function syncSandboxTemplate(username: string, id: string) {
     idleMinutes: template.idleMinutes ?? DEFAULT_IDLE_CONFIG.idleMinutes,
   });
 
-  const [sandbox] = await withSandboxIdle(
+  const sandbox = await withSandboxExtras(
     username,
-    await withSandboxTags(username, [
-      attachRegion(toSandbox(app, templateId), region.id),
-    ]),
+    toSandbox(app, templateId),
+    region.id
   );
   return { sandbox };
 }
@@ -371,7 +385,7 @@ export async function runSandboxCommand(
   token: string | null,
   id: string,
   raw: unknown,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ) {
   const body = RunSandboxCommandSchema.parse(raw);
   bindBearerToken(token);
@@ -379,7 +393,7 @@ export async function runSandboxCommand(
   const result = await execInPod(target.kubeconfig, {
     pod: target.pod,
     container: target.container,
-    command: ['/bin/sh', '-c', body.command],
+    command: ["/bin/sh", "-c", body.command],
   });
   return {
     ok: result.exitCode === 0,
@@ -393,7 +407,7 @@ export async function fsRead(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsRead(id, raw);
@@ -403,7 +417,7 @@ export async function fsWrite(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsWrite(id, raw);
@@ -413,7 +427,7 @@ export async function fsEdit(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsEdit(id, raw);
@@ -423,7 +437,7 @@ export async function fsDelete(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsDelete(id, raw);
@@ -433,7 +447,7 @@ export async function fsGrep(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsGrep(id, raw);
@@ -443,7 +457,7 @@ export async function fsGlob(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsGlob(id, raw);
@@ -453,17 +467,21 @@ export async function fsExec(
   _username: string,
   token: string | null,
   id: string,
-  raw: unknown,
+  raw: unknown
 ) {
   bindBearerToken(token);
   return runFsExec(id, raw);
 }
 
-export async function getSandboxLogs(username: string, id: string, query: {
-  pod?: string;
-  tailLines?: number;
-  previous?: boolean;
-}) {
+export async function getSandboxLogs(
+  username: string,
+  id: string,
+  query: {
+    pod?: string;
+    tailLines?: number;
+    previous?: boolean;
+  }
+) {
   const region = await resolveSandboxRegion(id);
   const kubeconfig = region.kubeconfig;
   const client = launchpadClientFor(region);
@@ -476,8 +494,8 @@ export async function getSandboxLogs(username: string, id: string, query: {
       pods: [],
       pod: null,
       container: null,
-      logs: '',
-      message: '暂无 Pod，应用可能仍在创建或已关机',
+      logs: "",
+      message: "暂无 Pod，应用可能仍在创建或已关机",
     };
   }
 
@@ -486,7 +504,7 @@ export async function getSandboxLogs(username: string, id: string, query: {
 
   const selected =
     pods.find((p) => p.name === query.pod) ??
-    pods.find((p) => p.phase === 'Running') ??
+    pods.find((p) => p.phase === "Running") ??
     pods[0]!;
 
   try {
@@ -503,12 +521,12 @@ export async function getSandboxLogs(username: string, id: string, query: {
       logs,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : '获取日志失败';
+    const message = err instanceof Error ? err.message : "获取日志失败";
     return {
       pods,
       pod: selected.name,
       container: selected.container,
-      logs: '',
+      logs: "",
       message,
     };
   }
@@ -517,63 +535,63 @@ export async function getSandboxLogs(username: string, id: string, query: {
 export async function getEphemeralDisk(
   _username: string,
   token: string | null,
-  id: string,
+  id: string
 ) {
   bindBearerToken(token);
-  return inspectEphemeralDisk(id, new Request('http://boat.local/'));
+  return inspectEphemeralDisk(id, new Request("http://boat.local/"));
 }
 
 export async function getStorageUsage(
   _username: string,
   token: string | null,
-  id: string,
+  id: string
 ) {
   bindBearerToken(token);
   return inspectStorageUsage(id);
 }
 
 export type ArtifactOpenResult =
-  | { kind: 'json'; response: JsonResponse }
-  | { kind: 'stream'; response: Response };
+  | { kind: "json"; response: JsonResponse }
+  | { kind: "stream"; response: Response };
 
 export async function getSandboxArtifact(
   _username: string,
   token: string | null,
   id: string,
   path: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ArtifactOpenResult> {
   bindBearerToken(token);
   const artifact = await openSandboxArtifact(id, path, signal);
-  if (artifact.kind === 'image') {
+  if (artifact.kind === "image") {
     const body = {
       path: artifact.path,
       mediaType: artifact.mediaType,
-      encoding: 'base64' as const,
+      encoding: "base64" as const,
       data: artifact.base64,
     };
     return {
-      kind: 'json',
+      kind: "json",
       response: jsonOk(body, {
         headers: {
-          'X-Artifact-Kind': 'image',
-          'Cache-Control': 'no-store',
+          "X-Artifact-Kind": "image",
+          "Cache-Control": "no-store",
         },
       }),
     };
   }
 
   const headers = new Headers({
-    'Content-Type': artifact.mediaType,
-    'Cache-Control': 'no-store',
-    'X-Accel-Buffering': 'no',
-    'X-Artifact-Kind': artifact.kind,
+    "Content-Type": artifact.mediaType,
+    "Cache-Control": "no-store",
+    "X-Accel-Buffering": "no",
+    "X-Artifact-Kind": artifact.kind,
   });
-  if (artifact.kind === 'binary') {
-    headers.set('Content-Disposition', contentDisposition(artifact.filename));
+  if (artifact.kind === "binary") {
+    headers.set("Content-Disposition", contentDisposition(artifact.filename));
   }
   return {
-    kind: 'stream',
+    kind: "stream",
     response: new Response(artifact.stream, { headers }),
   };
 }

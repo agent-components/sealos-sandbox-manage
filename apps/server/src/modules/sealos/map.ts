@@ -1,9 +1,5 @@
 import type { Sandbox, SandboxState } from "../sandboxes/schema";
-import {
-  clampDiskGi,
-  nearestCpu,
-  nearestMemoryGi,
-} from "./resources";
+import { clampDiskGi, nearestCpu, nearestMemoryGi } from "./resources";
 
 const PORT_PROTOCOLS = ["http", "grpc", "ws", "tcp", "udp", "sctp"] as const;
 
@@ -160,6 +156,8 @@ export function toSandbox(app: LaunchpadApp, templateId?: string): Sandbox {
     tags: [],
     autoShutdown: false,
     idleMinutes: 5,
+    ideEnabled: false,
+    desktopEnabled: false,
     inflight: 0,
     createdAt: app.createdAt,
     upTime: app.upTime,

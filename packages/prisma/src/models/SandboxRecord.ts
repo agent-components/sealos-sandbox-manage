@@ -44,6 +44,8 @@ export type SandboxRecordMinAggregateOutputType = {
   state: string | null
   autoShutdown: boolean | null
   idleMinutes: number | null
+  ideEnabled: boolean | null
+  desktopEnabled: boolean | null
   lastActivityAt: Date | null
   inflight: number | null
   updatedAt: Date | null
@@ -58,6 +60,8 @@ export type SandboxRecordMaxAggregateOutputType = {
   state: string | null
   autoShutdown: boolean | null
   idleMinutes: number | null
+  ideEnabled: boolean | null
+  desktopEnabled: boolean | null
   lastActivityAt: Date | null
   inflight: number | null
   updatedAt: Date | null
@@ -73,6 +77,8 @@ export type SandboxRecordCountAggregateOutputType = {
   state: number
   autoShutdown: number
   idleMinutes: number
+  ideEnabled: number
+  desktopEnabled: number
   lastActivityAt: number
   inflight: number
   updatedAt: number
@@ -99,6 +105,8 @@ export type SandboxRecordMinAggregateInputType = {
   state?: true
   autoShutdown?: true
   idleMinutes?: true
+  ideEnabled?: true
+  desktopEnabled?: true
   lastActivityAt?: true
   inflight?: true
   updatedAt?: true
@@ -113,6 +121,8 @@ export type SandboxRecordMaxAggregateInputType = {
   state?: true
   autoShutdown?: true
   idleMinutes?: true
+  ideEnabled?: true
+  desktopEnabled?: true
   lastActivityAt?: true
   inflight?: true
   updatedAt?: true
@@ -128,6 +138,8 @@ export type SandboxRecordCountAggregateInputType = {
   state?: true
   autoShutdown?: true
   idleMinutes?: true
+  ideEnabled?: true
+  desktopEnabled?: true
   lastActivityAt?: true
   inflight?: true
   updatedAt?: true
@@ -230,6 +242,8 @@ export type SandboxRecordGroupByOutputType = {
   state: string
   autoShutdown: boolean
   idleMinutes: number
+  ideEnabled: boolean
+  desktopEnabled: boolean
   lastActivityAt: Date
   inflight: number
   updatedAt: Date
@@ -268,6 +282,8 @@ export type SandboxRecordWhereInput = {
   state?: Prisma.StringFilter<"SandboxRecord"> | string
   autoShutdown?: Prisma.BoolFilter<"SandboxRecord"> | boolean
   idleMinutes?: Prisma.IntFilter<"SandboxRecord"> | number
+  ideEnabled?: Prisma.BoolFilter<"SandboxRecord"> | boolean
+  desktopEnabled?: Prisma.BoolFilter<"SandboxRecord"> | boolean
   lastActivityAt?: Prisma.DateTimeFilter<"SandboxRecord"> | Date | string
   inflight?: Prisma.IntFilter<"SandboxRecord"> | number
   updatedAt?: Prisma.DateTimeFilter<"SandboxRecord"> | Date | string
@@ -283,6 +299,8 @@ export type SandboxRecordOrderByWithRelationInput = {
   state?: Prisma.SortOrder
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
+  ideEnabled?: Prisma.SortOrder
+  desktopEnabled?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   inflight?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -301,6 +319,8 @@ export type SandboxRecordWhereUniqueInput = Prisma.AtLeast<{
   state?: Prisma.StringFilter<"SandboxRecord"> | string
   autoShutdown?: Prisma.BoolFilter<"SandboxRecord"> | boolean
   idleMinutes?: Prisma.IntFilter<"SandboxRecord"> | number
+  ideEnabled?: Prisma.BoolFilter<"SandboxRecord"> | boolean
+  desktopEnabled?: Prisma.BoolFilter<"SandboxRecord"> | boolean
   lastActivityAt?: Prisma.DateTimeFilter<"SandboxRecord"> | Date | string
   inflight?: Prisma.IntFilter<"SandboxRecord"> | number
   updatedAt?: Prisma.DateTimeFilter<"SandboxRecord"> | Date | string
@@ -316,6 +336,8 @@ export type SandboxRecordOrderByWithAggregationInput = {
   state?: Prisma.SortOrder
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
+  ideEnabled?: Prisma.SortOrder
+  desktopEnabled?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   inflight?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -339,6 +361,8 @@ export type SandboxRecordScalarWhereWithAggregatesInput = {
   state?: Prisma.StringWithAggregatesFilter<"SandboxRecord"> | string
   autoShutdown?: Prisma.BoolWithAggregatesFilter<"SandboxRecord"> | boolean
   idleMinutes?: Prisma.IntWithAggregatesFilter<"SandboxRecord"> | number
+  ideEnabled?: Prisma.BoolWithAggregatesFilter<"SandboxRecord"> | boolean
+  desktopEnabled?: Prisma.BoolWithAggregatesFilter<"SandboxRecord"> | boolean
   lastActivityAt?: Prisma.DateTimeWithAggregatesFilter<"SandboxRecord"> | Date | string
   inflight?: Prisma.IntWithAggregatesFilter<"SandboxRecord"> | number
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SandboxRecord"> | Date | string
@@ -354,6 +378,8 @@ export type SandboxRecordCreateInput = {
   state?: string
   autoShutdown?: boolean
   idleMinutes?: number
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: Date | string
   inflight?: number
   updatedAt?: Date | string
@@ -369,6 +395,8 @@ export type SandboxRecordUncheckedCreateInput = {
   state?: string
   autoShutdown?: boolean
   idleMinutes?: number
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: Date | string
   inflight?: number
   updatedAt?: Date | string
@@ -384,6 +412,8 @@ export type SandboxRecordUpdateInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   autoShutdown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idleMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  ideEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  desktopEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inflight?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -399,6 +429,8 @@ export type SandboxRecordUncheckedUpdateInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   autoShutdown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idleMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  ideEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  desktopEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inflight?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -414,6 +446,8 @@ export type SandboxRecordCreateManyInput = {
   state?: string
   autoShutdown?: boolean
   idleMinutes?: number
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: Date | string
   inflight?: number
   updatedAt?: Date | string
@@ -429,6 +463,8 @@ export type SandboxRecordUpdateManyMutationInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   autoShutdown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idleMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  ideEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  desktopEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inflight?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +480,8 @@ export type SandboxRecordUncheckedUpdateManyInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   autoShutdown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idleMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  ideEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  desktopEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inflight?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -467,6 +505,8 @@ export type SandboxRecordCountOrderByAggregateInput = {
   state?: Prisma.SortOrder
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
+  ideEnabled?: Prisma.SortOrder
+  desktopEnabled?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   inflight?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -486,6 +526,8 @@ export type SandboxRecordMaxOrderByAggregateInput = {
   state?: Prisma.SortOrder
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
+  ideEnabled?: Prisma.SortOrder
+  desktopEnabled?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   inflight?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -500,6 +542,8 @@ export type SandboxRecordMinOrderByAggregateInput = {
   state?: Prisma.SortOrder
   autoShutdown?: Prisma.SortOrder
   idleMinutes?: Prisma.SortOrder
+  ideEnabled?: Prisma.SortOrder
+  desktopEnabled?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   inflight?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -531,6 +575,8 @@ export type SandboxRecordSelect<ExtArgs extends runtime.Types.Extensions.Interna
   state?: boolean
   autoShutdown?: boolean
   idleMinutes?: boolean
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: boolean
   inflight?: boolean
   updatedAt?: boolean
@@ -546,6 +592,8 @@ export type SandboxRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   state?: boolean
   autoShutdown?: boolean
   idleMinutes?: boolean
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: boolean
   inflight?: boolean
   updatedAt?: boolean
@@ -561,6 +609,8 @@ export type SandboxRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   state?: boolean
   autoShutdown?: boolean
   idleMinutes?: boolean
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: boolean
   inflight?: boolean
   updatedAt?: boolean
@@ -576,13 +626,15 @@ export type SandboxRecordSelectScalar = {
   state?: boolean
   autoShutdown?: boolean
   idleMinutes?: boolean
+  ideEnabled?: boolean
+  desktopEnabled?: boolean
   lastActivityAt?: boolean
   inflight?: boolean
   updatedAt?: boolean
   createdAt?: boolean
 }
 
-export type SandboxRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"sandboxId" | "owner" | "templateId" | "regionId" | "tags" | "state" | "autoShutdown" | "idleMinutes" | "lastActivityAt" | "inflight" | "updatedAt" | "createdAt", ExtArgs["result"]["sandboxRecord"]>
+export type SandboxRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"sandboxId" | "owner" | "templateId" | "regionId" | "tags" | "state" | "autoShutdown" | "idleMinutes" | "ideEnabled" | "desktopEnabled" | "lastActivityAt" | "inflight" | "updatedAt" | "createdAt", ExtArgs["result"]["sandboxRecord"]>
 
 export type $SandboxRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SandboxRecord"
@@ -599,6 +651,14 @@ export type $SandboxRecordPayload<ExtArgs extends runtime.Types.Extensions.Inter
     state: string
     autoShutdown: boolean
     idleMinutes: number
+    /**
+     * 排查：是否具备 Cursor IDE（22 公网端口）
+     */
+    ideEnabled: boolean
+    /**
+     * 排查：是否具备远程桌面（6080 公网 + NOVNC_TOKEN）
+     */
+    desktopEnabled: boolean
     lastActivityAt: Date
     inflight: number
     updatedAt: Date
@@ -1034,6 +1094,8 @@ export interface SandboxRecordFieldRefs {
   readonly state: Prisma.FieldRef<"SandboxRecord", 'String'>
   readonly autoShutdown: Prisma.FieldRef<"SandboxRecord", 'Boolean'>
   readonly idleMinutes: Prisma.FieldRef<"SandboxRecord", 'Int'>
+  readonly ideEnabled: Prisma.FieldRef<"SandboxRecord", 'Boolean'>
+  readonly desktopEnabled: Prisma.FieldRef<"SandboxRecord", 'Boolean'>
   readonly lastActivityAt: Prisma.FieldRef<"SandboxRecord", 'DateTime'>
   readonly inflight: Prisma.FieldRef<"SandboxRecord", 'Int'>
   readonly updatedAt: Prisma.FieldRef<"SandboxRecord", 'DateTime'>

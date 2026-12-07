@@ -6,6 +6,7 @@ import {
   type IdleConfig,
   type SandboxState,
 } from "./schema";
+import type { SandboxFeatures } from "./features";
 
 export type SandboxRecordDoc = {
   sandboxId: string;
@@ -16,6 +17,8 @@ export type SandboxRecordDoc = {
   state: SandboxState;
   autoShutdown: boolean;
   idleMinutes: number;
+  ideEnabled: boolean;
+  desktopEnabled: boolean;
   inflight: number;
   lastActivityAt: Date;
   createdAt: Date;
@@ -30,6 +33,8 @@ type RecordRow = {
   state: string;
   autoShutdown: boolean;
   idleMinutes: number;
+  ideEnabled: boolean;
+  desktopEnabled: boolean;
   inflight: number;
   lastActivityAt: Date;
   createdAt: Date;
@@ -65,6 +70,8 @@ function toRecord(row: RecordRow): SandboxRecordDoc {
       typeof row.idleMinutes === "number" && row.idleMinutes >= 5
         ? row.idleMinutes
         : DEFAULT_IDLE_CONFIG.idleMinutes,
+    ideEnabled: !!row.ideEnabled,
+    desktopEnabled: !!row.desktopEnabled,
     inflight:
       typeof row.inflight === "number" && row.inflight >= 0 ? row.inflight : 0,
     lastActivityAt: row.lastActivityAt,
@@ -76,7 +83,12 @@ export async function saveSandboxRecord(
   owner: string,
   sandboxId: string,
   templateId: string,
-  opts?: { idle?: IdleConfig; state?: SandboxState; regionId?: string }
+  opts?: {
+    idle?: IdleConfig;
+    state?: SandboxState;
+    regionId?: string;
+    features?: SandboxFeatures;
+  }
 ): Promise<void> {
   const config = opts?.idle ?? DEFAULT_IDLE_CONFIG;
   const state = opts?.state ?? "starting";
@@ -89,6 +101,21 @@ export async function saveSandboxRecord(
       state,
       autoShutdown: config.autoShutdown,
       idleMinutes: config.idleMinutes,
+      ideEnabled: opts?.features?.ideEnabled ?? false,
+      desktopEnabled: opts?.features?.desktopEnabled ?? false,
+    },
+  });
+}
+
+export async function setSandboxFeatures(
+  sandboxId: string,
+  features: SandboxFeatures
+): Promise<void> {
+  await prisma.sandboxRecord.updateMany({
+    where: { sandboxId },
+    data: {
+      ideEnabled: features.ideEnabled,
+      desktopEnabled: features.desktopEnabled,
     },
   });
 }
@@ -111,7 +138,7 @@ export async function setSandboxState(
  */
 export async function syncSandboxStates(
   states: Map<string, SandboxState>,
-  opts?: { regionId?: string },
+  opts?: { regionId?: string }
 ): Promise<void> {
   if (states.size === 0) return;
 

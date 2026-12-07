@@ -32,6 +32,8 @@ export function sandboxFromRecord(
     tags: record.tags,
     autoShutdown: record.autoShutdown,
     idleMinutes: record.idleMinutes,
+    ideEnabled: record.ideEnabled,
+    desktopEnabled: record.desktopEnabled,
     inflight: record.inflight,
     lastActivityAt: record.lastActivityAt.toISOString(),
     createdAt: record.createdAt.toISOString(),

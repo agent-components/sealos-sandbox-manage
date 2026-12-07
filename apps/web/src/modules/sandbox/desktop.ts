@@ -38,7 +38,9 @@ export function sandboxDesktopUrl(sandbox: Sandbox): SandboxDesktopResult {
     return { ok: false, error: "请先开机" };
   }
 
-  const desktop = sandbox.ports?.find((port) => port.number === SANDBOX_DESKTOP_PORT);
+  const desktop = sandbox.ports?.find(
+    (port) => port.number === SANDBOX_DESKTOP_PORT
+  );
   if (!desktop) {
     return {
       ok: false,
@@ -50,7 +52,8 @@ export function sandboxDesktopUrl(sandbox: Sandbox): SandboxDesktopResult {
   if (!addr) {
     return {
       ok: false,
-      error: "6080 端口尚无公网地址，请确认已开启公网且沙箱已就绪",
+      // Sealos running ≠ 6080/noVNC 已起来；调用方可据此轮询等待
+      error: "6080 端口尚无公网地址，桌面服务可能尚未就绪",
     };
   }
 

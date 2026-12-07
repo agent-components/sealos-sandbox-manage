@@ -105,7 +105,10 @@
 }
 
 .sandboxes-console-col-actions {
-  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .sandboxes-console-name {
@@ -226,7 +229,8 @@
   white-space: nowrap;
 }
 
-.sandboxes-console-enter {
+.sandboxes-console-enter,
+.sandboxes-console-link {
   padding: 0;
   border: 0;
   background: transparent;
@@ -235,7 +239,12 @@
   cursor: pointer;
 }
 
-.sandboxes-console-enter:hover {
+.sandboxes-console-link {
+  color: var(--sbx-muted);
+}
+
+.sandboxes-console-enter:hover,
+.sandboxes-console-link:hover {
   color: var(--sbx-text);
 }
 

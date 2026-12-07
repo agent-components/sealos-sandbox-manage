@@ -45,6 +45,10 @@ model SandboxRecord {
   state          String   @default("starting")
   autoShutdown   Boolean  @default(false) @map("auto_shutdown")
   idleMinutes    Int      @default(5) @map("idle_minutes")
+  /// 排查：是否具备 Cursor IDE（22 公网端口）
+  ideEnabled     Boolean  @default(false) @map("ide_enabled")
+  /// 排查：是否具备远程桌面（6080 公网 + NOVNC_TOKEN）
+  desktopEnabled Boolean  @default(false) @map("desktop_enabled")
   lastActivityAt DateTime @default(now()) @map("last_activity_at") @db.Timestamptz(6)
   inflight       Int      @default(0)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)

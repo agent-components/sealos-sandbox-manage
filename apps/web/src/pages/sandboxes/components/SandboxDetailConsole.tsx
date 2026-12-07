@@ -28,6 +28,9 @@ import {
 } from '@/modules/sealos/resources';
 import { TemplateDiffList } from './TemplateDiffList';
 import { SandboxStatusPill } from './SandboxStatusPill';
+import { SandboxDesktopModal } from './SandboxDesktopModal';
+import { SandboxDiskUsageModal } from './SandboxDiskUsageModal';
+import { cursorIdeUrl } from '@/modules/sandbox/ide';
 import '@/pages/templates/template-form-console.css';
 import '../sandbox-detail-console.css';
 
@@ -40,6 +43,7 @@ const SECTIONS = [
   { key: 'storage', label: '目录映射' },
   { key: 'configMap', label: '文件映射' },
   { key: 'env', label: '环境变量' },
+  { key: 'diagnose', label: '排查工具' },
 ] as const;
 
 const PORT_PROTOCOLS = [
@@ -134,16 +138,21 @@ function formatStorageUsedPercent(
 
 export function SandboxDetailConsole({
   sandboxId,
+  initialSection = 'basic',
   onBack,
   onChanged,
 }: {
   sandboxId: string;
+  initialSection?: SectionKey;
   onBack: () => void;
   onChanged: () => void;
 }) {
   const { message, modal } = AntdApp.useApp();
-  const [section, setSection] = useState<SectionKey>('basic');
+  const [section, setSection] = useState<SectionKey>(initialSection);
   const [sandbox, setSandbox] = useState<Sandbox | null>(null);
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const [diskOpen, setDiskOpen] = useState(false);
+  const [ideOpening, setIdeOpening] = useState(false);
   const [resources, setResources] = useState<ResourceSpec | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [ports, setPorts] = useState<PortDraft[]>([]);
@@ -517,6 +526,36 @@ export function SandboxDetailConsole({
     }
   }
 
+  async function openIde() {
+    if (!sandbox) return;
+    setIdeOpening(true);
+    try {
+      let workdir = '/';
+      try {
+        const cmd = await trpc.sandboxes.runCommand.mutate({
+          id: sandboxId,
+          body: { command: 'pwd' },
+        });
+        if (cmd.ok) {
+          const line = cmd.stdout.trim().split(/\r?\n/).filter(Boolean).at(-1);
+          if (line) workdir = line;
+        }
+      } catch {
+        // pwd 失败则退回 /
+      }
+      const result = cursorIdeUrl(sandbox, workdir);
+      if (!result.ok) {
+        message.error(result.error);
+        return;
+      }
+      window.location.href = result.url;
+    } catch (caught) {
+      message.error(caught instanceof Error ? caught.message : '打开 IDE 失败');
+    } finally {
+      setIdeOpening(false);
+    }
+  }
+
   function confirmDelete() {
     modal.confirm({
       title: '回收沙箱？',
@@ -566,6 +605,7 @@ export function SandboxDetailConsole({
   const title = sandbox.name?.trim() || sandbox.id;
   const canStop = sandbox.state === 'running' || sandbox.state === 'starting';
   const canResume = sandbox.state === 'stopped' || sandbox.state === 'error';
+  const canUseDiagnose = sandbox.state === 'running';
   const saving = busy === 'update';
   const actionsDisabled = busy !== null;
 
@@ -1047,8 +1087,90 @@ export function SandboxDetailConsole({
               </div>
             </div>
           ) : null}
+
+          {section === 'diagnose' ? (
+            <div className="sandbox-detail-console-diagnose">
+              <p className="sandbox-detail-console-diagnose-lead">
+                这些入口用于出问题后定位，不是日常工作流。桌面偏浅度看现场，IDE 偏深度改代码，可写层占用用于怀疑装包撑爆临时盘时检查。
+              </p>
+              <div className="sandbox-detail-console-diagnose-list">
+                {sandbox.desktopEnabled ? (
+                  <div className="sandbox-detail-console-diagnose-item">
+                    <div className="sandbox-detail-console-diagnose-copy">
+                      <div className="sandbox-detail-console-diagnose-title">桌面</div>
+                      <div className="sandbox-detail-console-diagnose-desc">
+                        远程桌面（固定 6080）。沙箱 running 后桌面服务仍可能稍晚就绪，打开时会自动等待。
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                      disabled={!canUseDiagnose || actionsDisabled}
+                      onClick={() => setDesktopOpen(true)}
+                    >
+                      {canUseDiagnose ? '打开桌面' : '需运行中'}
+                    </button>
+                  </div>
+                ) : null}
+                {sandbox.ideEnabled ? (
+                  <div className="sandbox-detail-console-diagnose-item">
+                    <div className="sandbox-detail-console-diagnose-copy">
+                      <div className="sandbox-detail-console-diagnose-title">IDE</div>
+                      <div className="sandbox-detail-console-diagnose-desc">
+                        用 Cursor 远程打开沙箱，改代码深挖。
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                      disabled={!canUseDiagnose || actionsDisabled || ideOpening}
+                      onClick={() => void openIde()}
+                    >
+                      {ideOpening
+                        ? '打开中…'
+                        : canUseDiagnose
+                          ? '打开 IDE'
+                          : '需运行中'}
+                    </button>
+                  </div>
+                ) : null}
+                <div className="sandbox-detail-console-diagnose-item">
+                  <div className="sandbox-detail-console-diagnose-copy">
+                    <div className="sandbox-detail-console-diagnose-title">可写层占用</div>
+                    <div className="sandbox-detail-console-diagnose-desc">
+                      检查镜像可写层是否逼近 Sealos 100MB 上限（与目录映射 PVC 无关）。容器异常且怀疑装包撑爆临时盘时使用。
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="sandbox-detail-console-btn sandbox-detail-console-btn-ghost"
+                    disabled={!canUseDiagnose || actionsDisabled}
+                    onClick={() => setDiskOpen(true)}
+                  >
+                    {canUseDiagnose ? '开始检查' : '需运行中'}
+                  </button>
+                </div>
+              </div>
+              {!sandbox.desktopEnabled && !sandbox.ideEnabled ? (
+                <div className="sandbox-detail-console-hint">
+                  当前沙箱未配置桌面（6080 + NOVNC_TOKEN）或 IDE（22 公网）前置条件，仅保留可写层占用检查。
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
+
+      <SandboxDesktopModal
+        sandboxId={sandboxId}
+        open={desktopOpen}
+        onClose={() => setDesktopOpen(false)}
+      />
+      <SandboxDiskUsageModal
+        sandboxId={sandboxId}
+        open={diskOpen}
+        onClose={() => setDiskOpen(false)}
+      />
     </div>
   );
 }

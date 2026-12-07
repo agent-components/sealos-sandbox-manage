@@ -134,6 +134,8 @@ export const SandboxSchema = z.object({
   tags: z.array(z.string()).default([]),
   autoShutdown: z.boolean().default(false),
   idleMinutes: IdleMinutesSchema.default(5),
+  ideEnabled: z.boolean().default(false),
+  desktopEnabled: z.boolean().default(false),
   inflight: z.number().int().min(0).default(0),
   lastActivityAt: z.string().optional(),
   createdAt: z.string().optional(),
@@ -187,7 +189,9 @@ export type RunSandboxCommand = z.infer<typeof RunSandboxCommandSchema>;
 
 export const UpdateSandboxPortSchema = z.object({
   number: z.number().int().min(1).max(65535),
-  protocol: z.enum(["http", "grpc", "ws", "tcp", "udp", "sctp"]).default("http"),
+  protocol: z
+    .enum(["http", "grpc", "ws", "tcp", "udp", "sctp"])
+    .default("http"),
   isPublic: z.boolean().default(true),
 });
 

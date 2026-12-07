@@ -125,7 +125,7 @@ export function SandboxDiskUsageModal({
 
   return (
     <Modal
-      title={`临时磁盘 · ${sandboxId}`}
+      title={`可写层占用 · ${sandboxId}`}
       open={open}
       onCancel={onClose}
       footer={null}
@@ -134,8 +134,9 @@ export function SandboxDiskUsageModal({
       destroyOnHidden
     >
       <Typography.Paragraph type="secondary" style={{ marginBottom: 16 }}>
-        只看镜像之上的可写层。Sealos 不允许这层超过 100 MB，超出后容器会被清掉。打开后每
-        8 秒检查一次，关闭即停止。
+        只看镜像之上的可写层（不是目录映射 PVC）。Sealos 不允许这层超过 100
+        MB，超出后容器可能被清掉。适合容器异常且怀疑装包撑爆临时盘时排查。打开后每 8
+        秒检查一次，关闭即停止。
       </Typography.Paragraph>
       {error ? (
         <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />
