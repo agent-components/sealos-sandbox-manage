@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <clipPath id="clip0">
+      <path d="M0 0L224 0L224 900L0 900L0 0Z"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <path d="M0 0L1216 0L1216 56L0 56L0 0Z"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+    <clipPath id="clip6">
+      <path d="M2 0L572 0A2 2 0 0 1 574 2L574 577A2 2 0 0 1 572 579L2 579A2 2 0 0 1 0 577L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+    <clipPath id="clip7">
+      <path d="M2 0L572 0A2 2 0 0 1 574 2L574 577A2 2 0 0 1 572 579L2 579A2 2 0 0 1 0 577L0 2A2 2 0 0 1 2 0Z"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1440" height="900" fill="#071016"/>
+    <g>
+      <rect width="224" height="900" fill="#071016"/>
+      <path d="M0 0L224 0L224 900L0 900L0 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip0)"/>
+      <g transform="translate(14, 20)">
+        <g>
+          <g transform="translate(6, 5.5)">
+            <path d="M0 8L0 0L8 0" fill="none" stroke="#3ECFBF" stroke-width="1.5" stroke-linecap="square"/>
+            <g transform="translate(14, 0)">
+              <path d="M0 0L8 0L8 8" fill="none" stroke="#3ECFBF" stroke-width="1.5" stroke-linecap="square"/>
+            </g>
+            <g transform="translate(0, 14)">
+              <path d="M0 0L0 8L8 8" fill="none" stroke="#3ECFBF" stroke-width="1.5" stroke-linecap="square"/>
+            </g>
+            <g transform="translate(14, 14)">
+              <path d="M8 0L8 8L0 8" fill="none" stroke="#3ECFBF" stroke-width="1.5" stroke-linecap="square"/>
+            </g>
+            <g transform="translate(7, 7)">
+              <rect width="8" height="8" fill="#3ECFBF"/>
+            </g>
+          </g>
+          <g transform="translate(38, 0)">
+            <g>
+              <text font-family="IBM Plex Mono" font-size="10" fill="#3ECFBF" letter-spacing="1.2" xml:space="preserve"><tspan x="0.6" y="10.25">SANDBOX</tspan></text>
+            </g>
+            <g transform="translate(0, 15)">
+              <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="11.8">沙箱管理系统</tspan></text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(0, 61)">
+          <g>
+            <rect width="196" height="36" rx="2" ry="2" fill="#0A141A"/>
+            <g transform="translate(0, 8)">
+              <rect width="2" height="20" fill="#3ECFBF"/>
+            </g>
+            <g transform="translate(12, 10)">
+              <path d="M2.67 2L6 2C6.37 2 6.67 2.3 6.67 2.67L6.67 7.33C6.67 7.7 6.37 8 6 8L2.67 8C2.49 8 2.32 7.93 2.2 7.8C2.07 7.68 2 7.51 2 7.33L2 2.67C2 2.3 2.3 2 2.67 2Z" fill="none" stroke="#E8F0F3" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 2L13.33 2C13.51 2 13.68 2.07 13.8 2.2C13.93 2.32 14 2.49 14 2.67L14 4.67C14 4.84 13.93 5.01 13.8 5.14C13.68 5.26 13.51 5.33 13.33 5.33L10 5.33C9.82 5.33 9.65 5.26 9.53 5.14C9.4 5.01 9.33 4.84 9.33 4.67L9.33 2.67C9.33 2.49 9.4 2.32 9.53 2.2C9.65 2.07 9.82 2 10 2Z" fill="none" stroke="#E8F0F3" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 8L13.33 8C13.51 8 13.68 8.07 13.8 8.2C13.93 8.32 14 8.49 14 8.67L14 13.33C14 13.51 13.93 13.68 13.8 13.8C13.68 13.93 13.51 14 13.33 14L10 14C9.82 14 9.65 13.93 9.53 13.8C9.4 13.68 9.33 13.51 9.33 13.33L9.33 8.67C9.33 8.49 9.4 8.32 9.53 8.2C9.65 8.07 9.82 8 10 8Z" fill="none" stroke="#E8F0F3" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2.67 10.67L6 10.67C6.37 10.67 6.67 10.97 6.67 11.33L6.67 13.33C6.67 13.51 6.6 13.68 6.47 13.8C6.35 13.93 6.18 14 6 14L2.67 14C2.49 14 2.32 13.93 2.2 13.8C2.07 13.68 2 13.51 2 13.33L2 11.33C2 10.97 2.3 10.67 2.67 10.67Z" fill="none" stroke="#E8F0F3" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(38, 8.5)">
+              <text font-family="Noto Sans SC" font-size="13" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">总览</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 40)">
+            <rect width="196" height="36" rx="2" ry="2" fill="#000000" fill-opacity="0"/>
+            <g transform="translate(12, 10)">
+              <path d="M14 5.33C14 4.86 13.75 4.42 13.33 4.18L8.67 1.51C8.25 1.28 7.75 1.28 7.33 1.51L2.67 4.18C2.25 4.42 2 4.86 2 5.33L2 10.67C2 11.14 2.25 11.58 2.67 11.82L7.33 14.49C7.75 14.72 8.25 14.72 8.67 14.49L13.33 11.82C13.75 11.58 14 11.14 14 10.67L14 5.33Z" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2.2 4.67L8 8L13.8 4.67M8 14.67L8 8" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(38, 8.5)">
+              <text font-family="Noto Sans SC" font-size="13" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="13.2">沙箱</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 80)">
+            <rect width="196" height="36" rx="2" ry="2" fill="#000000" fill-opacity="0"/>
+            <g transform="translate(12, 10)">
+              <path d="M2.67 2L13.33 2C13.51 2 13.68 2.07 13.8 2.2C13.93 2.32 14 2.49 14 2.67L14 6C14 6.18 13.93 6.35 13.8 6.47C13.68 6.6 13.51 6.67 13.33 6.67L2.67 6.67C2.3 6.67 2 6.37 2 6L2 2.67C2 2.3 2.3 2 2.67 2Z" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2.67 9.33L7.33 9.33C7.51 9.33 7.68 9.4 7.8 9.53C7.93 9.65 8 9.82 8 10L8 13.33C8 13.51 7.93 13.68 7.8 13.8C7.68 13.93 7.51 14 7.33 14L2.67 14C2.49 14 2.32 13.93 2.2 13.8C2.07 13.68 2 13.51 2 13.33L2 10C2 9.82 2.07 9.65 2.2 9.53C2.32 9.4 2.49 9.33 2.67 9.33Z" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11.33 9.33L13.33 9.33C13.51 9.33 13.68 9.4 13.8 9.53C13.93 9.65 14 9.82 14 10L14 13.33C14 13.51 13.93 13.68 13.8 13.8C13.68 13.93 13.51 14 13.33 14L11.33 14C11.16 14 10.99 13.93 10.86 13.8C10.74 13.68 10.67 13.51 10.67 13.33L10.67 10C10.67 9.82 10.74 9.65 10.86 9.53C10.99 9.4 11.16 9.33 11.33 9.33Z" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(38, 8.5)">
+              <text font-family="Noto Sans SC" font-size="13" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="13.2">模板</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 120)">
+            <rect width="196" height="36" rx="2" ry="2" fill="#000000" fill-opacity="0"/>
+            <g transform="translate(12, 10)">
+              <path d="M10 8L6.67 8M10 5.33L6.67 5.33M12.67 11.33L12.67 3.33C12.67 2.98 12.53 2.64 12.28 2.39C12.03 2.14 11.69 2 11.33 2L2.67 2" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5.33 14L13.33 14C13.69 14 14.03 13.86 14.28 13.61C14.53 13.36 14.67 13.02 14.67 12.67L14.67 12C14.67 11.82 14.6 11.65 14.47 11.53C14.35 11.4 14.18 11.33 14 11.33L7.33 11.33C7.16 11.33 6.99 11.4 6.86 11.53C6.74 11.65 6.67 11.82 6.67 12L6.67 12.67C6.67 13.14 6.41 13.58 6 13.82C5.59 14.06 5.08 14.06 4.67 13.82C4.25 13.58 4 13.14 4 12.67L4 3.33C4 2.6 3.4 2 2.67 2C1.93 2 1.33 2.6 1.33 3.33L1.33 4.67C1.33 4.84 1.4 5.01 1.53 5.14C1.65 5.26 1.82 5.33 2 5.33L4 5.33" fill="none" stroke="#8A9AA4" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(38, 8.5)">
+              <text font-family="Noto Sans SC" font-size="13" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="13.2">调用日志</tspan></text>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(14, 839)">
+        <g transform="translate(6, 0)">
+          <rect width="184" height="1" fill="#1C3340"/>
+        </g>
+        <g transform="translate(6, 9)">
+          <g transform="translate(0, 5)">
+            <rect width="22" height="22" rx="2" ry="2" fill="#1A4A46"/>
+            <g transform="translate(5.5, 5)">
+              <text font-family="IBM Plex Mono" font-size="9" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="9.38">OP</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(30, 0)">
+            <g>
+              <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">ops</tspan></text>
+            </g>
+            <g transform="translate(0, 17)">
+              <text font-family="Noto Sans SC" font-size="10" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10">内部系统</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(142, 9.5)">
+            <text font-family="IBM Plex Mono" font-size="10" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.25">v3.2.14</tspan></text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(224, 0)">
+      <rect width="1216" height="900" fill="#071016"/>
+      <g>
+        <rect width="1216" height="56" fill="#0C161C"/>
+        <path d="M0 0L1216 0L1216 56L0 56L0 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip1)"/>
+        <g transform="translate(28, 18.5)">
+          <g>
+            <text font-family="Noto Sans SC" font-size="13" font-weight="500" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="13.2">控制台</tspan></text>
+          </g>
+          <g transform="translate(49, 1.5)">
+            <text font-family="IBM Plex Mono" font-size="12" fill="#1C3340" xml:space="preserve"><tspan x="0" y="12.5">/</tspan></text>
+          </g>
+          <g transform="translate(67, 0)">
+            <text font-family="Noto Sans SC" font-size="13" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">总览</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(1021, 18.5)">
+          <g transform="translate(0, 1.5)">
+            <text font-family="IBM Plex Mono" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="12.5" font-family="Noto Sans SC">会话</tspan><tspan x="24" y="12.5"> 7 </tspan><tspan x="45.6" y="12.5" font-family="Noto Sans SC">小时</tspan><tspan x="69.6" y="12.5"> 12 </tspan><tspan x="98.4" y="12.5" font-family="Noto Sans SC">分</tspan></text>
+          </g>
+          <g transform="translate(103, 1.5)">
+            <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">ops</tspan></text>
+          </g>
+          <g transform="translate(141, 0)">
+            <text font-family="Noto Sans SC" font-size="13" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="13.2">退出</tspan></text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0, 56)">
+        <rect width="1216" height="844" fill="#071016"/>
+        <g transform="translate(28, 24)">
+          <g>
+            <g>
+              <text font-family="Noto Sans SC" font-size="22" font-weight="600" fill="#E8F0F3" letter-spacing="-0.3" xml:space="preserve"><tspan x="-0.15" y="21.8">总览</tspan></text>
+            </g>
+            <g transform="translate(0, 38)">
+              <text font-family="Noto Sans SC" font-size="13" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="15.2">查看沙箱运行情况、可用模板和近期调用。</tspan></text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(28, 102)">
+          <g>
+            <rect width="281" height="119" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip2)"/>
+            <g transform="translate(16, 16)">
+              <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">运行中</tspan></text>
+            </g>
+            <g transform="translate(16, 42)">
+              <text font-family="IBM Plex Mono" font-size="28" font-weight="500" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="28.5">2</tspan></text>
+            </g>
+            <g transform="translate(16, 87)">
+              <text font-family="Noto Sans SC" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.9">共 5 个沙箱</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(293, 0)">
+            <rect width="281" height="119" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip3)"/>
+            <g transform="translate(16, 16)">
+              <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">异常</tspan></text>
+            </g>
+            <g transform="translate(16, 42)">
+              <text font-family="IBM Plex Mono" font-size="28" font-weight="500" fill="#E0705A" xml:space="preserve"><tspan x="0" y="28.5">1</tspan></text>
+            </g>
+            <g transform="translate(16, 87)">
+              <text font-family="Noto Sans SC" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.9">build-job 需要处理</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(586, 0)">
+            <rect width="281" height="119" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip4)"/>
+            <g transform="translate(16, 16)">
+              <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">模板</tspan></text>
+            </g>
+            <g transform="translate(16, 42)">
+              <text font-family="IBM Plex Mono" font-size="28" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="28.5">4</tspan></text>
+            </g>
+            <g transform="translate(16, 87)">
+              <text font-family="Noto Sans SC" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.9">可直接用来创建沙箱</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(879, 0)">
+            <rect width="281" height="119" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L279 0A2 2 0 0 1 281 2L281 117A2 2 0 0 1 279 119L2 119A2 2 0 0 1 0 117L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip5)"/>
+            <g transform="translate(16, 16)">
+              <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">今日调用</tspan></text>
+            </g>
+            <g transform="translate(16, 42)">
+              <text font-family="IBM Plex Mono" font-size="28" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="28.5">128</tspan></text>
+            </g>
+            <g transform="translate(16, 87)">
+              <text font-family="Noto Sans SC" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.9">失败 3 条</tspan></text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(28, 241)">
+          <g>
+            <rect width="574" height="579" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L572 0A2 2 0 0 1 574 2L574 577A2 2 0 0 1 572 579L2 579A2 2 0 0 1 0 577L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip6)"/>
+            <g transform="translate(16, 16)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">常用模板</tspan></text>
+              </g>
+              <g transform="translate(494, 0.5)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.8">全部模板</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 43)">
+              <g transform="translate(4, 7)">
+                <g>
+                  <text font-family="Noto Sans SC" font-size="13" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">API 探测</tspan></text>
+                </g>
+                <g transform="translate(0, 21)">
+                  <text font-family="IBM Plex Mono" font-size="10" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.25">tpl-api-probe  ·  python:3.12-slim</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(490, 15)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.8">用此创建</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 99)">
+              <g transform="translate(4, 7)">
+                <g>
+                  <text font-family="Noto Sans SC" font-size="13" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">调试环境</tspan></text>
+                </g>
+                <g transform="translate(0, 21)">
+                  <text font-family="IBM Plex Mono" font-size="10" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.25">tpl-debug  ·  node:20</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(490, 15)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.8">用此创建</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 155)">
+              <g transform="translate(4, 7)">
+                <g>
+                  <text font-family="Noto Sans SC" font-size="13" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">评测任务</tspan></text>
+                </g>
+                <g transform="translate(0, 21)">
+                  <text font-family="IBM Plex Mono" font-size="10" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="10.25">tpl-eval  ·  python:3.12-slim</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(490, 15)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.8">用此创建</tspan></text>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(586, 0)">
+            <rect width="574" height="579" rx="2" ry="2" fill="#0A141A"/>
+            <path d="M2 0L572 0A2 2 0 0 1 574 2L574 577A2 2 0 0 1 572 579L2 579A2 2 0 0 1 0 577L0 2A2 2 0 0 1 2 0Z" fill="none" stroke="#1C3340" stroke-width="2" clip-path="url(#clip7)"/>
+            <g transform="translate(16, 16)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" font-weight="500" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="13.2">近期调用</tspan></text>
+              </g>
+              <g transform="translate(494, 0.5)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.8">全部日志</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 43)">
+              <g transform="translate(0, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.13">08:50:18</tspan></text>
+              </g>
+              <g transform="translate(130, 12)">
+                <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">api-probe</tspan></text>
+              </g>
+              <g transform="translate(232, 11)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">执行命令</tspan></text>
+              </g>
+              <g transform="translate(522, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.13">200</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 91)">
+              <g transform="translate(0, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.13">08:49:02</tspan></text>
+              </g>
+              <g transform="translate(130, 12)">
+                <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">api-probe</tspan></text>
+              </g>
+              <g transform="translate(232, 11)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">写文件</tspan></text>
+              </g>
+              <g transform="translate(522, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.13">200</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 139)">
+              <g transform="translate(0, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.13">08:48:11</tspan></text>
+              </g>
+              <g transform="translate(130, 4)">
+                <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">lin-ops-</tspan><tspan x="0" y="28.5">debug</tspan></text>
+              </g>
+              <g transform="translate(232, 11)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">执行命令</tspan></text>
+              </g>
+              <g transform="translate(522, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.13">200</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 187)">
+              <g transform="translate(0, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.13">08:12:40</tspan></text>
+              </g>
+              <g transform="translate(130, 12)">
+                <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">nightly-eval</tspan></text>
+              </g>
+              <g transform="translate(232, 11)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">执行命令</tspan></text>
+              </g>
+              <g transform="translate(522, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#E0705A" xml:space="preserve"><tspan x="0" y="11.13">500</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(16, 235)">
+              <g transform="translate(0, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.13">07:55:03</tspan></text>
+              </g>
+              <g transform="translate(130, 12)">
+                <text font-family="IBM Plex Mono" font-size="12" fill="#E8F0F3" xml:space="preserve"><tspan x="0" y="12.5">api-probe</tspan></text>
+              </g>
+              <g transform="translate(232, 11)">
+                <text font-family="Noto Sans SC" font-size="12" fill="#8A9AA4" xml:space="preserve"><tspan x="0" y="11.8">读文件</tspan></text>
+              </g>
+              <g transform="translate(522, 12.5)">
+                <text font-family="IBM Plex Mono" font-size="11" fill="#3ECFBF" xml:space="preserve"><tspan x="0" y="11.13">200</tspan></text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
