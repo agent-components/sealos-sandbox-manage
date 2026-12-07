@@ -1,7 +1,7 @@
 export function ConsoleBrandMark({ size = 28 }: { size?: number }) {
   return (
     <svg
-      className="console-brand-mark"
+      className="block shrink-0"
       width={size}
       height={size}
       viewBox="0 0 28 28"

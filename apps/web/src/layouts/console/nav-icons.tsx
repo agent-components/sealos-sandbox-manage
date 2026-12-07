@@ -95,7 +95,7 @@ export function ConsoleNavIcon({ menuKey }: { menuKey: ConsoleMenuKey }) {
   const Icon = ICONS[menuKey];
   if (!Icon) return null;
   return (
-    <span className="console-nav-icon">
+    <span className="inline-flex size-4 shrink-0 text-inherit [&_svg]:size-4">
       <Icon />
     </span>
   );

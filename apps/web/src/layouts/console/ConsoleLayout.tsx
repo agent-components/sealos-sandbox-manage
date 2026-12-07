@@ -3,7 +3,6 @@ import { ConsolePlaceholder } from './ConsolePlaceholder';
 import { ConsoleSidebar } from './ConsoleSidebar';
 import { ConsoleTopbar, type ConsoleProfileItem } from './ConsoleTopbar';
 import type { ConsoleMenuKey } from './nav';
-import './console.css';
 
 type ConsoleLayoutProps = {
   activeKey: ConsoleMenuKey;
@@ -27,17 +26,20 @@ export function ConsoleLayout({
   children,
 }: ConsoleLayoutProps) {
   return (
-    <div className="console-layout">
+    <div className="console-layout grid h-full min-h-0 w-full flex-1 grid-cols-[224px_minmax(0,1fr)] bg-console-bg font-console text-console-text scheme-dark [&_button]:font-[inherit]">
       <ConsoleSidebar
         activeKey={activeKey}
         username={displayName || username}
         onNavigate={onNavigate}
       />
-      <div className="console-main">
-        <div className="console-main-atmosphere" aria-hidden>
-          <div className="console-main-grid" />
-          <div className="console-main-scan" />
-          <div className="console-main-fade" />
+      <div className="relative flex min-h-0 min-w-0 flex-col bg-console-bg">
+        <div
+          className="pointer-events-none absolute inset-[56px_0_0_0] overflow-hidden"
+          aria-hidden
+        >
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(69,214,197,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(69,214,197,0.055)_1px,transparent_1px)] bg-[size:40px_40px] opacity-85 [mask-image:linear-gradient(180deg,rgba(0,0,0,0.4),transparent_68%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(243,248,250,0.03)_1px,transparent_1px)] bg-[size:100%_16px] opacity-35" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_100%_0%,rgba(69,214,197,0.1),transparent_60%),linear-gradient(180deg,rgba(20,34,46,0.28)_0%,transparent_28%)]" />
         </div>
         <ConsoleTopbar
           activeKey={activeKey}
@@ -46,7 +48,7 @@ export function ConsoleLayout({
           onOpenSystemSettings={onOpenSystemSettings}
           onLogout={onLogout}
         />
-        <main className="console-content">
+        <main className="relative z-[1] min-h-0 flex-1 overflow-auto px-7 pt-6 pb-7">
           {children ?? <ConsolePlaceholder activeKey={activeKey} />}
         </main>
       </div>

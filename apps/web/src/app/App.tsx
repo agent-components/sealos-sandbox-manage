@@ -188,7 +188,7 @@ function Shell() {
 
     return (
       <>
-        <div className="app-embed">
+        <div className="box-border h-full min-h-full overflow-auto p-6">
           <PageSuspense>{content}</PageSuspense>
         </div>
         {mcpEnabled ? (

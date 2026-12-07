@@ -1,0 +1,60 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "..";
+
+@theme {
+  --color-console-bg: #0d1822;
+  --color-console-elevated: #14222e;
+  --color-console-panel: #152531;
+  --color-console-line: #314d5e;
+  --color-console-accent: #45d6c5;
+  --color-console-text: #f3f8fa;
+  --color-console-muted: #a9b8c1;
+  --color-console-placeholder: #7d909b;
+  --color-console-danger: #e8836f;
+  --color-console-avatar: #1f5a54;
+  --color-console-accent-muted: #255853;
+  --color-console-faint: rgba(69, 214, 197, 0.12);
+  --color-console-creating: #3bb5a8;
+  --color-login-check: #5a7482;
+
+  --font-console: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-console-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html[data-app-mode="embedded"],
+  html[data-app-mode="embedded"] body,
+  html[data-app-mode="embedded"] #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: transparent;
+    color: #1f1f1f;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

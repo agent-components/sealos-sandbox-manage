@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { cn } from '@/lib/cn';
 import {
   getSessionDurationParts,
   readSessionStartedAt,
@@ -81,21 +82,24 @@ export function ConsoleTopbar({
     };
   }, [open]);
 
+  const chipBase =
+    'inline-flex h-7 items-center gap-1.5 border border-console-line border-r-0 bg-console-panel text-xs leading-none whitespace-nowrap px-2.5';
+
   return (
-    <header className="console-topbar">
-      <div className="console-breadcrumb" aria-label="面包屑">
-        <span className="console-breadcrumb-root">控制台</span>
-        <span className="console-breadcrumb-sep" aria-hidden>
+    <header className="relative z-[2] flex h-14 shrink-0 items-center justify-between gap-6 overflow-visible border-b border-console-line bg-console-elevated px-7">
+      <div className="flex min-w-0 items-center gap-2.5 text-[13px] leading-none" aria-label="面包屑">
+        <span className="font-medium text-console-accent">控制台</span>
+        <span className="font-console-mono text-xs text-console-line" aria-hidden>
           /
         </span>
-        <span className="console-breadcrumb-current">{current.label}</span>
+        <span className="text-console-text">{current.label}</span>
       </div>
 
-      <div className="console-topbar-actions" ref={rootRef}>
+      <div className="relative flex shrink-0 items-center gap-0" ref={rootRef}>
         {onOpenSystemSettings ? (
           <button
             type="button"
-            className="console-topbar-gear"
+            className="mr-2 inline-flex size-7 cursor-pointer items-center justify-center rounded-[2px] border border-console-line bg-console-panel p-0 text-console-muted transition-[color,border-color] duration-150 ease-out hover:border-[rgba(69,214,197,0.45)] hover:text-console-accent [&_svg]:size-3.5"
             aria-label="系统设置"
             title="系统设置"
             onClick={onOpenSystemSettings}
@@ -103,19 +107,22 @@ export function ConsoleTopbar({
             <GearIcon />
           </button>
         ) : null}
-        <div className="console-topbar-chip console-topbar-chip-session" aria-live="polite">
-          <span className="console-chip-label">会话</span>
-          <span className="console-chip-num">{duration.hours}</span>
-          <span className="console-chip-label">小时</span>
-          <span className="console-chip-num">{duration.minutes}</span>
-          <span className="console-chip-label">分</span>
+        <div className={cn(chipBase, 'rounded-l-[2px] text-console-muted font-console-mono')} aria-live="polite">
+          <span className="font-console">会话</span>
+          <span className="text-console-text">{duration.hours}</span>
+          <span className="font-console">小时</span>
+          <span className="text-console-text">{duration.minutes}</span>
+          <span className="font-console">分</span>
         </div>
 
         {profileItems.length > 0 ? (
           <>
             <button
               type="button"
-              className="console-topbar-chip console-topbar-chip-user"
+              className={cn(
+                chipBase,
+                'cursor-pointer font-console-mono text-console-text transition-[color,border-color] duration-150 ease-out hover:border-[rgba(69,214,197,0.45)] hover:text-console-accent aria-expanded:border-[rgba(69,214,197,0.45)] aria-expanded:text-console-accent',
+              )}
               aria-haspopup="menu"
               aria-expanded={open}
               aria-controls={menuId}
@@ -124,13 +131,17 @@ export function ConsoleTopbar({
               {username}
             </button>
             {open ? (
-              <div className="console-user-menu" id={menuId} role="menu">
+              <div
+                className="absolute top-[calc(100%+8px)] right-0 z-40 flex min-w-[168px] flex-col gap-0.5 rounded-[2px] border border-console-line bg-console-elevated p-1.5 shadow-[0_0_0_1px_rgba(69,214,197,0.06),0_16px_40px_rgba(0,0,0,0.4)]"
+                id={menuId}
+                role="menu"
+              >
                 {profileItems.map((item) => (
                   <button
                     key={item.key}
                     type="button"
                     role="menuitem"
-                    className="console-user-menu-item"
+                    className="block w-full cursor-pointer rounded-[2px] border-0 bg-transparent px-2.5 py-2 text-left text-[13px] leading-[1.2] text-console-text hover:bg-console-panel hover:text-console-accent"
                     onClick={() => {
                       setOpen(false);
                       item.onClick?.();
@@ -143,12 +154,16 @@ export function ConsoleTopbar({
             ) : null}
           </>
         ) : (
-          <span className="console-topbar-chip console-topbar-chip-user console-topbar-chip-static">
+          <span className={cn(chipBase, 'cursor-default font-console-mono text-console-text')}>
             {username}
           </span>
         )}
 
-        <button type="button" className="console-topbar-logout" onClick={onLogout}>
+        <button
+          type="button"
+          className="h-7 cursor-pointer rounded-r-[2px] border border-console-line bg-transparent px-3 text-[13px] leading-none text-console-muted transition-[color,border-color,background-color] duration-150 ease-out hover:border-[rgba(224,112,90,0.55)] hover:bg-[rgba(224,112,90,0.08)] hover:text-console-text"
+          onClick={onLogout}
+        >
           退出
         </button>
       </div>

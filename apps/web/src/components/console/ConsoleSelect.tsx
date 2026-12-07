@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import './console-select.css';
+import { cn } from '@/lib/cn';
 
 export type ConsoleSelectOption<T extends string | number = string> = {
   value: T;
@@ -21,6 +21,8 @@ export function ConsoleSelect<T extends string | number = string>({
   disabled,
   invalid,
   placeholder = '请选择',
+  className,
+  triggerClassName,
   onChange,
 }: {
   value: T | '';
@@ -28,6 +30,8 @@ export function ConsoleSelect<T extends string | number = string>({
   disabled?: boolean;
   invalid?: boolean;
   placeholder?: string;
+  className?: string;
+  triggerClassName?: string;
   onChange: (value: T) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,18 +104,19 @@ export function ConsoleSelect<T extends string | number = string>({
   }, [open]);
 
   return (
-    <div className="console-select" ref={rootRef}>
+    <div className={cn('relative w-full', className)} ref={rootRef}>
       <button
         ref={triggerRef}
         type="button"
-        className={[
-          'console-select-trigger',
-          open ? 'is-open' : '',
-          invalid ? 'is-invalid' : '',
-          !selected ? 'is-placeholder' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={cn(
+          'flex h-10 w-full cursor-pointer items-center justify-between gap-3 border border-console-line bg-console-panel px-3 text-left font-console-mono text-[13px] text-console-text',
+          'rounded-[2px] box-border hover:not(:disabled):border-console-muted disabled:cursor-not-allowed disabled:opacity-70',
+          'focus-visible:border-console-accent focus-visible:outline-none',
+          open && 'border-console-accent',
+          invalid && 'border-console-danger',
+          !selected && 'font-console text-console-placeholder',
+          triggerClassName,
+        )}
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -121,7 +126,16 @@ export function ConsoleSelect<T extends string | number = string>({
         }}
       >
         <span>{selected?.label ?? placeholder}</span>
-        <svg className="console-select-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+        <svg
+          className={cn(
+            'shrink-0 text-console-muted transition-transform duration-150 ease-in-out',
+            open && 'rotate-180 text-console-accent',
+          )}
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          aria-hidden
+        >
           <path
             d="M2.5 4.5L6 8L9.5 4.5"
             fill="none"
@@ -138,7 +152,7 @@ export function ConsoleSelect<T extends string | number = string>({
           <ul
             ref={menuRef}
             id={listId}
-            className={`console-select-menu${position.openUp ? ' is-up' : ''}`}
+            className="fixed z-[1000] m-0 max-h-[260px] list-none overflow-auto border border-console-line bg-console-panel p-1 shadow-[0_12px_32px_rgba(0,0,0,0.35)] box-border rounded-[2px]"
             role="listbox"
             style={{
               top: position.top,
@@ -154,7 +168,10 @@ export function ConsoleSelect<T extends string | number = string>({
                 <li key={String(item.value)} role="option" aria-selected={active}>
                   <button
                     type="button"
-                    className={`console-select-option${active ? ' is-active' : ''}`}
+                    className={cn(
+                      'flex min-h-9 w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-2.5 text-left font-console-mono text-[13px] text-console-text rounded-[2px] hover:bg-console-elevated',
+                      active && 'bg-console-faint text-console-accent',
+                    )}
                     onClick={() => {
                       onChange(item.value);
                       setOpen(false);
