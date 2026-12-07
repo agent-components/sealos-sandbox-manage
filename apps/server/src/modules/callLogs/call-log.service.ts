@@ -13,6 +13,7 @@ function parseTime(value: string | undefined): Date | undefined {
 
 export type ListCallLogsInput = {
   operation?: string;
+  sandboxId?: string;
   from?: string;
   to?: string;
   current?: number;
@@ -37,6 +38,7 @@ export async function listUserCallLogs(username: string, input: ListCallLogsInpu
     page: input.current,
     pageSize: input.pageSize ?? 100,
     operation: input.operation,
+    sandboxId: input.sandboxId,
     from,
     to,
   });

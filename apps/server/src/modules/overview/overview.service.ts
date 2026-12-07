@@ -6,12 +6,6 @@ function startOfLocalDay(now = new Date()) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-function sandboxIdFromArguments(value: unknown): string | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const id = (value as Record<string, unknown>).id;
-  return typeof id === 'string' && id.trim() ? id : null;
-}
-
 export async function getOverview(username: string) {
   const todayStart = startOfLocalDay();
   const now = new Date();
@@ -35,7 +29,7 @@ export async function getOverview(username: string) {
         select: {
           id: true,
           startedAt: true,
-          arguments: true,
+          sandboxId: true,
           operation: true,
           status: true,
           ok: true,
@@ -78,7 +72,7 @@ export async function getOverview(username: string) {
     recentCalls: recentRows.map((row) => ({
       id: row.id,
       startedAt: row.startedAt.toISOString(),
-      sandboxId: sandboxIdFromArguments(row.arguments),
+      sandboxId: row.sandboxId || null,
       operation: row.operation,
       status: row.status,
       ok: row.ok,

@@ -39,6 +39,7 @@ export type CallLogSumAggregateOutputType = {
 export type CallLogMinAggregateOutputType = {
   id: string | null
   username: string | null
+  sandboxId: string | null
   operation: string | null
   method: string | null
   path: string | null
@@ -55,6 +56,7 @@ export type CallLogMinAggregateOutputType = {
 export type CallLogMaxAggregateOutputType = {
   id: string | null
   username: string | null
+  sandboxId: string | null
   operation: string | null
   method: string | null
   path: string | null
@@ -71,6 +73,7 @@ export type CallLogMaxAggregateOutputType = {
 export type CallLogCountAggregateOutputType = {
   id: number
   username: number
+  sandboxId: number
   operation: number
   method: number
   path: number
@@ -100,6 +103,7 @@ export type CallLogSumAggregateInputType = {
 export type CallLogMinAggregateInputType = {
   id?: true
   username?: true
+  sandboxId?: true
   operation?: true
   method?: true
   path?: true
@@ -116,6 +120,7 @@ export type CallLogMinAggregateInputType = {
 export type CallLogMaxAggregateInputType = {
   id?: true
   username?: true
+  sandboxId?: true
   operation?: true
   method?: true
   path?: true
@@ -132,6 +137,7 @@ export type CallLogMaxAggregateInputType = {
 export type CallLogCountAggregateInputType = {
   id?: true
   username?: true
+  sandboxId?: true
   operation?: true
   method?: true
   path?: true
@@ -236,6 +242,7 @@ export type CallLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type CallLogGroupByOutputType = {
   id: string
   username: string | null
+  sandboxId: string
   operation: string
   method: string
   path: string
@@ -276,6 +283,7 @@ export type CallLogWhereInput = {
   NOT?: Prisma.CallLogWhereInput | Prisma.CallLogWhereInput[]
   id?: Prisma.StringFilter<"CallLog"> | string
   username?: Prisma.StringNullableFilter<"CallLog"> | string | null
+  sandboxId?: Prisma.StringFilter<"CallLog"> | string
   operation?: Prisma.StringFilter<"CallLog"> | string
   method?: Prisma.StringFilter<"CallLog"> | string
   path?: Prisma.StringFilter<"CallLog"> | string
@@ -293,6 +301,7 @@ export type CallLogWhereInput = {
 export type CallLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrderInput | Prisma.SortOrder
+  sandboxId?: Prisma.SortOrder
   operation?: Prisma.SortOrder
   method?: Prisma.SortOrder
   path?: Prisma.SortOrder
@@ -313,6 +322,7 @@ export type CallLogWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CallLogWhereInput[]
   NOT?: Prisma.CallLogWhereInput | Prisma.CallLogWhereInput[]
   username?: Prisma.StringNullableFilter<"CallLog"> | string | null
+  sandboxId?: Prisma.StringFilter<"CallLog"> | string
   operation?: Prisma.StringFilter<"CallLog"> | string
   method?: Prisma.StringFilter<"CallLog"> | string
   path?: Prisma.StringFilter<"CallLog"> | string
@@ -330,6 +340,7 @@ export type CallLogWhereUniqueInput = Prisma.AtLeast<{
 export type CallLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrderInput | Prisma.SortOrder
+  sandboxId?: Prisma.SortOrder
   operation?: Prisma.SortOrder
   method?: Prisma.SortOrder
   path?: Prisma.SortOrder
@@ -355,6 +366,7 @@ export type CallLogScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CallLogScalarWhereWithAggregatesInput | Prisma.CallLogScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
   username?: Prisma.StringNullableWithAggregatesFilter<"CallLog"> | string | null
+  sandboxId?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
   operation?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
   method?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
   path?: Prisma.StringWithAggregatesFilter<"CallLog"> | string
@@ -372,6 +384,7 @@ export type CallLogScalarWhereWithAggregatesInput = {
 export type CallLogCreateInput = {
   id: string
   username?: string | null
+  sandboxId: string
   operation: string
   method: string
   path: string
@@ -389,6 +402,7 @@ export type CallLogCreateInput = {
 export type CallLogUncheckedCreateInput = {
   id: string
   username?: string | null
+  sandboxId: string
   operation: string
   method: string
   path: string
@@ -406,6 +420,7 @@ export type CallLogUncheckedCreateInput = {
 export type CallLogUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sandboxId?: Prisma.StringFieldUpdateOperationsInput | string
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
@@ -423,6 +438,7 @@ export type CallLogUpdateInput = {
 export type CallLogUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sandboxId?: Prisma.StringFieldUpdateOperationsInput | string
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
@@ -440,6 +456,7 @@ export type CallLogUncheckedUpdateInput = {
 export type CallLogCreateManyInput = {
   id: string
   username?: string | null
+  sandboxId: string
   operation: string
   method: string
   path: string
@@ -457,6 +474,7 @@ export type CallLogCreateManyInput = {
 export type CallLogUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sandboxId?: Prisma.StringFieldUpdateOperationsInput | string
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
@@ -474,6 +492,7 @@ export type CallLogUpdateManyMutationInput = {
 export type CallLogUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sandboxId?: Prisma.StringFieldUpdateOperationsInput | string
   operation?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
@@ -491,6 +510,7 @@ export type CallLogUncheckedUpdateManyInput = {
 export type CallLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
+  sandboxId?: Prisma.SortOrder
   operation?: Prisma.SortOrder
   method?: Prisma.SortOrder
   path?: Prisma.SortOrder
@@ -513,6 +533,7 @@ export type CallLogAvgOrderByAggregateInput = {
 export type CallLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
+  sandboxId?: Prisma.SortOrder
   operation?: Prisma.SortOrder
   method?: Prisma.SortOrder
   path?: Prisma.SortOrder
@@ -529,6 +550,7 @@ export type CallLogMaxOrderByAggregateInput = {
 export type CallLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   username?: Prisma.SortOrder
+  sandboxId?: Prisma.SortOrder
   operation?: Prisma.SortOrder
   method?: Prisma.SortOrder
   path?: Prisma.SortOrder
@@ -552,6 +574,7 @@ export type CallLogSumOrderByAggregateInput = {
 export type CallLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
+  sandboxId?: boolean
   operation?: boolean
   method?: boolean
   path?: boolean
@@ -569,6 +592,7 @@ export type CallLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type CallLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
+  sandboxId?: boolean
   operation?: boolean
   method?: boolean
   path?: boolean
@@ -586,6 +610,7 @@ export type CallLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type CallLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   username?: boolean
+  sandboxId?: boolean
   operation?: boolean
   method?: boolean
   path?: boolean
@@ -603,6 +628,7 @@ export type CallLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type CallLogSelectScalar = {
   id?: boolean
   username?: boolean
+  sandboxId?: boolean
   operation?: boolean
   method?: boolean
   path?: boolean
@@ -617,7 +643,7 @@ export type CallLogSelectScalar = {
   createdAt?: boolean
 }
 
-export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "operation" | "method" | "path" | "arguments" | "status" | "ok" | "resultKey" | "resultError" | "startedAt" | "completedAt" | "durationMs" | "createdAt", ExtArgs["result"]["callLog"]>
+export type CallLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "sandboxId" | "operation" | "method" | "path" | "arguments" | "status" | "ok" | "resultKey" | "resultError" | "startedAt" | "completedAt" | "durationMs" | "createdAt", ExtArgs["result"]["callLog"]>
 
 export type $CallLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CallLog"
@@ -625,6 +651,10 @@ export type $CallLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     username: string | null
+    /**
+     * 调用必属于某个沙箱；写入时从参数抽出
+     */
+    sandboxId: string
     operation: string
     method: string
     path: string
@@ -1062,6 +1092,7 @@ export interface Prisma__CallLogClient<T, Null = never, ExtArgs extends runtime.
 export interface CallLogFieldRefs {
   readonly id: Prisma.FieldRef<"CallLog", 'String'>
   readonly username: Prisma.FieldRef<"CallLog", 'String'>
+  readonly sandboxId: Prisma.FieldRef<"CallLog", 'String'>
   readonly operation: Prisma.FieldRef<"CallLog", 'String'>
   readonly method: Prisma.FieldRef<"CallLog", 'String'>
   readonly path: Prisma.FieldRef<"CallLog", 'String'>

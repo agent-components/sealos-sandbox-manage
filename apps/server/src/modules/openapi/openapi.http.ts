@@ -1,19 +1,19 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { findUserByToken, type PublicUser } from '../auth/users';
-import { jsonError, jsonOk, sendJson } from '../errors/response';
-import { recordCall } from '../callLogs/audit';
-import { openApiDocument } from './document';
-import { parsePageQuery } from '../../infrastructure/page';
-import { AuthError } from '../sealos/errors';
-import { bindBearerToken } from '../auth/bind-request';
-import { readBearerToken } from '../auth/token';
-import * as billingService from '../billing/billing.service';
-import * as sandboxService from '../sandboxes/sandbox.service';
-import * as templateService from '../templates/template.service';
-import { primaryDiskGi } from '../templates/schema';
-import type { Template } from '../templates/schema';
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { findUserByToken, type PublicUser } from "../auth/users";
+import { jsonError, jsonOk, sendJson } from "../errors/response";
+import { recordCall } from "../callLogs/audit";
+import { openApiDocument } from "./document";
+import { parsePageQuery } from "../../infrastructure/page";
+import { AuthError } from "../sealos/errors";
+import { bindBearerToken } from "../auth/bind-request";
+import { readBearerToken } from "../auth/token";
+import * as billingService from "../billing/billing.service";
+import * as sandboxService from "../sandboxes/sandbox.service";
+import * as templateService from "../templates/template.service";
+import { primaryDiskGi } from "../templates/schema";
+import type { Template } from "../templates/schema";
 
 const maxBodyBytes = 2_000_000;
 
@@ -23,28 +23,28 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
-    const buffer = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    const buffer = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
     size += buffer.length;
     if (size > maxBodyBytes) {
-      throw new AuthError('请求体过大', 413);
+      throw new AuthError("请求体过大", 413);
     }
     chunks.push(buffer);
   }
-  const text = Buffer.concat(chunks).toString('utf8').trim();
+  const text = Buffer.concat(chunks).toString("utf8").trim();
   if (!text) return {};
   return JSON.parse(text) as unknown;
 }
 
 async function requireOpenApiUser(
-  req: IncomingMessage,
+  req: IncomingMessage
 ): Promise<{ user: PublicUser; token: string }> {
   const token = readBearerToken(req);
   if (!token) {
-    throw new AuthError('请先登录');
+    throw new AuthError("请先登录");
   }
   const user = await findUserByToken(token);
   if (!user) {
-    throw new AuthError('请先登录');
+    throw new AuthError("请先登录");
   }
   bindBearerToken(token);
   return { user, token };
@@ -57,14 +57,14 @@ type OpenApiRunOpts = {
   arguments: RouteArgs;
   run: (
     user: PublicUser,
-    token: string,
+    token: string
   ) => Promise<{ status: number; body: unknown; stream?: Response }>;
 };
 
 /** 普通 OpenAPI：鉴权执行，不写调用日志。 */
 async function runOpenApi(
   req: IncomingMessage,
-  opts: OpenApiRunOpts,
+  opts: OpenApiRunOpts
 ): Promise<{ status: number; body?: unknown; stream?: Response }> {
   try {
     const { user, token } = await requireOpenApiUser(req);
@@ -78,22 +78,27 @@ async function runOpenApi(
 /** 仅 fs 七工具：鉴权执行并写入调用日志。 */
 async function runAudited(
   req: IncomingMessage,
-  opts: OpenApiRunOpts,
+  opts: OpenApiRunOpts
 ): Promise<{ status: number; body?: unknown; stream?: Response }> {
   const started = Date.now();
   try {
     const { user, token } = await requireOpenApiUser(req);
     const outcome = await opts.run(user, token);
-    await recordCall({
-      operation: opts.operation,
-      method: opts.method,
-      path: opts.path,
-      arguments: opts.arguments,
-      status: outcome.status,
-      result: outcome.stream ? null : outcome.body,
-      username: user.username,
-      startedAt: started,
-    });
+    try {
+      await recordCall({
+        operation: opts.operation,
+        method: opts.method,
+        path: opts.path,
+        arguments: opts.arguments,
+        status: outcome.status,
+        result: outcome.stream ? null : outcome.body,
+        username: user.username,
+        startedAt: started,
+      });
+    } catch (logError) {
+      // 缺 sandboxId 等日志错误不应吞掉业务结果，但必须打出来
+      console.error("写入调用日志失败", logError);
+    }
     return outcome;
   } catch (error) {
     const mapped = jsonError(error);
@@ -107,16 +112,20 @@ async function runAudited(
     } catch {
       // ignore
     }
-    await recordCall({
-      operation: opts.operation,
-      method: opts.method,
-      path: opts.path,
-      arguments: opts.arguments,
-      status: mapped.status,
-      result: mapped.body,
-      username,
-      startedAt: started,
-    });
+    try {
+      await recordCall({
+        operation: opts.operation,
+        method: opts.method,
+        path: opts.path,
+        arguments: opts.arguments,
+        status: mapped.status,
+        result: mapped.body,
+        username,
+        startedAt: started,
+      });
+    } catch (logError) {
+      console.error("写入调用日志失败", logError);
+    }
     return { status: mapped.status, body: mapped.body };
   }
 }
@@ -131,20 +140,22 @@ async function pipeWebStream(res: ServerResponse, response: Response) {
     res.end();
     return;
   }
-  const nodeStream = Readable.fromWeb(response.body as import('stream/web').ReadableStream);
+  const nodeStream = Readable.fromWeb(
+    response.body as import("stream/web").ReadableStream
+  );
   await pipeline(nodeStream, res);
 }
 
 function sandboxIdFromPath(segments: string[]): string | null {
-  if (segments[0] !== 'sandboxes' || !segments[1]) return null;
+  if (segments[0] !== "sandboxes" || !segments[1]) return null;
   return segments[1];
 }
 
 function parseOptionalBool(value: string | null): boolean | undefined {
-  if (value == null || value.trim() === '') return undefined;
+  if (value == null || value.trim() === "") return undefined;
   const text = value.trim().toLowerCase();
-  if (text === 'true' || text === '1') return true;
-  if (text === 'false' || text === '0') return false;
+  if (text === "true" || text === "1") return true;
+  if (text === "false" || text === "0") return false;
   return undefined;
 }
 
@@ -165,17 +176,17 @@ function templateListItem(template: Template) {
 
 function parseListQuery(url: URL) {
   const tag = url.searchParams
-    .getAll('tag')
-    .flatMap((value) => value.split(','))
+    .getAll("tag")
+    .flatMap((value) => value.split(","))
     .map((value) => value.trim())
     .filter(Boolean);
   const page = parsePageQuery(url.searchParams);
   return {
     tag,
-    q: url.searchParams.get('q') ?? undefined,
-    keyword: url.searchParams.get('keyword') ?? undefined,
-    templateId: url.searchParams.get('templateId') ?? undefined,
-    state: url.searchParams.get('state') ?? undefined,
+    q: url.searchParams.get("q") ?? undefined,
+    keyword: url.searchParams.get("keyword") ?? undefined,
+    templateId: url.searchParams.get("templateId") ?? undefined,
+    state: url.searchParams.get("state") ?? undefined,
     current: page.current,
     pageSize: page.pageSize,
   };
@@ -184,24 +195,27 @@ function parseListQuery(url: URL) {
 async function dispatchOpenApi(
   req: IncomingMessage,
   res: ServerResponse,
-  pathname: string,
+  pathname: string
 ): Promise<boolean> {
-  const method = req.method ?? 'GET';
-  const segments = pathname.replace(/^\/+/, '').split('/').filter(Boolean);
+  const method = req.method ?? "GET";
+  const segments = pathname.replace(/^\/+/, "").split("/").filter(Boolean);
 
-  if (segments[0] === 'billing' && method === 'GET') {
-    const url = new URL(req.url ?? '/', 'http://localhost');
+  if (segments[0] === "billing" && method === "GET") {
+    const url = new URL(req.url ?? "/", "http://localhost");
     const args = {
-      from: url.searchParams.get('from') ?? undefined,
-      to: url.searchParams.get('to') ?? undefined,
+      from: url.searchParams.get("from") ?? undefined,
+      to: url.searchParams.get("to") ?? undefined,
     };
     const outcome = await runOpenApi(req, {
-      operation: 'getBilling',
-      method: 'GET',
-      path: '/billing',
+      operation: "getBilling",
+      method: "GET",
+      path: "/billing",
       arguments: args,
       run: async (user) => {
-        const result = await billingService.getBillingReportForUser(user.username, args);
+        const result = await billingService.getBillingReportForUser(
+          user.username,
+          args
+        );
         if (!result.ok) {
           return { status: result.status, body: { error: result.error } };
         }
@@ -212,22 +226,29 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (segments[0] === 'templates' && segments.length === 1 && method === 'GET') {
-    const url = new URL(req.url ?? '/', 'http://localhost');
+  if (
+    segments[0] === "templates" &&
+    segments.length === 1 &&
+    method === "GET"
+  ) {
+    const url = new URL(req.url ?? "/", "http://localhost");
     const page = parsePageQuery(url.searchParams);
     const args = {
-      q: url.searchParams.get('q') ?? undefined,
-      isPublic: parseOptionalBool(url.searchParams.get('isPublic')),
+      q: url.searchParams.get("q") ?? undefined,
+      isPublic: parseOptionalBool(url.searchParams.get("isPublic")),
       current: page.current,
       pageSize: page.pageSize ?? undefined,
     };
     const outcome = await runOpenApi(req, {
-      operation: 'listTemplates',
-      method: 'GET',
-      path: '/templates',
+      operation: "listTemplates",
+      method: "GET",
+      path: "/templates",
       arguments: args,
       run: async (user) => {
-        const pageResult = await templateService.listTemplates(user.username, args);
+        const pageResult = await templateService.listTemplates(
+          user.username,
+          args
+        );
         return {
           status: 200,
           body: {
@@ -241,14 +262,14 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (segments[0] === 'sandboxes' && segments.length === 1) {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    if (method === 'GET') {
+  if (segments[0] === "sandboxes" && segments.length === 1) {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (method === "GET") {
       const args = parseListQuery(url);
       const outcome = await runOpenApi(req, {
-        operation: 'listSandboxes',
-        method: 'GET',
-        path: '/sandboxes',
+        operation: "listSandboxes",
+        method: "GET",
+        path: "/sandboxes",
         arguments: args,
         run: async (user) => {
           const list = await sandboxService.listSandboxes(user.username, args);
@@ -258,19 +279,22 @@ async function dispatchOpenApi(
       sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
       return true;
     }
-    if (method === 'POST') {
+    if (method === "POST") {
       const raw = await readJsonBody(req);
       const args =
-        raw && typeof raw === 'object' && !Array.isArray(raw)
+        raw && typeof raw === "object" && !Array.isArray(raw)
           ? (raw as RouteArgs)
           : {};
       const outcome = await runOpenApi(req, {
-        operation: 'createSandbox',
-        method: 'POST',
-        path: '/sandboxes',
+        operation: "createSandbox",
+        method: "POST",
+        path: "/sandboxes",
         arguments: args,
         run: async (user) => {
-          const created = await sandboxService.createSandbox(user.username, raw);
+          const created = await sandboxService.createSandbox(
+            user.username,
+            raw
+          );
           return { status: created.status, body: created.body };
         },
       });
@@ -281,11 +305,11 @@ async function dispatchOpenApi(
 
   const id = sandboxIdFromPath(segments);
   if (id && segments.length === 2) {
-    if (method === 'GET') {
+    if (method === "GET") {
       const outcome = await runOpenApi(req, {
-        operation: 'getSandbox',
-        method: 'GET',
-        path: '/sandboxes/{id}',
+        operation: "getSandbox",
+        method: "GET",
+        path: "/sandboxes/{id}",
         arguments: { id },
         run: async (user) => {
           const body = await sandboxService.getSandbox(user.username, id);
@@ -295,11 +319,11 @@ async function dispatchOpenApi(
       sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
       return true;
     }
-    if (method === 'DELETE') {
+    if (method === "DELETE") {
       const outcome = await runOpenApi(req, {
-        operation: 'deleteSandbox',
-        method: 'DELETE',
-        path: '/sandboxes/{id}',
+        operation: "deleteSandbox",
+        method: "DELETE",
+        path: "/sandboxes/{id}",
         arguments: { id },
         run: async (user) => {
           const body = await sandboxService.deleteSandbox(user.username, id);
@@ -312,11 +336,11 @@ async function dispatchOpenApi(
   }
 
   const action = segments[2];
-  if (id && action === 'stop' && method === 'POST') {
+  if (id && action === "stop" && method === "POST") {
     const outcome = await runOpenApi(req, {
-      operation: 'stopSandbox',
-      method: 'POST',
-      path: '/sandboxes/{id}/stop',
+      operation: "stopSandbox",
+      method: "POST",
+      path: "/sandboxes/{id}/stop",
       arguments: { id },
       run: async (user) => {
         const body = await sandboxService.stopSandbox(user.username, id);
@@ -327,11 +351,11 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (id && action === 'resume' && method === 'POST') {
+  if (id && action === "resume" && method === "POST") {
     const outcome = await runOpenApi(req, {
-      operation: 'resumeSandbox',
-      method: 'POST',
-      path: '/sandboxes/{id}/resume',
+      operation: "resumeSandbox",
+      method: "POST",
+      path: "/sandboxes/{id}/resume",
       arguments: { id },
       run: async (user) => {
         const body = await sandboxService.resumeSandbox(user.username, id);
@@ -342,14 +366,17 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (id && action === 'sync-template' && method === 'POST') {
+  if (id && action === "sync-template" && method === "POST") {
     const outcome = await runOpenApi(req, {
-      operation: 'syncSandboxFromTemplate',
-      method: 'POST',
-      path: '/sandboxes/{id}/sync-template',
+      operation: "syncSandboxFromTemplate",
+      method: "POST",
+      path: "/sandboxes/{id}/sync-template",
       arguments: { id },
       run: async (user) => {
-        const body = await sandboxService.syncSandboxTemplate(user.username, id);
+        const body = await sandboxService.syncSandboxTemplate(
+          user.username,
+          id
+        );
         return { status: 200, body };
       },
     });
@@ -357,23 +384,28 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (id && action === 'commands' && method === 'POST') {
+  if (id && action === "commands" && method === "POST") {
     const raw = await readJsonBody(req);
     const args: RouteArgs = { id };
-    if (raw && typeof raw === 'object' && !Array.isArray(raw) && 'command' in raw) {
+    if (
+      raw &&
+      typeof raw === "object" &&
+      !Array.isArray(raw) &&
+      "command" in raw
+    ) {
       args.command = (raw as { command: unknown }).command;
     }
     const outcome = await runOpenApi(req, {
-      operation: 'runSandboxCommand',
-      method: 'POST',
-      path: '/sandboxes/{id}/commands',
+      operation: "runSandboxCommand",
+      method: "POST",
+      path: "/sandboxes/{id}/commands",
       arguments: args,
       run: async (user, token) => {
         const body = await sandboxService.runSandboxCommand(
           user.username,
           token,
           id,
-          raw,
+          raw
         );
         return { status: 200, body };
       },
@@ -382,23 +414,27 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (id && action === 'artifacts' && method === 'GET') {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    const path = url.searchParams.get('path') ?? '';
+  if (id && action === "artifacts" && method === "GET") {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const path = url.searchParams.get("path") ?? "";
     const outcome = await runOpenApi(req, {
-      operation: 'getSandboxArtifact',
-      method: 'GET',
-      path: '/sandboxes/{id}/artifacts',
+      operation: "getSandboxArtifact",
+      method: "GET",
+      path: "/sandboxes/{id}/artifacts",
       arguments: { id, path },
       run: async (user, token) => {
         const opened = await sandboxService.getSandboxArtifact(
           user.username,
           token,
           id,
-          path,
+          path
         );
-        if (opened.kind === 'stream') {
-          return { status: opened.response.status, body: undefined, stream: opened.response };
+        if (opened.kind === "stream") {
+          return {
+            status: opened.response.status,
+            body: undefined,
+            stream: opened.response,
+          };
         }
         return {
           status: opened.response.status,
@@ -414,17 +450,17 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (segments[0] === 'fs' && segments.length === 2 && method === 'POST') {
+  if (segments[0] === "fs" && segments.length === 2 && method === "POST") {
     const op = segments[1]!;
     const raw = await readJsonBody(req);
     const body =
-      raw && typeof raw === 'object' && !Array.isArray(raw)
+      raw && typeof raw === "object" && !Array.isArray(raw)
         ? (raw as RouteArgs)
         : {};
     const sandboxId =
-      typeof body.sandbox_id === 'string' ? body.sandbox_id.trim() : '';
+      typeof body.sandbox_id === "string" ? body.sandbox_id.trim() : "";
     if (!sandboxId) {
-      sendJson(res, jsonOk({ error: '缺少参数 sandbox_id' }, { status: 400 }));
+      sendJson(res, jsonOk({ error: "缺少参数 sandbox_id" }, { status: 400 }));
       return true;
     }
 
@@ -434,57 +470,92 @@ async function dispatchOpenApi(
         operation: string;
         run: (
           user: PublicUser,
-          token: string,
+          token: string
         ) => Promise<{ status: number; body: unknown }>;
       }
     > = {
       read_file: {
-        operation: 'fsRead',
+        operation: "fsRead",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsRead(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsRead(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       write_file: {
-        operation: 'fsWrite',
+        operation: "fsWrite",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsWrite(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsWrite(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       edit_file: {
-        operation: 'fsEdit',
+        operation: "fsEdit",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsEdit(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsEdit(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       delete_file: {
-        operation: 'fsDelete',
+        operation: "fsDelete",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsDelete(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsDelete(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       grep_file: {
-        operation: 'fsGrep',
+        operation: "fsGrep",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsGrep(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsGrep(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       glob_file: {
-        operation: 'fsGlob',
+        operation: "fsGlob",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsGlob(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsGlob(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
       exec: {
-        operation: 'fsExec',
+        operation: "fsExec",
         run: async (user, token) => ({
           status: 200,
-          body: await sandboxService.fsExec(user.username, token, sandboxId, raw),
+          body: await sandboxService.fsExec(
+            user.username,
+            token,
+            sandboxId,
+            raw
+          ),
         }),
       },
     };
@@ -494,9 +565,10 @@ async function dispatchOpenApi(
 
     const outcome = await runAudited(req, {
       operation: runner.operation,
-      method: 'POST',
+      method: "POST",
       path: `/fs/${op}`,
-      arguments: body,
+      // 保证调用日志能抽出 sandboxId（body 可能只有 sandbox_id）
+      arguments: { ...body, sandbox_id: sandboxId, id: sandboxId },
       run: runner.run,
     });
     sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
@@ -508,20 +580,21 @@ async function dispatchOpenApi(
 
 export async function handleOpenApiHttp(
   req: IncomingMessage,
-  res: ServerResponse,
+  res: ServerResponse
 ): Promise<boolean> {
-  const rawPath = (req.url ?? '/').split('?')[0] ?? '/';
+  const rawPath = (req.url ?? "/").split("?")[0] ?? "/";
 
-  if (rawPath === '/api/openapi.json' && req.method === 'GET') {
+  if (rawPath === "/api/openapi.json" && req.method === "GET") {
     sendJson(res, jsonOk(openApiDocument()));
     return true;
   }
 
-  if (rawPath === '/api/openapi' || rawPath.startsWith('/api/openapi/')) {
-    const subPath = rawPath === '/api/openapi' ? '/' : rawPath.slice('/api/openapi'.length);
+  if (rawPath === "/api/openapi" || rawPath.startsWith("/api/openapi/")) {
+    const subPath =
+      rawPath === "/api/openapi" ? "/" : rawPath.slice("/api/openapi".length);
     const handled = await dispatchOpenApi(req, res, subPath);
     if (!handled) {
-      sendJson(res, jsonOk({ error: '未找到接口' }, { status: 404 }));
+      sendJson(res, jsonOk({ error: "未找到接口" }, { status: 404 }));
     }
     return true;
   }

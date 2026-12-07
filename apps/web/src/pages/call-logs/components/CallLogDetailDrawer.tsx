@@ -232,7 +232,7 @@ export function CallLogDetailDrawer({
       title={
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 16, lineHeight: 1.4 }}>
-            {sandboxIdOf(detail?.log.arguments) || "调用详情"}
+            {sandboxIdOf(detail?.log) || "调用详情"}
           </div>
           {detail ? (
             <div

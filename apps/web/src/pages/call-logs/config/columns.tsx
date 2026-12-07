@@ -59,7 +59,7 @@ export function createCallLogColumns(): ListPageColumnType<
       key: 'sandbox',
       ellipsis: true,
       render: (_, row) => {
-        const id = sandboxIdOf(row.arguments);
+        const id = sandboxIdOf(row);
         if (!id) return <Typography.Text type="secondary">—</Typography.Text>;
         return (
           <Typography.Text

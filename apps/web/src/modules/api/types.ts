@@ -126,6 +126,7 @@ export type StorageUsageReport = {
 export type CallLogRow = {
   id: string;
   username?: string;
+  sandboxId: string;
   channel?: 'mcp' | 'rest';
   operation: string;
   method: string;

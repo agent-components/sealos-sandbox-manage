@@ -95,6 +95,8 @@ model SystemSetting {
 model CallLog {
   id          String   @id
   username    String?
+  /// 调用必属于某个沙箱；写入时从参数抽出
+  sandboxId   String   @map("sandbox_id")
   operation   String
   method      String
   path        String
@@ -111,6 +113,8 @@ model CallLog {
   @@index([startedAt(sort: Desc)], map: "call_logs_started_idx")
   @@index([operation, startedAt(sort: Desc)], map: "call_logs_operation_started_idx")
   @@index([username, startedAt(sort: Desc)], map: "call_logs_username_started_idx")
+  @@index([sandboxId, startedAt(sort: Desc)], map: "call_logs_sandbox_started_idx")
+  @@index([username, sandboxId, startedAt(sort: Desc)], map: "call_logs_user_sandbox_started_idx")
   @@map("call_logs")
 }
 

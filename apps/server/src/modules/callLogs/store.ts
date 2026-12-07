@@ -6,6 +6,7 @@ import { type CallLogView } from "./audit";
 type LogRow = {
   id: string;
   username: string | null;
+  sandboxId: string;
   operation: string;
   method: string;
   path: string;
@@ -24,6 +25,7 @@ function toView(row: LogRow): CallLogView {
   return {
     id: row.id,
     username: row.username ?? undefined,
+    sandboxId: row.sandboxId,
     operation: row.operation,
     method: row.method,
     path: row.path,
@@ -47,6 +49,7 @@ export type ListCallLogsOpts = {
   /** 兼容旧参数：未传 pageSize 时当作每页条数，且只返回第一页 */
   limit?: number;
   operation?: string;
+  sandboxId?: string;
   /** 开始时间下限（含） */
   from?: Date;
   /** 开始时间上限（含） */
@@ -55,13 +58,16 @@ export type ListCallLogsOpts = {
 
 function logWhere(
   username: string,
-  opts?: ListCallLogsOpts,
+  opts?: ListCallLogsOpts
 ): Prisma.CallLogWhereInput {
   const where: Prisma.CallLogWhereInput = {
     OR: [{ username }, { username: null }],
   };
   if (opts?.operation) {
     where.operation = opts.operation;
+  }
+  if (opts?.sandboxId?.trim()) {
+    where.sandboxId = opts.sandboxId.trim();
   }
   if (opts?.from || opts?.to) {
     where.startedAt = {
@@ -74,11 +80,11 @@ function logWhere(
 
 export async function listCallLogs(
   username: string,
-  opts?: ListCallLogsOpts,
+  opts?: ListCallLogsOpts
 ): Promise<{ list: CallLogView[]; total: number }> {
   const pageSize = Math.min(
     Math.max(opts?.pageSize ?? opts?.limit ?? 20, 1),
-    100,
+    100
   );
   const page = Math.max(Math.floor(opts?.page ?? 1), 1);
   const where = logWhere(username, opts);
@@ -99,7 +105,7 @@ export async function listCallLogs(
 
 export async function getCallLog(
   username: string,
-  id: string,
+  id: string
 ): Promise<CallLogView | null> {
   const row = await prisma.callLog.findFirst({
     where: {

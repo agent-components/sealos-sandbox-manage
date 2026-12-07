@@ -7,6 +7,7 @@ import { getMinioClient, minioBucket } from "../../infrastructure/minio";
 export type CallLogRecord = {
   id: string;
   username?: string;
+  sandboxId: string;
   operation: string;
   method: string;
   path: string;
@@ -33,9 +34,24 @@ export type CallLogView = Omit<
   createdAt: string;
 };
 
+/** 调用日志必属某个沙箱；从常见参数名抽出。 */
+export function resolveCallLogSandboxId(
+  args: Record<string, unknown>,
+): string {
+  for (const key of ["sandbox_id", "sandboxId", "id"] as const) {
+    const value = args[key];
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+  throw new Error(
+    "调用日志缺少 sandboxId（参数需包含 sandbox_id / sandboxId / id）",
+  );
+}
+
 /**
  * 记录一次 OpenAPI 调用。元数据写入 PostgreSQL，结果写入 MinIO。
- * 存储失败不影响本次调用。
+ * 缺少 sandboxId 时抛错；结果存储失败仍尽量落库元数据。
  */
 export async function recordCall(input: {
   operation: string;
@@ -48,6 +64,8 @@ export async function recordCall(input: {
   /** 请求开始时刻；省略则与完成时间相同 */
   startedAt?: Date | number;
 }): Promise<void> {
+  const sandboxId = resolveCallLogSandboxId(input.arguments);
+
   let username = input.username;
   if (username === undefined) {
     try {
@@ -82,28 +100,25 @@ export async function recordCall(input: {
     console.error("调用日志结果写入 MinIO 失败", error);
   }
 
-  try {
-    await prisma.callLog.create({
-      data: {
-        id,
-        username: username ?? null,
-        operation: input.operation,
-        method: input.method,
-        path: concretePath(input.path, input.arguments),
-        arguments: sanitizeArgs(input.arguments) as Prisma.InputJsonValue,
-        status: input.status,
-        ok: input.status >= 200 && input.status < 400,
-        resultKey,
-        resultError,
-        startedAt,
-        completedAt,
-        durationMs,
-        createdAt: completedAt,
-      },
-    });
-  } catch (error) {
-    console.error("调用日志写入数据库失败", error);
-  }
+  await prisma.callLog.create({
+    data: {
+      id,
+      username: username ?? null,
+      sandboxId,
+      operation: input.operation,
+      method: input.method,
+      path: concretePath(input.path, input.arguments),
+      arguments: sanitizeArgs(input.arguments) as Prisma.InputJsonValue,
+      status: input.status,
+      ok: input.status >= 200 && input.status < 400,
+      resultKey,
+      resultError,
+      startedAt,
+      completedAt,
+      durationMs,
+      createdAt: completedAt,
+    },
+  });
 }
 
 /** 避免把超大 contents 塞进 arguments 列。 */

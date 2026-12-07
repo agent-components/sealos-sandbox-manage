@@ -1055,6 +1055,7 @@ export type SystemSettingScalarFieldEnum = (typeof SystemSettingScalarFieldEnum)
 export const CallLogScalarFieldEnum = {
   id: 'id',
   username: 'username',
+  sandboxId: 'sandboxId',
   operation: 'operation',
   method: 'method',
   path: 'path',
