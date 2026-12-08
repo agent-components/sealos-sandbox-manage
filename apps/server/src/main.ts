@@ -12,7 +12,7 @@ async function main() {
   server.listen(port, "0.0.0.0", () => {
     console.log(`API server listening on http://localhost:${port}`);
     console.log(`tRPC endpoint: http://localhost:${port}/trpc`);
-    console.log(`API docs: http://localhost:${port}/api/docs`);
+    console.log(`API docs: http://localhost:${port}/api/llm.txt`);
     console.log(`OpenAPI document: http://localhost:${port}/api/openapi.json`);
     console.log(`MCP endpoint: http://localhost:${port}/api/mcp`);
     startIdleSweeper();

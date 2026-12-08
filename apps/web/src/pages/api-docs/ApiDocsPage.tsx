@@ -67,7 +67,7 @@ export function ApiDocsPage() {
             接口文档
           </h1>
           <a
-            href="/api/docs"
+            href="/api/llm.txt"
             target="_blank"
             rel="noreferrer"
             className={consoleLinkButton}

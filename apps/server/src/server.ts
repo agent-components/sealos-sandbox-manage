@@ -3,8 +3,6 @@ import { createHTTPServer } from "@trpc/server/adapters/standalone";
 import cors from "cors";
 import { servePublic } from "./infrastructure/static";
 import { handleDocsHttp } from "./modules/docs/docs.http";
-import { handleHarnessMenusHttp } from "./modules/harness/menus.http";
-import { handleHarnessToolsHttp } from "./modules/harness/tools.http";
 import { handleMcpHttp } from "./modules/mcp/mcp.http";
 import { handleOpenApiHttp } from "./modules/openapi/openapi.http";
 import { createContext } from "./trpc/context";
@@ -18,8 +16,6 @@ export function createServer() {
     middleware(req, res, next) {
       void (async () => {
         if (await handleDocsHttp(req, res)) return;
-        if (await handleHarnessMenusHttp(req, res)) return;
-        if (await handleHarnessToolsHttp(req, res)) return;
         if (await handleMcpHttp(req, res)) return;
         if (await handleOpenApiHttp(req, res)) return;
         const path = (req.url ?? "/").split("?")[0] ?? "/";

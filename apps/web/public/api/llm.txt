@@ -1,0 +1,13 @@
+# SealOS 沙箱管理
+
+本文件只说明去哪里读接口，不包含具体参数。
+
+调用 HTTP 接口前，读取 GET /api/openapi.json。
+实际请求的基础路径是 /api/openapi。
+认证：请求头 Authorization: Bearer <访问令牌>。令牌在控制台「令牌」页创建，并受令牌权限约束。
+
+调用 MCP 前，读取 GET /api/mcp.json。
+端点是 POST /api/mcp，认证方式与 HTTP 相同。
+请求头带 x-sandbox-id 时，只提供文件与命令工具，参数里不含 sandbox_id。
+
+/api/openapi.json 与 /api/mcp.json 均可直接获取，无需登录。

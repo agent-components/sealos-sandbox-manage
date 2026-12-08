@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { apiDocsMarkdown } from "./markdown";
+import { resolve } from "node:path";
 
 const corsHeaders = {
   "access-control-allow-origin": "*",
@@ -7,13 +8,30 @@ const corsHeaders = {
   "access-control-allow-headers": "content-type, accept",
 };
 
-/** 公开：GET /api/docs — 全文 Markdown，无需鉴权。 */
+/** 开发态读前端 public；生产构建后该文件在站点目录 dist/public。 */
+const candidates = [
+  resolve(__dirname, "../../../public/api/llm.txt"),
+  resolve(__dirname, "../../../../web/public/api/llm.txt"),
+];
+
+function readLlmTxt() {
+  for (const file of candidates) {
+    try {
+      return readFileSync(file);
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/** 公开：GET /api/llm.txt — 静态说明，无需鉴权。 */
 export async function handleDocsHttp(
   req: IncomingMessage,
   res: ServerResponse
 ): Promise<boolean> {
   const path = (req.url ?? "/").split("?")[0] ?? "/";
-  if (path !== "/api/docs" && path !== "/api/docs.md") return false;
+  if (path !== "/api/llm.txt") return false;
 
   if (req.method === "OPTIONS") {
     res.writeHead(204, corsHeaders);
@@ -21,7 +39,7 @@ export async function handleDocsHttp(
     return true;
   }
 
-  if (req.method !== "GET") {
+  if (req.method !== "GET" && req.method !== "HEAD") {
     const body = JSON.stringify({ error: "method_not_allowed" });
     res.writeHead(405, {
       ...corsHeaders,
@@ -32,13 +50,23 @@ export async function handleDocsHttp(
     return true;
   }
 
-  const markdown = apiDocsMarkdown();
+  const body = readLlmTxt();
+  if (!body) {
+    res.writeHead(404, corsHeaders);
+    res.end();
+    return true;
+  }
+
   res.writeHead(200, {
     ...corsHeaders,
-    "content-type": "text/markdown; charset=utf-8",
+    "content-type": "text/plain; charset=utf-8",
     "cache-control": "public, max-age=60",
-    "content-length": Buffer.byteLength(markdown),
+    "content-length": body.byteLength,
   });
-  res.end(markdown);
+  if (req.method === "HEAD") {
+    res.end();
+    return true;
+  }
+  res.end(body);
   return true;
 }
