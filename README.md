@@ -10,11 +10,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 
 控制台走 tRPC，独立登录（账号密码）。对外沙箱接口在 `/api/openapi`（文档：`/api/openapi.json`）。公开全文文档：`GET /api/docs`（Markdown，无需鉴权，便于 AI 阅读）。登录会话写在 `public.users`。
 
-可选对接 Harness（服务端能力，控制台不再作为 iframe 子应用）：
-
-- 宿主主动调 OpenAPI：`POST {本组件}/api/auth/sso` 换短期会话，再带 `Authorization: Bearer` 调 `/api/openapi/*`
-- 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`
-- 配置项：`HARNESS_ORIGIN`、`HARNESS_COMPONENT_ID`（仅服务端校验需要时配置）
+公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`。
 
 MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。请求头带 `x-sandbox-id` 时进入沙箱内形态：仅文件与命令工具，且 tools 定义中不含 `sandbox_id`。
 
@@ -32,15 +28,17 @@ MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/to
 cd sealos-sandbox-manage
 cp apps/server/.env.example apps/server/.env
 cp packages/prisma/.env.example packages/prisma/.env
-# 两个文件填同一个 DATABASE_URL；服务端还可填 MinIO（调用日志结果）
+# 两个文件填同一个 DATABASE_URL
+# 服务端 .env 里的 ADMIN_ACCOUNT / ADMIN_PASSWORD 用于首次创建管理员
+# MinIO 可选；未配齐时调用日志只保留元数据
 
 pnpm install
-pnpm db:init      # 建表并写入初始管理员 admin / admin123
-pnpm dev:server   # http://localhost:3000
+pnpm db:init      # 建表
+pnpm dev:server   # http://localhost:3000；按 ADMIN_ACCOUNT / ADMIN_PASSWORD 创建管理员
 pnpm dev:web      # http://localhost:8080
 ```
 
-仅补管理员：`pnpm db:seed-admin`（脚本：`packages/prisma/sql/init-admin.sql`）。
+服务启动时创建管理员。账号已存在则不修改密码；两个变量都未设置则跳过。
 
 生产：
 

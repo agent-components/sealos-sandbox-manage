@@ -14,21 +14,3 @@ export function requireDatabaseUrl() {
   }
   return connectionString;
 }
-
-/**
- * Harness Admin 根地址（无尾斜杠）。可选：仅嵌入子应用做 SSO 兑换时需要；
- * 独立运行可不配置。
- */
-export function getHarnessOrigin(): string | null {
-  const origin = process.env.HARNESS_ORIGIN?.trim().replace(/\/+$/, "");
-  return origin || null;
-}
-
-/**
- * 本组件在 Harness Admin 中的组件标识。嵌入子应用做 SSO 兑换时必填，
- * 用于校验宿主票据确实签发给本组件。
- */
-export function getHarnessComponentId(): string | null {
-  const componentId = process.env.HARNESS_COMPONENT_ID?.trim();
-  return componentId || null;
-}

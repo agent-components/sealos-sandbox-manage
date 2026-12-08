@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { createHTTPServer } from "@trpc/server/adapters/standalone";
 import cors from "cors";
 import { servePublic } from "./infrastructure/static";
-import { handleAuthSsoHttp } from "./modules/auth/sso.http";
 import { handleDocsHttp } from "./modules/docs/docs.http";
 import { handleHarnessMenusHttp } from "./modules/harness/menus.http";
 import { handleHarnessToolsHttp } from "./modules/harness/tools.http";
@@ -19,7 +18,6 @@ export function createServer() {
   return createHTTPServer({
     middleware(req, res, next) {
       void (async () => {
-        if (await handleAuthSsoHttp(req, res)) return;
         if (await handleDocsHttp(req, res)) return;
         if (await handleHarnessMenusHttp(req, res)) return;
         if (await handleHarnessToolsHttp(req, res)) return;

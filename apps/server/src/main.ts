@@ -1,16 +1,26 @@
-import { createServer } from "./server";
-import { startIdleSweeper } from "./modules/sandboxes/idle-sweeper";
+import { ensureAdminFromEnv } from "./modules/auth/ensure-admin";
 import { startLogRetention } from "./modules/callLogs/retention";
+import { startIdleSweeper } from "./modules/sandboxes/idle-sweeper";
+import { createServer } from "./server";
 
-const port = Number(process.env.PORT ?? 3000);
-const server = createServer();
+async function main() {
+  await ensureAdminFromEnv();
 
-server.listen(port, () => {
-  console.log(`API server listening on http://localhost:${port}`);
-  console.log(`tRPC endpoint: http://localhost:${port}/trpc`);
-  console.log(`API docs: http://localhost:${port}/api/docs`);
-  console.log(`OpenAPI document: http://localhost:${port}/api/openapi.json`);
-  console.log(`MCP endpoint: http://localhost:${port}/api/mcp`);
-  startIdleSweeper();
-  startLogRetention();
+  const port = Number(process.env.PORT ?? 3000);
+  const server = createServer();
+
+  server.listen(port, () => {
+    console.log(`API server listening on http://localhost:${port}`);
+    console.log(`tRPC endpoint: http://localhost:${port}/trpc`);
+    console.log(`API docs: http://localhost:${port}/api/docs`);
+    console.log(`OpenAPI document: http://localhost:${port}/api/openapi.json`);
+    console.log(`MCP endpoint: http://localhost:${port}/api/mcp`);
+    startIdleSweeper();
+    startLogRetention();
+  });
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
 });

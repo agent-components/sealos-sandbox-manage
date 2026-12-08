@@ -1,11 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, protectedProcedure, router } from "../../trpc/trpc";
-import { harnessSsoInputSchema, loginInputSchema } from "./auth.schema";
-import {
-  loginWithHarnessSso,
-  loginWithPassword,
-  logoutWithToken,
-} from "./auth.service";
+import { loginInputSchema } from "./auth.schema";
+import { loginWithPassword, logoutWithToken } from "./auth.service";
 import { readUserToken } from "./users";
 import { toTrpcError } from "../errors/map";
 
@@ -17,15 +13,6 @@ export const authRouter = router({
       throw toTrpcError(error);
     }
   }),
-  harnessSso: publicProcedure
-    .input(harnessSsoInputSchema)
-    .mutation(async ({ input }) => {
-      try {
-        return await loginWithHarnessSso(input.code);
-      } catch (error) {
-        throw toTrpcError(error);
-      }
-    }),
   me: protectedProcedure.query(({ ctx }) => ctx.user),
   token: protectedProcedure.query(async ({ ctx }) => {
     const token = await readUserToken(ctx.user.username);
