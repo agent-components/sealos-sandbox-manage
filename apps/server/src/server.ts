@@ -1,5 +1,4 @@
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { createHTTPServer } from "@trpc/server/adapters/standalone";
 import cors from "cors";
 import { servePublic } from "./infrastructure/static";
@@ -11,7 +10,7 @@ import { handleOpenApiHttp } from "./modules/openapi/openapi.http";
 import { createContext } from "./trpc/context";
 import { appRouter } from "./router";
 
-const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), "../public");
+const publicDir = resolve(__dirname, "../public");
 const allowCors = cors();
 
 export function createServer() {

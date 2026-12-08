@@ -4,12 +4,11 @@
   "description": "tRPC API server",
   "private": true,
   "license": "UNLICENSED",
-  "type": "module",
   "exports": {
     "./router": "./src/router.ts"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/add-import-extensions.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "start:dev": "pnpm --filter @sealos-sandbox-manage/prisma build && tsx watch src/main.ts",
     "start:prod": "node dist/main.js",

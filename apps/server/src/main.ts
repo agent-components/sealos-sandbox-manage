@@ -9,7 +9,7 @@ async function main() {
   const port = Number(process.env.PORT ?? 3000);
   const server = createServer();
 
-  server.listen(port, () => {
+  server.listen(port, "0.0.0.0", () => {
     console.log(`API server listening on http://localhost:${port}`);
     console.log(`tRPC endpoint: http://localhost:${port}/trpc`);
     console.log(`API docs: http://localhost:${port}/api/docs`);

@@ -1,0 +1,15 @@
+.git
+.cursor
+.idea
+.vscode
+.DS_Store
+node_modules
+dist
+**/.env
+**/.env.*
+*.log
+.sealos
+.sealos-kubeconfig.yaml
+.data
+designs
+*.tsbuildinfo
