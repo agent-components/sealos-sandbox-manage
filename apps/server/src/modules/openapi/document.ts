@@ -238,6 +238,170 @@ const createSandboxBody = {
   },
 } as const;
 
+const templatePortItem = {
+  type: "object",
+  required: ["number"],
+  properties: {
+    number: { type: "integer", minimum: 1, maximum: 65535 },
+    protocol: {
+      type: "string",
+      enum: ["http", "grpc", "ws", "tcp", "udp", "sctp"],
+      default: "http",
+    },
+    isPublic: { type: "boolean", default: true },
+  },
+} as const;
+
+const templateEnvItem = {
+  type: "object",
+  required: ["name"],
+  properties: {
+    name: { type: "string", minLength: 1, maxLength: 128 },
+    value: { type: "string", maxLength: 4096, default: "" },
+  },
+} as const;
+
+const templateStorageItem = {
+  type: "object",
+  required: ["path", "size"],
+  properties: {
+    name: {
+      type: "string",
+      maxLength: 63,
+      description: "可选。服务端会按挂载路径重写卷名",
+    },
+    path: { type: "string", minLength: 1, maxLength: 256 },
+    size: {
+      type: "string",
+      pattern: "^\\d+(\\.\\d+)?(Gi|Ti)$",
+      description: "如 3Gi、1Ti",
+    },
+  },
+} as const;
+
+const templateConfigMapItem = {
+  type: "object",
+  required: ["path"],
+  properties: {
+    path: { type: "string", minLength: 1, maxLength: 256 },
+    value: { type: "string", default: "" },
+  },
+} as const;
+
+const createTemplateBody = {
+  type: "object",
+  required: ["name", "image"],
+  properties: {
+    id: {
+      type: "string",
+      minLength: 1,
+      maxLength: 48,
+      pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+      description:
+        "可选。省略时由服务端生成。小写字母、数字和连字符，首尾为字母或数字",
+    },
+    name: { type: "string", minLength: 1, maxLength: 64 },
+    description: { type: "string", maxLength: 200 },
+    image: { type: "string", minLength: 1, maxLength: 256 },
+    imageRegistry: {
+      type: ["object", "null"],
+      description: "私有镜像仓库账号；创建时需提供完整凭据",
+      properties: {
+        username: { type: "string", minLength: 1 },
+        password: { type: "string", minLength: 1 },
+        serverAddress: { type: "string", minLength: 1 },
+      },
+      required: ["username", "password", "serverAddress"],
+    },
+    launchCommand: {
+      type: "object",
+      properties: {
+        command: { type: "string", maxLength: 512 },
+        args: { type: "array", items: { type: "string", maxLength: 512 } },
+      },
+    },
+    cpu: { ...cpuSchema, default: 0.5 },
+    memoryGi: { ...memorySchema, default: 0.5 },
+    replicas: { type: "integer", minimum: 1, maximum: 20, default: 1 },
+    autoShutdown: {
+      type: "boolean",
+      default: false,
+      description: "空闲超时后是否自动关机",
+    },
+    idleMinutes: { ...idleMinutesSchema, default: 5 },
+    ports: {
+      type: "array",
+      minItems: 1,
+      items: templatePortItem,
+      default: [{ number: 80, protocol: "http", isPublic: true }],
+    },
+    env: { type: "array", items: templateEnvItem, default: [] },
+    storage: { type: "array", items: templateStorageItem, default: [] },
+    configMap: { type: "array", items: templateConfigMapItem, default: [] },
+  },
+} as const;
+
+const templateCreatedSchema = {
+  type: "object",
+  required: [
+    "id",
+    "name",
+    "image",
+    "cpu",
+    "memoryGi",
+    "replicas",
+    "autoShutdown",
+    "idleMinutes",
+    "ports",
+    "env",
+    "storage",
+    "configMap",
+    "owner",
+  ],
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    description: { type: ["string", "null"] },
+    image: { type: "string" },
+    imageRegistry: {
+      type: ["object", "null"],
+      properties: {
+        username: { type: "string" },
+        serverAddress: { type: "string" },
+        hasPassword: {
+          type: "boolean",
+          description: "是否配置了仓库密码（不回传明文）",
+        },
+      },
+    },
+    launchCommand: {
+      type: ["object", "null"],
+      properties: {
+        command: { type: "string" },
+        args: { type: "array", items: { type: "string" } },
+      },
+    },
+    cpu: { type: "number" },
+    memoryGi: { type: "number" },
+    replicas: { type: "integer" },
+    autoShutdown: { type: "boolean" },
+    idleMinutes: idleMinutesSchema,
+    ports: { type: "array", items: templatePortItem },
+    env: { type: "array", items: templateEnvItem },
+    storage: { type: "array", items: templateStorageItem },
+    configMap: { type: "array", items: templateConfigMapItem },
+    owner: { type: "string" },
+    createdAt: { type: ["string", "null"] },
+    updatedAt: { type: ["string", "null"] },
+  },
+} as const;
+
+const templateResponse = {
+  type: "object",
+  required: ["template"],
+  properties: { template: templateCreatedSchema },
+} as const;
+
 function errors(
   ...codes: Array<400 | 401 | 403 | 404 | 409 | 413 | 500 | 504>
 ) {
@@ -273,7 +437,7 @@ export function openApiDocument() {
       title: PRODUCT_NAME,
       version: "0.1.0",
       description:
-        "查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 登录 token，可操作该用户名下的全部沙箱。",
+        "查看与创建模板；查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 访问令牌（控制台「令牌」页创建），并受令牌权限约束。",
     },
     servers: [{ url: "/api/openapi" }],
     paths: {
@@ -346,6 +510,40 @@ export function openApiDocument() {
               },
             },
             ...errors(401, 500),
+          },
+        },
+        post: {
+          operationId: "createTemplate",
+          summary: "创建模板",
+          description:
+            "创建模板。id 可省略，由服务端生成。镜像仓库密码仅写入服务端，响应中不回传明文。",
+          security: userAuth,
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: createTemplateBody,
+                example: {
+                  name: "dev",
+                  image: "nginx:alpine",
+                  cpu: 0.5,
+                  memoryGi: 0.5,
+                  ports: [{ number: 80, protocol: "http", isPublic: true }],
+                  storage: [{ path: "/data", size: "3Gi" }],
+                },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "已创建",
+              content: { "application/json": { schema: templateResponse } },
+            },
+            "409": {
+              description: "模板 ID 已存在",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            ...errors(400, 401, 500),
           },
         },
       },
@@ -772,7 +970,7 @@ export function openApiDocument() {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
-          description: "登录接口返回的用户 token。",
+          description: "控制台「令牌」页创建的访问令牌。",
         },
       },
     },

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { findUserByToken, type PublicUser } from "./users";
 import { AuthError } from "../sealos/errors";
+import { resolveOpenApiActor } from "../tokens/token.service";
 import {
   getDefaultRegion,
   resolveRegionForSandbox,
@@ -73,7 +74,8 @@ export async function requireAdmin(): Promise<PublicUser> {
 }
 
 /**
- * 沙箱 / 模板等接口：`Authorization: Bearer` 为登录 token。
+ * 沙箱等业务身份：`Authorization: Bearer` 可为登录会话或访问令牌。
+ * OpenAPI 入口只签发访问令牌；控制台 tRPC 仍用登录会话。
  * 只读 ALS；调用前须 bindBearerToken / bindAuthRequest。
  */
 export async function requireUser(): Promise<RequestUser> {
@@ -90,5 +92,6 @@ export async function optionalUser(): Promise<RequestUser | null> {
   const session = await findUserByToken(secret);
   if (session) return session;
 
-  return null;
+  const actor = await resolveOpenApiActor(secret);
+  return actor?.user ?? null;
 }

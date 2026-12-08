@@ -12,7 +12,7 @@ packages/prisma   Prisma schema 与 client（@sealos-sandbox-manage/prisma）
 
 公开发现：`GET /api/harness/menus`、`GET /api/harness/tools`。
 
-MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为登录 token 或令牌页访问令牌的 `Authorization: Bearer`。请求头带 `x-sandbox-id` 时进入沙箱内形态：仅文件与命令工具，且 tools 定义中不含 `sandbox_id`。
+MCP 端点为 `POST /api/mcp`，随服务启动。工具与 `GET /api/harness/tools` 相同；文件类工具目标沙箱用参数 `sandbox_id`，认证为令牌页访问令牌的 `Authorization: Bearer`。请求头带 `x-sandbox-id` 时进入沙箱内形态：仅文件与命令工具，且 tools 定义中不含 `sandbox_id`。
 
 ## 环境要求
 
@@ -62,7 +62,7 @@ node dist/server/main.js
 
 ## 对外 OpenAPI
 
-前缀 `/api/openapi`，认证 `Authorization: Bearer <登录 token 或令牌页访问令牌>`。
+前缀 `/api/openapi`，认证 `Authorization: Bearer <令牌页访问令牌>`。
 
 常见路径：`/sandboxes`、`/sandboxes/{id}`、`/sandboxes/{id}/stop`、`/resume`、`/commands`、`/billing` 等，见 `GET /api/openapi.json`。
 

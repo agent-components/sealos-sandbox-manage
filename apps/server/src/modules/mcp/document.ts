@@ -52,6 +52,11 @@ const copy: Record<string, { summary: string; description?: string }> = {
     description:
       "列出可用于创建沙箱的模板。返回 id、名称、镜像，以及默认 CPU、内存和磁盘。",
   },
+  create_template: {
+    summary: "创建模板",
+    description:
+      "创建模板。id 可省略，由服务端生成。返回创建结果，镜像仓库密码不回传明文。",
+  },
   list: {
     summary: "查看沙箱列表",
     description: "列出当前用户的沙箱。返回 id、状态、资源和公网地址。",
@@ -117,7 +122,7 @@ export function mcpDocument() {
     info: {
       title: "MCP",
       description:
-        "无状态 JSON-RPC 2.0。请求头 Authorization: Bearer，使用登录令牌或访问令牌。若请求头带 x-sandbox-id，仅提供文件与命令工具，且参数中不含 sandbox_id。",
+        "无状态 JSON-RPC 2.0。请求头 Authorization: Bearer，使用控制台「令牌」页创建的访问令牌。若请求头带 x-sandbox-id，仅提供文件与命令工具，且参数中不含 sandbox_id。",
     },
     endpoint: { method: "POST" as const, path: "/api/mcp" },
     transport:

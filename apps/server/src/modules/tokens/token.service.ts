@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
 import type { PublicUser } from "../auth/users";
-import { findUserByToken } from "../auth/users";
 import { db } from "../../infrastructure/database";
 import { hashApiToken } from "./hash";
 import { API_PERMISSIONS, normalizePermissions } from "./permissions";
@@ -159,16 +158,13 @@ export async function deleteToken(account: string, id: string) {
 
 export type OpenApiActor = {
   user: PublicUser;
-  apiToken: boolean;
   permissions: string[];
 };
 
-/** 登录会话不限接口；访问令牌只带自己的 permissions。 */
+/** OpenAPI / MCP：只认访问令牌，并带上其 permissions。 */
 export async function resolveOpenApiActor(
   secret: string
 ): Promise<OpenApiActor | null> {
-  const session = await findUserByToken(secret);
-  if (session) return { user: session, apiToken: false, permissions: [] };
   if (!/^[a-f0-9]{64}$/i.test(secret)) return null;
 
   const row = await db.apiToken.findUnique({
@@ -188,7 +184,6 @@ export async function resolveOpenApiActor(
       displayName: displayName || user.account,
       role: user.role === "ADMIN" ? "ADMIN" : "USER",
     },
-    apiToken: true,
     permissions: row.permissions,
   };
 }

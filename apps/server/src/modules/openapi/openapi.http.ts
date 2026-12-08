@@ -42,16 +42,16 @@ async function requireOpenApiUser(
 ): Promise<{ user: PublicUser; token: string }> {
   const token = readBearerToken(req);
   if (!token) {
-    throw new AuthError("请先登录");
+    throw new AuthError("需要访问令牌", 401);
   }
   const actor = await resolveOpenApiActor(token);
   if (!actor) {
-    throw new AuthError("请先登录");
+    throw new AuthError("需要访问令牌", 401);
   }
-  if (actor.apiToken && !actor.permissions.includes(operation)) {
+  if (!actor.permissions.includes(operation)) {
     throw new AuthError("没有该接口权限", 403);
   }
-  if (actor.apiToken) noteApiTokenUse(token);
+  noteApiTokenUse(token);
   bindBearerToken(token);
   return { user: actor.user, token };
 }
@@ -171,6 +171,37 @@ function templateListItem(template: Template) {
   };
 }
 
+/** 创建结果：完整字段，镜像仓库密码不回传明文。 */
+function templateCreatedItem(template: Template) {
+  const registry = template.imageRegistry;
+  return {
+    id: template.id,
+    name: template.name,
+    description: template.description ?? null,
+    image: template.image,
+    imageRegistry: registry
+      ? {
+          username: registry.username,
+          serverAddress: registry.serverAddress,
+          hasPassword: Boolean(registry.password || registry.hasPassword),
+        }
+      : null,
+    launchCommand: template.launchCommand ?? null,
+    cpu: template.cpu,
+    memoryGi: template.memoryGi,
+    replicas: template.replicas,
+    autoShutdown: template.autoShutdown,
+    idleMinutes: template.idleMinutes,
+    ports: template.ports,
+    env: template.env,
+    storage: template.storage,
+    configMap: template.configMap,
+    owner: template.owner,
+    createdAt: template.createdAt ?? null,
+    updatedAt: template.updatedAt ?? null,
+  };
+}
+
 function parseListQuery(url: URL) {
   const tag = url.searchParams
     .getAll("tag")
@@ -223,39 +254,65 @@ async function dispatchOpenApi(
     return true;
   }
 
-  if (
-    segments[0] === "templates" &&
-    segments.length === 1 &&
-    method === "GET"
-  ) {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const page = parsePageQuery(url.searchParams);
-    const args = {
-      q: url.searchParams.get("q") ?? undefined,
-      current: page.current,
-      pageSize: page.pageSize ?? undefined,
-    };
-    const outcome = await runOpenApi(req, {
-      operation: "listTemplates",
-      method: "GET",
-      path: "/templates",
-      arguments: args,
-      run: async (user) => {
-        const pageResult = await templateService.listTemplates(
-          user.username,
-          args
-        );
-        return {
-          status: 200,
-          body: {
-            list: pageResult.list.map(templateListItem),
-            total: pageResult.total,
-          },
-        };
-      },
-    });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
-    return true;
+  if (segments[0] === "templates" && segments.length === 1) {
+    if (method === "GET") {
+      const url = new URL(req.url ?? "/", "http://localhost");
+      const page = parsePageQuery(url.searchParams);
+      const args = {
+        q: url.searchParams.get("q") ?? undefined,
+        current: page.current,
+        pageSize: page.pageSize ?? undefined,
+      };
+      const outcome = await runOpenApi(req, {
+        operation: "listTemplates",
+        method: "GET",
+        path: "/templates",
+        arguments: args,
+        run: async (user) => {
+          const pageResult = await templateService.listTemplates(
+            user.username,
+            args
+          );
+          return {
+            status: 200,
+            body: {
+              list: pageResult.list.map(templateListItem),
+              total: pageResult.total,
+            },
+          };
+        },
+      });
+      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      return true;
+    }
+    if (method === "POST") {
+      const raw = await readJsonBody(req);
+      const args =
+        raw && typeof raw === "object" && !Array.isArray(raw)
+          ? (raw as RouteArgs)
+          : {};
+      const outcome = await runOpenApi(req, {
+        operation: "createTemplate",
+        method: "POST",
+        path: "/templates",
+        arguments: args,
+        run: async (user) => {
+          const created = await templateService.createTemplateForUser(
+            user.username,
+            raw
+          );
+          if ("error" in created) {
+            return { status: created.status, body: { error: created.error } };
+          }
+          return {
+            status: created.status,
+            body: { template: templateCreatedItem(created.template) },
+          };
+        },
+      });
+      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      return true;
+    }
   }
 
   if (segments[0] === "sandboxes" && segments.length === 1) {

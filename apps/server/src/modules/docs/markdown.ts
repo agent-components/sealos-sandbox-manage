@@ -68,7 +68,7 @@ export function apiDocsMarkdown(): string {
     lines.push("");
   }
   lines.push(`基础路径：\`${server}\``);
-  lines.push("认证：请求头 `Authorization: Bearer <登录令牌或访问令牌>`");
+  lines.push("认证：请求头 `Authorization: Bearer <访问令牌>`");
   lines.push("");
 
   for (const [path, item] of Object.entries(openapi.paths ?? {})) {

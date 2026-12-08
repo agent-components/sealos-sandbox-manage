@@ -96,6 +96,97 @@ export const harnessTools: HarnessTool[] = [
     },
   },
   {
+    name: 'create_template',
+    description:
+      'Create a template. Optional id is generated when omitted. Returns the created template without registry password plaintext.',
+    method: 'POST',
+    path: '/api/openapi/templates',
+    inputSchema: {
+      type: 'object',
+      required: ['name', 'image'],
+      properties: {
+        id: {
+          type: 'string',
+          description:
+            'Optional template id. Lowercase letters, digits, and hyphens; generated when omitted.',
+        },
+        name: { type: 'string', description: 'Template display name' },
+        description: { type: 'string' },
+        image: { type: 'string', description: 'Container image' },
+        imageRegistry: {
+          type: 'object',
+          description: 'Private registry credentials',
+          properties: {
+            username: { type: 'string' },
+            password: { type: 'string' },
+            serverAddress: { type: 'string' },
+          },
+          required: ['username', 'password', 'serverAddress'],
+        },
+        launchCommand: {
+          type: 'object',
+          properties: {
+            command: { type: 'string' },
+            args: { type: 'array', items: { type: 'string' } },
+          },
+        },
+        cpu: { type: 'number', description: 'CPU cores' },
+        memoryGi: { type: 'number', description: 'Memory in Gi' },
+        replicas: { type: 'integer', minimum: 1, maximum: 20 },
+        autoShutdown: { type: 'boolean' },
+        idleMinutes: { type: 'integer', minimum: 5 },
+        ports: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['number'],
+            properties: {
+              number: { type: 'integer' },
+              protocol: {
+                type: 'string',
+                enum: ['http', 'grpc', 'ws', 'tcp', 'udp', 'sctp'],
+              },
+              isPublic: { type: 'boolean' },
+            },
+          },
+        },
+        env: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['name'],
+            properties: {
+              name: { type: 'string' },
+              value: { type: 'string' },
+            },
+          },
+        },
+        storage: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['path', 'size'],
+            properties: {
+              path: { type: 'string' },
+              size: { type: 'string', description: 'e.g. 3Gi' },
+            },
+          },
+        },
+        configMap: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['path'],
+            properties: {
+              path: { type: 'string' },
+              value: { type: 'string' },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
     name: 'list',
     description:
       'List sandboxes owned by the current user. Returns id, state, resources, and public URL.',
