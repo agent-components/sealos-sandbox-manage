@@ -31,7 +31,7 @@ type DocsMode = "default" | "sandbox";
 const CONNECT_ID = "connect";
 
 function isMcpDocument(value: unknown): value is McpDocument {
-  return Boolean(value) && typeof value === "object" && "tools" in value;
+  return value !== null && typeof value === "object" && "tools" in value;
 }
 
 function modeTab(selected: boolean) {

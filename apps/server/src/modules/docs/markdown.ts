@@ -42,7 +42,7 @@ const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
 /** 公开全文文档：OpenAPI + MCP，供 AI / 机器直接阅读。 */
 export function apiDocsMarkdown(): string {
-  const openapi = openApiDocument() as {
+  const openapi = openApiDocument() as unknown as {
     info?: { title?: string; version?: string; description?: string };
     servers?: Array<{ url?: string }>;
     paths?: Record<string, Record<string, OpenApiOp>>;

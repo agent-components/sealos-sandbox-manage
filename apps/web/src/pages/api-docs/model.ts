@@ -70,7 +70,7 @@ export type ApiOperation = {
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
 export function isOpenApiDocument(value: unknown): value is OpenApiDocument {
-  return Boolean(value) && typeof value === "object" && "paths" in value;
+  return value !== null && typeof value === "object" && "paths" in value;
 }
 
 export function listOperations(doc: OpenApiDocument): ApiOperation[] {
