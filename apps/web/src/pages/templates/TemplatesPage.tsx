@@ -9,7 +9,7 @@ import { TemplateForm } from "./TemplateForm";
 const PAGE_SIZE = 10;
 
 const TEMPLATE_TABLE_GRID =
-  "grid grid-cols-[minmax(140px,200px)_minmax(140px,180px)_minmax(160px,1fr)_72px_148px_72px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(120px,1fr)_minmax(120px,0.8fr)_minmax(140px,1fr)_64px_72px]";
+  "grid grid-cols-[minmax(140px,200px)_minmax(140px,180px)_minmax(160px,1fr)_72px_148px_108px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(120px,1fr)_minmax(120px,0.8fr)_minmax(140px,1fr)_64px_108px]";
 
 function formatUpdatedAt(value?: string) {
   if (!value) return "—";
@@ -31,6 +31,9 @@ export function TemplatesPage() {
   const [username, setUsername] = useState("");
   const [mode, setMode] = useState<"list" | "form">("list");
   const [editing, setEditing] = useState<Template | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Template | null>(null);
+  const [deleteBlocked, setDeleteBlocked] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -79,6 +82,38 @@ export function TemplatesPage() {
   function closeForm() {
     setMode("list");
     setEditing(null);
+  }
+
+  function askDelete(template: Template) {
+    setPendingDelete(template);
+    setDeleteBlocked((template.sandboxCount ?? 0) > 0);
+  }
+
+  function closeDelete() {
+    if (deleting) return;
+    setPendingDelete(null);
+    setDeleteBlocked(false);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleteBlocked) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await trpc.templates.delete.mutate({ id: pendingDelete.id });
+      setPendingDelete(null);
+      await load();
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "删除失败";
+      if (message.includes("关联的沙箱")) {
+        setDeleteBlocked(true);
+        return;
+      }
+      setError(message);
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   if (mode === "form") {
@@ -178,15 +213,24 @@ export function TemplatesPage() {
                   <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
                     {formatUpdatedAt(item.updatedAt)}
                   </span>
-                  <div className="text-right">
+                  <div className="flex items-center justify-end gap-3">
                     {mine ? (
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
-                        onClick={() => openEdit(item)}
-                      >
-                        编辑
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:text-console-text"
+                          onClick={() => openEdit(item)}
+                        >
+                          编辑
+                        </button>
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger hover:opacity-80"
+                          onClick={() => askDelete(item)}
+                        >
+                          删除
+                        </button>
+                      </>
                     ) : (
                       <span className="cursor-default text-console-muted">—</span>
                     )}
@@ -204,6 +248,58 @@ export function TemplatesPage() {
         total={total}
         onChange={setCurrent}
       />
+
+      {pendingDelete ? (
+        <div
+          className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/20 p-6"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDelete();
+          }}
+        >
+          <div
+            className={cn(
+              consoleSurface,
+              "flex w-full max-w-[400px] flex-col gap-5 p-6",
+            )}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-template-title"
+          >
+            <h2
+              id="delete-template-title"
+              className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-console-text"
+            >
+              {deleteBlocked ? "无法删除模板" : `删除「${pendingDelete.name}」`}
+            </h2>
+            {deleteBlocked ? (
+              <p className="m-0 text-[13px] leading-6 text-console-muted">
+                请先删除所有关联的沙箱，才能删除模板
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2.5">
+              <button
+                type="button"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-console-sm border-0 bg-transparent px-4 text-[13px] font-medium text-console-text hover:bg-black/[0.04] disabled:cursor-not-allowed disabled:opacity-55 dark:hover:bg-white/[0.06]"
+                disabled={deleting}
+                onClick={closeDelete}
+              >
+                {deleteBlocked ? "关闭" : "取消"}
+              </button>
+              {deleteBlocked ? null : (
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-console-sm border-0 bg-console-danger px-4 text-[13px] font-semibold leading-none text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-[0.55]"
+                  disabled={deleting}
+                  onClick={() => void confirmDelete()}
+                >
+                  删除
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

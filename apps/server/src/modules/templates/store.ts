@@ -268,6 +268,10 @@ export async function updateTemplate(
   }
 }
 
+export async function countSandboxesForTemplate(id: string): Promise<number> {
+  return prisma.sandboxRecord.count({ where: { templateId: id } });
+}
+
 export async function deleteTemplate(id: string): Promise<boolean> {
   const result = await prisma.template.deleteMany({ where: { id } });
   return result.count > 0;

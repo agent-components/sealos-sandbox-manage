@@ -6,6 +6,7 @@ import {
 
 const fieldCopy: Record<string, string> = {
   "Sandbox ID": "沙箱 ID",
+  "Template ID": "模板 ID",
   "Template ID to create from": "用来创建沙箱的模板 ID",
   "Region: gzg (Guangzhou), hzh (Hangzhou), or bja (Beijing). Defaults to cluster setting.":
     "区域：gzg 广州、hzh 杭州、bja 北京。省略时使用系统设置中的默认区域",
@@ -56,6 +57,16 @@ const copy: Record<string, { summary: string; description?: string }> = {
     summary: "创建模板",
     description:
       "创建模板。id 可省略，由服务端生成。返回创建结果，镜像仓库密码不回传明文。",
+  },
+  update_template: {
+    summary: "更新模板",
+    description:
+      "部分更新模板。只写入提交的字段，其余保持不变。镜像仓库密码不回传明文。只有创建人可以修改。",
+  },
+  delete_template: {
+    summary: "删除模板",
+    description:
+      "删除模板。仍有关联沙箱时会拒绝，需先删除这些沙箱。只有创建人可以删除。",
   },
   list: {
     summary: "查看沙箱列表",

@@ -341,6 +341,30 @@ const createTemplateBody = {
   },
 } as const;
 
+const updateTemplateBody = {
+  type: "object",
+  description: "只提交要修改的字段，未出现的字段保持不变",
+  properties: {
+    name: createTemplateBody.properties.name,
+    description: createTemplateBody.properties.description,
+    image: createTemplateBody.properties.image,
+    imageRegistry: createTemplateBody.properties.imageRegistry,
+    launchCommand: createTemplateBody.properties.launchCommand,
+    cpu: cpuSchema,
+    memoryGi: memorySchema,
+    replicas: { type: "integer", minimum: 1, maximum: 20 },
+    autoShutdown: {
+      type: "boolean",
+      description: "空闲超时后是否自动关机",
+    },
+    idleMinutes: idleMinutesSchema,
+    ports: { type: "array", minItems: 1, items: templatePortItem },
+    env: { type: "array", items: templateEnvItem },
+    storage: { type: "array", items: templateStorageItem },
+    configMap: { type: "array", items: templateConfigMapItem },
+  },
+} as const;
+
 const templateCreatedSchema = {
   type: "object",
   required: [
@@ -437,7 +461,7 @@ export function openApiDocument() {
       title: PRODUCT_NAME,
       version: "0.1.0",
       description:
-        "查看与创建模板；查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 访问令牌（控制台「令牌」页创建），并受令牌权限约束。",
+        "查看、创建、更新与删除模板；查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 访问令牌（控制台「令牌」页创建），并受令牌权限约束。",
     },
     servers: [{ url: "/api/openapi" }],
     paths: {
@@ -544,6 +568,88 @@ export function openApiDocument() {
               content: { "application/json": { schema: errorSchema } },
             },
             ...errors(400, 401, 500),
+          },
+        },
+      },
+      "/templates/{id}": {
+        patch: {
+          operationId: "updateTemplate",
+          summary: "更新模板",
+          description:
+            "部分更新模板。只写入请求里出现的字段，其余保持不变。镜像仓库密码不回传明文。只有创建人可以修改。",
+          security: userAuth,
+          parameters: [
+            {
+              name: "id",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+              description: "模板 ID",
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": { schema: updateTemplateBody },
+            },
+          },
+          responses: {
+            "200": {
+              description: "已更新",
+              content: { "application/json": { schema: templateResponse } },
+            },
+            "403": {
+              description: "只有创建人可以修改模板",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            "404": {
+              description: "模板不存在",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            ...errors(400, 401, 500),
+          },
+        },
+        delete: {
+          operationId: "deleteTemplate",
+          summary: "删除模板",
+          description:
+            "删除模板。仍有关联沙箱时拒绝，需先删除这些沙箱。只有创建人可以删除。",
+          security: userAuth,
+          parameters: [
+            {
+              name: "id",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+              description: "模板 ID",
+            },
+          ],
+          responses: {
+            "200": {
+              description: "已删除",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["ok"],
+                    properties: { ok: { type: "boolean", const: true } },
+                  },
+                },
+              },
+            },
+            "403": {
+              description: "只有创建人可以删除模板",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            "404": {
+              description: "模板不存在",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            "409": {
+              description: "仍有关联沙箱，需先删除这些沙箱",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            ...errors(401, 500),
           },
         },
       },

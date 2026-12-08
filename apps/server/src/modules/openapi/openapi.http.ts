@@ -315,6 +315,58 @@ async function dispatchOpenApi(
     }
   }
 
+  if (segments[0] === "templates" && segments.length === 2) {
+    const id = decodeURIComponent(segments[1] ?? "");
+    if (method === "PATCH") {
+      const raw = await readJsonBody(req);
+      const args =
+        raw && typeof raw === "object" && !Array.isArray(raw)
+          ? (raw as RouteArgs)
+          : {};
+      const outcome = await runOpenApi(req, {
+        operation: "updateTemplate",
+        method: "PATCH",
+        path: "/templates/{id}",
+        arguments: { id, ...args },
+        run: async (user) => {
+          const updated = await templateService.updateTemplateForUser(
+            user.username,
+            id,
+            raw
+          );
+          if ("error" in updated) {
+            return { status: updated.status, body: { error: updated.error } };
+          }
+          return {
+            status: updated.status,
+            body: { template: templateCreatedItem(updated.template) },
+          };
+        },
+      });
+      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      return true;
+    }
+    if (method !== "DELETE") return false;
+    const outcome = await runOpenApi(req, {
+      operation: "deleteTemplate",
+      method: "DELETE",
+      path: "/templates/{id}",
+      arguments: { id },
+      run: async (user) => {
+        const deleted = await templateService.deleteTemplateForUser(
+          user.username,
+          id
+        );
+        if ("error" in deleted) {
+          return { status: deleted.status, body: { error: deleted.error } };
+        }
+        return { status: deleted.status, body: { ok: true } };
+      },
+    });
+    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    return true;
+  }
+
   if (segments[0] === "sandboxes" && segments.length === 1) {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (method === "GET") {

@@ -1,6 +1,8 @@
 export const API_PERMISSIONS = [
   { key: "listTemplates", group: "模板", label: "列出模板", method: "GET", path: "/templates" },
   { key: "createTemplate", group: "模板", label: "创建模板", method: "POST", path: "/templates" },
+  { key: "updateTemplate", group: "模板", label: "更新模板", method: "PATCH", path: "/templates/{id}" },
+  { key: "deleteTemplate", group: "模板", label: "删除模板", method: "DELETE", path: "/templates/{id}" },
   { key: "listSandboxes", group: "沙箱", label: "列出沙箱", method: "GET", path: "/sandboxes" },
   { key: "createSandbox", group: "沙箱", label: "创建沙箱", method: "POST", path: "/sandboxes" },
   { key: "getSandbox", group: "沙箱", label: "查询沙箱", method: "GET", path: "/sandboxes/{id}" },

@@ -2,6 +2,7 @@ import { AuthError } from '../sealos/errors';
 import { createTemplateId } from './id';
 import { CreateTemplateSchema, UpdateTemplateSchema } from './schema';
 import {
+  countSandboxesForTemplate,
   createTemplate,
   deleteTemplate,
   getTemplate,
@@ -10,9 +11,13 @@ import {
   updateTemplate,
 } from './store';
 
-function assertOwner(template: { owner?: string }, username: string) {
+function assertOwner(
+  template: { owner?: string },
+  username: string,
+  action: '修改' | '删除' = '修改',
+) {
   if (template.owner !== username) {
-    throw new AuthError('只有创建人可以修改模板', 403);
+    throw new AuthError(`只有创建人可以${action}模板`, 403);
   }
 }
 
@@ -87,7 +92,14 @@ export async function deleteTemplateForUser(username: string, id: string) {
   if (!current) {
     return { error: '模板不存在', status: 404 as const };
   }
-  assertOwner(current, username);
+  assertOwner(current, username, '删除');
+  const sandboxCount = await countSandboxesForTemplate(id);
+  if (sandboxCount > 0) {
+    return {
+      error: '请先删除所有关联的沙箱，才能删除模板',
+      status: 409 as const,
+    };
+  }
   const ok = await deleteTemplate(id);
   if (!ok) {
     return { error: '模板不存在', status: 404 as const };
