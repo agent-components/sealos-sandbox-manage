@@ -1,5 +1,6 @@
 import { App as AntdApp } from "antd";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ChangePasswordDialog } from "@/app/ChangePasswordDialog";
 import { McpConnectModal } from "@/app/McpConnectModal";
 import { useLogin } from "@/domains/auth/useLogin";
 import {
@@ -41,6 +42,7 @@ export function Shell() {
     return consoleMenuKeyFromPath(window.location.pathname);
   });
   const [mcpOpen, setMcpOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [openSandboxViewId, setOpenSandboxViewId] = useState<string | null>(
     null,
   );
@@ -96,6 +98,11 @@ export function Shell() {
         key: "billing",
         label: "用量账单",
         onClick: () => navigateConsole("billing"),
+      },
+      {
+        key: "password",
+        label: "修改密码",
+        onClick: () => setPasswordOpen(true),
       },
     ];
     return items;
@@ -187,6 +194,10 @@ export function Shell() {
         <PageSuspense>{consoleContent}</PageSuspense>
       </ConsoleLayout>
       <McpConnectModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
+      <ChangePasswordDialog
+        open={passwordOpen}
+        onClose={() => setPasswordOpen(false)}
+      />
     </>
   );
 }

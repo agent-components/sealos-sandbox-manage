@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import type { UserRole } from "@sealos-sandbox-manage/prisma";
-import { verifyPassword } from "./password";
+import { verifyPassword, hashPassword } from "./password";
 import { db as prisma } from "../../infrastructure/database";
 
 export type { UserRole };
@@ -54,6 +54,26 @@ export async function authenticateUser(
   const ok = await verifyPassword(password, row.password);
   if (!ok) return null;
   return toPublicUser(row);
+}
+
+/** 校验当前密码后更新。已登录会话保持不变。 */
+export async function updateUserPassword(
+  username: string,
+  currentPassword: string,
+  nextPassword: string
+): Promise<boolean> {
+  const row = await prisma.user.findFirst({
+    where: { account: username, status: "ACTIVE" },
+    select: { password: true },
+  });
+  if (!row || !(await verifyPassword(currentPassword, row.password))) {
+    return false;
+  }
+  await prisma.user.update({
+    where: { account: username },
+    data: { password: await hashPassword(nextPassword) },
+  });
+  return true;
 }
 
 /** 当前登录用户写在 public.users.token 上的令牌。 */

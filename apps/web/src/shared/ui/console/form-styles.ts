@@ -129,7 +129,7 @@ export const tfcConfigCard = cn(
   "flex flex-col gap-2.5 rounded-console-md p-3"
 );
 
-export const tfcConfigHead = "flex items-center gap-3";
+export const tfcConfigHead = "flex min-w-0 items-center gap-3";
 
 export const tfcEmpty = "text-[13px] text-console-muted";
 

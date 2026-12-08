@@ -67,6 +67,14 @@ export function ApiDocsPage() {
             接口文档
           </h1>
           <a
+            href="/api/docs"
+            target="_blank"
+            rel="noreferrer"
+            className={consoleLinkButton}
+          >
+            全文文档
+          </a>
+          <a
             href="https://github.com/agent-components/sealos-sandbox-manage"
             target="_blank"
             rel="noreferrer"

@@ -8,7 +8,7 @@ import {
 import { ConsoleBrandMark } from "./ConsoleBrandMark";
 import { ConsoleNavIcon } from "./nav-icons";
 import { CONSOLE_NAV, type ConsoleMenuKey } from "./nav";
-import { PRODUCT_NAME } from "@/domains/product";
+import { PRODUCT_NAME, PRODUCT_VERSION } from "@/domains/product";
 
 export type ConsoleProfileItem = {
   key: string;
@@ -100,8 +100,13 @@ export function ConsoleSidebar({
     >
       <div className="flex shrink-0 items-center gap-2.5 px-5 pt-6 pb-4">
         <ConsoleBrandMark size={24} />
-        <span className="truncate text-[15px] leading-5 font-semibold tracking-[-0.02em]">
-          {PRODUCT_NAME}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] leading-5 font-semibold tracking-[-0.02em]">
+            {PRODUCT_NAME}
+          </span>
+          <span className="mt-0.5 block truncate text-[11px] leading-3.5 text-console-muted tabular-nums">
+            {PRODUCT_VERSION}
+          </span>
         </span>
       </div>
 

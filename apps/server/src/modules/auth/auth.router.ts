@@ -1,7 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, protectedProcedure, router } from "../../trpc/trpc";
-import { loginInputSchema } from "./auth.schema";
-import { loginWithPassword, logoutWithToken } from "./auth.service";
+import { changePasswordInputSchema, loginInputSchema } from "./auth.schema";
+import {
+  changePassword,
+  loginWithPassword,
+  logoutWithToken,
+} from "./auth.service";
 import { readUserToken } from "./users";
 import { toTrpcError } from "../errors/map";
 
@@ -24,4 +28,17 @@ export const authRouter = router({
   logout: protectedProcedure.mutation(async ({ ctx }) => {
     await logoutWithToken(ctx.token);
   }),
+  changePassword: protectedProcedure
+    .input(changePasswordInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        await changePassword(
+          ctx.user.username,
+          input.currentPassword,
+          input.newPassword
+        );
+      } catch (error) {
+        throw toTrpcError(error);
+      }
+    }),
 });

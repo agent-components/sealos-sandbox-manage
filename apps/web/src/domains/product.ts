@@ -2,4 +2,4 @@
 export const PRODUCT_NAME = "SealOS 沙箱管理";
 
 /** 控制台侧栏与登录页展示的版本号。 */
-export const PRODUCT_VERSION = "v3.2.14";
+export const PRODUCT_VERSION = "20261208";
