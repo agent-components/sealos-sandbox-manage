@@ -60,9 +60,9 @@ export function ApiDocsPage() {
   const [lane, setLane] = useState<DocsLane>("openapi");
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <header className="flex shrink-0 flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
             接口文档
           </h1>
@@ -70,7 +70,7 @@ export function ApiDocsPage() {
             href="https://github.com/agent-components/sealos-sandbox-manage"
             target="_blank"
             rel="noreferrer"
-            className={cn(consoleLinkButton, "gap-2")}
+            className={cn(consoleLinkButton, "gap-1.5 px-2.5")}
           >
             <GitHubIcon />
             GitHub
@@ -159,14 +159,14 @@ function OpenApiDocs() {
   const components = schemaComponents(doc);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       {doc.info?.description ? (
-        <p className="m-0 max-w-[520px] shrink-0 text-[15px] leading-6 text-console-muted">
+        <p className="m-0 max-w-[640px] shrink-0 text-[15px] leading-6 text-console-muted">
           {prose(doc.info.description)}
         </p>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
+      <div className="grid min-h-0 flex-1 grid-cols-[248px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
         <nav
           className={cn(consoleSurface, "flex min-h-0 flex-col gap-0.5 overflow-auto py-2")}
           aria-label="接口列表"
@@ -188,7 +188,7 @@ function OpenApiDocs() {
               >
                 <span
                   className={cn(
-                    "w-12 shrink-0 font-console-mono text-[11px]",
+                    "w-14 shrink-0 font-console-mono text-[11px]",
                     selected ? "text-console-accent" : methodTone(item.method),
                   )}
                 >
@@ -232,7 +232,7 @@ function OperationDetail({
   const requestEntries = Object.entries(operation.requestBody?.content ?? {});
 
   return (
-    <div className="flex max-w-[520px] flex-col gap-5">
+    <div className="flex max-w-[640px] flex-col gap-5">
       <header className="flex flex-col gap-2">
         <h2 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-console-text">
           {operation.summary}

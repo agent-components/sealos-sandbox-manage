@@ -99,45 +99,48 @@ export function McpDocs() {
   const headerName = doc.sandboxHeader ?? "x-sandbox-id";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
-      {doc.info?.description ? (
-        <p className="m-0 max-w-[520px] shrink-0 text-[15px] leading-6 text-console-muted">
-          {doc.info.description}
-        </p>
-      ) : null}
-
-      <div
-        role="tablist"
-        aria-label="MCP 形态"
-        className="inline-flex w-fit shrink-0 gap-0.5 rounded-console-sm bg-black/[0.04] p-1 dark:bg-white/[0.07]"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "default"}
-          className={modeTab(mode === "default")}
-          onClick={() => {
-            setMode("default");
-            setActiveId(CONNECT_ID);
-          }}
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
+        {doc.info?.description ? (
+          <p className="m-0 max-w-[640px] text-[15px] leading-6 text-console-muted">
+            {doc.info.description}
+          </p>
+        ) : (
+          <span />
+        )}
+        <div
+          role="tablist"
+          aria-label="MCP 形态"
+          className="inline-flex w-fit gap-0.5 rounded-console-sm bg-black/[0.04] p-1 dark:bg-white/[0.07]"
         >
-          默认
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "sandbox"}
-          className={modeTab(mode === "sandbox")}
-          onClick={() => {
-            setMode("sandbox");
-            setActiveId(CONNECT_ID);
-          }}
-        >
-          {headerName}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "default"}
+            className={modeTab(mode === "default")}
+            onClick={() => {
+              setMode("default");
+              setActiveId(CONNECT_ID);
+            }}
+          >
+            默认
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "sandbox"}
+            className={modeTab(mode === "sandbox")}
+            onClick={() => {
+              setMode("sandbox");
+              setActiveId(CONNECT_ID);
+            }}
+          >
+            {headerName}
+          </button>
+        </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
+      <div className="grid min-h-0 flex-1 grid-cols-[248px_minmax(0,1fr)] items-stretch gap-4 max-[960px]:grid-cols-1">
         <nav
           className={cn(consoleSurface, "flex min-h-0 flex-col gap-0.5 overflow-auto py-2")}
           aria-label="MCP 文档"
@@ -211,7 +214,7 @@ function ConnectDetail({
   const headerName = doc.sandboxHeader ?? "x-sandbox-id";
 
   return (
-    <div className="flex max-w-[520px] flex-col gap-5">
+    <div className="flex max-w-[640px] flex-col gap-5">
       <header className="flex flex-col gap-2">
         <h2 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-console-text">
           接入
@@ -269,7 +272,7 @@ function ToolDetail({ tool }: { tool: McpTool }) {
   const required = new Set(schema.required ?? []);
 
   return (
-    <div className="flex max-w-[520px] flex-col gap-5">
+    <div className="flex max-w-[640px] flex-col gap-5">
       <header className="flex flex-col gap-2">
         <h2 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-console-text">
           {tool.summary}
