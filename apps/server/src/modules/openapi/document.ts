@@ -1100,10 +1100,32 @@ export function openApiDocument() {
         },
       },
       securitySchemes: {
+        oauth2: {
+          type: "oauth2",
+          description: "应用通过 OAuth 2.0 授权码 + PKCE 获取的访问令牌。",
+          flows: {
+            authorizationCode: {
+              authorizationUrl: "/oauth/authorize",
+              tokenUrl: "/oauth/token",
+              scopes: {
+                "sandbox:read": "查看沙箱",
+                "sandbox:write": "创建、启停、删除沙箱",
+                "sandbox:exec": "在沙箱内执行命令",
+                "fs:read": "读取沙箱文件",
+                "fs:write": "修改沙箱文件",
+                "fs:exec": "执行脚本",
+                "template:read": "查看模板",
+                "template:write": "管理模板",
+                "billing:read": "查看用量与账单",
+              },
+            },
+          },
+        },
         bearerAuth: {
           type: "http",
           scheme: "bearer",
-          description: "控制台「令牌」页创建的访问令牌。",
+          description:
+            "控制台「令牌」页创建的访问令牌（用于脚本/CI；应用请使用 OAuth 授权）。",
         },
       },
     },

@@ -10,6 +10,12 @@ import { parsePageQuery } from "../../infrastructure/page";
 import { AuthError } from "../sealos/errors";
 import { bindBearerToken } from "../auth/bind-request";
 import { readBearerToken } from "../auth/token";
+import {
+  ACCESS_TOKEN_PREFIX,
+  noteOAuthTokenUse,
+  resolveOAuthAccessToken,
+} from "../oauth/oauth.service";
+import { scopeForOperation } from "../oauth/scopes";
 import * as billingService from "../billing/billing.service";
 import * as sandboxService from "../sandboxes/sandbox.service";
 import * as templateService from "../templates/template.service";
@@ -42,14 +48,61 @@ async function requireOpenApiUser(
 ): Promise<{ user: PublicUser; token: string }> {
   const token = readBearerToken(req);
   if (!token) {
-    throw new AuthError("需要访问令牌", 401);
+    throw new AuthError("需要访问令牌", 401, {
+      code: "TOKEN_MISSING",
+      headers: {
+        "WWW-Authenticate": 'Bearer error="invalid_token"',
+      },
+    });
   }
+
+  // OAuth 授权令牌：按 scope 校验
+  if (token.startsWith(ACCESS_TOKEN_PREFIX)) {
+    const resolved = await resolveOAuthAccessToken(token);
+    if (!resolved.ok) {
+      const expired = resolved.reason === "expired";
+      throw new AuthError(expired ? "访问令牌已过期" : "访问令牌无效", 401, {
+        code: expired ? "TOKEN_EXPIRED" : "TOKEN_INVALID",
+        headers: {
+          "WWW-Authenticate": `Bearer error="invalid_token", error_description="${
+            expired ? "token expired" : "invalid token"
+          }"`,
+        },
+      });
+    }
+    const requiredScope = scopeForOperation(operation);
+    if (!requiredScope) {
+      throw new AuthError("接口未配置授权范围", 403, {
+        code: "INSUFFICIENT_SCOPE",
+      });
+    }
+    if (!resolved.scopes.includes(requiredScope)) {
+      throw new AuthError("缺少授权范围", 403, {
+        code: "INSUFFICIENT_SCOPE",
+        headers: {
+          "WWW-Authenticate": `Bearer error="insufficient_scope", scope="${requiredScope}"`,
+        },
+      });
+    }
+    noteOAuthTokenUse(token);
+    bindBearerToken(token);
+    return { user: resolved.user, token };
+  }
+
+  // 迁移期兼容：控制台手工创建的访问令牌
   const actor = await resolveOpenApiActor(token);
   if (!actor) {
-    throw new AuthError("需要访问令牌", 401);
+    throw new AuthError("需要访问令牌", 401, {
+      code: "TOKEN_INVALID",
+      headers: {
+        "WWW-Authenticate": 'Bearer error="invalid_token"',
+      },
+    });
   }
   if (!actor.permissions.includes(operation)) {
-    throw new AuthError("没有该接口权限", 403);
+    throw new AuthError("没有该接口权限", 403, {
+      code: "INSUFFICIENT_SCOPE",
+    });
   }
   noteApiTokenUse(token);
   bindBearerToken(token);
@@ -71,13 +124,22 @@ type OpenApiRunOpts = {
 async function runOpenApi(
   req: IncomingMessage,
   opts: OpenApiRunOpts
-): Promise<{ status: number; body?: unknown; stream?: Response }> {
+): Promise<{
+  status: number;
+  body?: unknown;
+  stream?: Response;
+  headers?: Record<string, string>;
+}> {
   try {
     const { user, token } = await requireOpenApiUser(req, opts.operation);
     return await opts.run(user, token);
   } catch (error) {
     const mapped = jsonError(error);
-    return { status: mapped.status, body: mapped.body };
+    return {
+      status: mapped.status,
+      body: mapped.body,
+      headers: mapped.headers,
+    };
   }
 }
 
@@ -85,7 +147,12 @@ async function runOpenApi(
 async function runAudited(
   req: IncomingMessage,
   opts: OpenApiRunOpts
-): Promise<{ status: number; body?: unknown; stream?: Response }> {
+): Promise<{
+  status: number;
+  body?: unknown;
+  stream?: Response;
+  headers?: Record<string, string>;
+}> {
   const started = Date.now();
   try {
     const { user, token } = await requireOpenApiUser(req, opts.operation);
@@ -132,7 +199,7 @@ async function runAudited(
     } catch (logError) {
       console.error("写入调用日志失败", logError);
     }
-    return { status: mapped.status, body: mapped.body };
+    return { status: mapped.status, body: mapped.body, headers: mapped.headers };
   }
 }
 
@@ -150,6 +217,20 @@ async function pipeWebStream(res: ServerResponse, response: Response) {
     response.body as import("stream/web").ReadableStream
   );
   await pipeline(nodeStream, res);
+}
+
+/** 统一发送结果，保留鉴权错误附带的响应头（如 WWW-Authenticate）。 */
+function sendOutcome(
+  res: ServerResponse,
+  outcome: { status: number; body?: unknown; headers?: Record<string, string> }
+): void {
+  sendJson(
+    res,
+    jsonOk(outcome.body, {
+      status: outcome.status,
+      headers: outcome.headers,
+    })
+  );
 }
 
 function sandboxIdFromPath(segments: string[]): string | null {
@@ -250,7 +331,7 @@ async function dispatchOpenApi(
         return { status: 200, body: result.report };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -282,7 +363,7 @@ async function dispatchOpenApi(
           };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
     if (method === "POST") {
@@ -310,7 +391,7 @@ async function dispatchOpenApi(
           };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
   }
@@ -337,7 +418,7 @@ async function dispatchOpenApi(
           };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
     if (method === "PATCH") {
@@ -366,7 +447,7 @@ async function dispatchOpenApi(
           };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
     if (method !== "DELETE") return false;
@@ -386,7 +467,7 @@ async function dispatchOpenApi(
         return { status: deleted.status, body: { ok: true } };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -404,7 +485,7 @@ async function dispatchOpenApi(
           return { status: 200, body: list };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
     if (method === "POST") {
@@ -426,7 +507,7 @@ async function dispatchOpenApi(
           return { status: created.status, body: created.body };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
   }
@@ -444,7 +525,7 @@ async function dispatchOpenApi(
           return { status: 200, body };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
     if (method === "DELETE") {
@@ -458,7 +539,7 @@ async function dispatchOpenApi(
           return { status: 200, body };
         },
       });
-      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      sendOutcome(res, outcome);
       return true;
     }
   }
@@ -475,7 +556,7 @@ async function dispatchOpenApi(
         return { status: 200, body };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -490,7 +571,7 @@ async function dispatchOpenApi(
         return { status: 200, body };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -508,7 +589,7 @@ async function dispatchOpenApi(
         return { status: 200, body };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -538,7 +619,7 @@ async function dispatchOpenApi(
         return { status: 200, body };
       },
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -574,7 +655,7 @@ async function dispatchOpenApi(
       await pipeWebStream(res, outcome.stream);
       return true;
     }
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 
@@ -699,7 +780,7 @@ async function dispatchOpenApi(
       arguments: { ...body, sandbox_id: sandboxId, id: sandboxId },
       run: runner.run,
     });
-    sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+    sendOutcome(res, outcome);
     return true;
   }
 

@@ -66,6 +66,21 @@ node dist/server/main.js
 
 OpenAPI 调用会写入 `public.call_logs`；结果正文可选存到 MinIO。
 
+## OAuth 授权
+
+服务自身作为 OAuth 2.0 授权方，issuer 为 `PUBLIC_BASE_URL`，不绑定任何外部平台。桌面端/CLI 使用 Authorization Code + PKCE 接入，不需要手工复制令牌。
+
+端点：
+
+- `POST /api/oauth/consent`：控制台登录态下同意/拒绝授权，返回回调地址
+- `POST /oauth/token`：授权码换取令牌、刷新令牌（轮换）
+- `POST /oauth/revoke`：撤销令牌
+- `GET /oauth/userinfo`：查询授权账号
+- `GET /oauth/scopes`：授权范围分组（供授权页展示）
+- `GET /.well-known/oauth-authorization-server`：元数据
+
+客户端通过环境变量初始化（见 `apps/server/.env.example` 的 OAuth 段）；未配置时不创建任何客户端。访问令牌前缀 `sbo_`，刷新令牌前缀 `sbr_`，只存哈希。控制台「令牌」页的 PAT 在迁移期继续可用。
+
 ## 数据库
 
 ```bash

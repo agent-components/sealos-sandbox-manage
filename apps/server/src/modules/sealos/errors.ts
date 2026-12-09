@@ -12,9 +12,20 @@ export class SealosApiError extends Error {
 
 export class AuthError extends Error {
   status: number;
-  constructor(message = "未授权", status = 401) {
+  /** 机器可读错误码，供客户端判断是否刷新令牌 */
+  code?: string;
+  /** 附加响应头，如 WWW-Authenticate */
+  headers?: Record<string, string>;
+
+  constructor(
+    message = "未授权",
+    status = 401,
+    options?: { code?: string; headers?: Record<string, string> }
+  ) {
     super(message);
     this.name = "AuthError";
     this.status = status;
+    this.code = options?.code;
+    this.headers = options?.headers;
   }
 }

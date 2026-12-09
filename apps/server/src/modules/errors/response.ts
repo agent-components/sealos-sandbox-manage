@@ -21,8 +21,10 @@ export function jsonError(error: unknown): JsonResponse {
   if (error instanceof AuthError) {
     return {
       status: error.status,
-      body: { error: error.message },
-      headers: JSON_HEADERS,
+      body: error.code
+        ? { error: error.message, code: error.code }
+        : { error: error.message },
+      headers: { ...JSON_HEADERS, ...error.headers },
     };
   }
   if (error instanceof SealosApiError) {

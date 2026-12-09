@@ -3,6 +3,10 @@ import { findUserByToken, type PublicUser } from "./users";
 import { AuthError } from "../sealos/errors";
 import { resolveOpenApiActor } from "../tokens/token.service";
 import {
+  ACCESS_TOKEN_PREFIX,
+  resolveOAuthAccessToken,
+} from "../oauth/oauth.service";
+import {
   getDefaultRegion,
   resolveRegionForSandbox,
   type RegionCredentials,
@@ -91,6 +95,11 @@ export async function optionalUser(): Promise<RequestUser | null> {
 
   const session = await findUserByToken(secret);
   if (session) return session;
+
+  if (secret.startsWith(ACCESS_TOKEN_PREFIX)) {
+    const oauth = await resolveOAuthAccessToken(secret);
+    return oauth.ok ? oauth.user : null;
+  }
 
   const actor = await resolveOpenApiActor(secret);
   return actor?.user ?? null;

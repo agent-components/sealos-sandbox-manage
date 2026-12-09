@@ -57,3 +57,28 @@ export type User = Prisma.UserModel
  * 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI 操作。
  */
 export type ApiToken = Prisma.ApiTokenModel
+/**
+ * Model OauthClient
+ * OAuth 客户端（应用）。回调地址与授权范围均由数据/配置提供，不在代码里写死。
+ */
+export type OauthClient = Prisma.OauthClientModel
+/**
+ * Model OauthGrant
+ * 一次用户授权。同一用户 + 同一应用只保留一条，撤销时置 revokedAt。
+ */
+export type OauthGrant = Prisma.OauthGrantModel
+/**
+ * Model OauthAuthorizationCode
+ * 授权码。只存哈希，60 秒过期，单次使用。
+ */
+export type OauthAuthorizationCode = Prisma.OauthAuthorizationCodeModel
+/**
+ * Model OauthAccessToken
+ * 不透明访问令牌。前缀 sbo_，只存哈希。
+ */
+export type OauthAccessToken = Prisma.OauthAccessTokenModel
+/**
+ * Model OauthRefreshToken
+ * 不透明刷新令牌。前缀 sbr_，只存哈希，刷新时轮换。
+ */
+export type OauthRefreshToken = Prisma.OauthRefreshTokenModel
