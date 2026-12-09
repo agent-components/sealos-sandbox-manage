@@ -105,6 +105,20 @@ export const harnessTools: HarnessTool[] = [
     },
   },
   {
+    name: "get_template",
+    description:
+      "Get a template by id. Returns the full template: image, registry username without password plaintext, launch command, CPU, memory, replicas, ports, env, storage, config maps, and idle shutdown.",
+    method: "GET",
+    path: "/api/openapi/templates/{id}",
+    inputSchema: {
+      type: "object",
+      required: ["id"],
+      properties: {
+        id: { type: "string", minLength: 1, description: "Template ID" },
+      },
+    },
+  },
+  {
     name: "create_template",
     description:
       "Create a template. Optional id is generated when omitted. Returns the created template without registry password plaintext.",

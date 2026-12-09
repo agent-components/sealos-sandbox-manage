@@ -317,6 +317,29 @@ async function dispatchOpenApi(
 
   if (segments[0] === "templates" && segments.length === 2) {
     const id = decodeURIComponent(segments[1] ?? "");
+    if (method === "GET") {
+      const outcome = await runOpenApi(req, {
+        operation: "getTemplate",
+        method: "GET",
+        path: "/templates/{id}",
+        arguments: { id },
+        run: async (user) => {
+          const found = await templateService.getTemplateById(
+            user.username,
+            id
+          );
+          if ("error" in found) {
+            return { status: found.status, body: { error: found.error } };
+          }
+          return {
+            status: found.status,
+            body: { template: templateCreatedItem(found.template) },
+          };
+        },
+      });
+      sendJson(res, jsonOk(outcome.body, { status: outcome.status }));
+      return true;
+    }
     if (method === "PATCH") {
       const raw = await readJsonBody(req);
       const args =

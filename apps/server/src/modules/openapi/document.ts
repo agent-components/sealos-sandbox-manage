@@ -461,7 +461,7 @@ export function openApiDocument() {
       title: PRODUCT_NAME,
       version: "0.1.0",
       description:
-        "查看、创建、更新与删除模板；查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 访问令牌（控制台「令牌」页创建），并受令牌权限约束。",
+        "查看、创建、更新与删除模板（列表为摘要，详情含全部配置）；查看、创建、删除沙箱，关机、开机，以及在运行中的沙箱内执行命令。认证为 `Authorization: Bearer` 访问令牌（控制台「令牌」页创建），并受令牌权限约束。",
     },
     servers: [{ url: "/api/openapi" }],
     paths: {
@@ -470,7 +470,7 @@ export function openApiDocument() {
           operationId: "listTemplates",
           summary: "查看可用模板",
           description:
-            "返回全部模板。id 用于创建沙箱时的 templateId。不含图标和镜像仓库凭据。",
+            "返回模板摘要：id、名称、镜像，以及默认 CPU、内存和磁盘。完整配置请调用 getTemplate。",
           security: userAuth,
           parameters: [
             {
@@ -572,6 +572,33 @@ export function openApiDocument() {
         },
       },
       "/templates/{id}": {
+        get: {
+          operationId: "getTemplate",
+          summary: "查看模板详情",
+          description:
+            "返回模板的全部配置：镜像、仓库账号（密码不回传明文）、启动命令、资源、端口、环境变量、目录映射、文件映射和空闲关机。非创建人看不到仓库用户名。",
+          security: userAuth,
+          parameters: [
+            {
+              name: "id",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+              description: "模板 ID",
+            },
+          ],
+          responses: {
+            "200": {
+              description: "模板详情",
+              content: { "application/json": { schema: templateResponse } },
+            },
+            "404": {
+              description: "模板不存在",
+              content: { "application/json": { schema: errorSchema } },
+            },
+            ...errors(401, 500),
+          },
+        },
         patch: {
           operationId: "updateTemplate",
           summary: "更新模板",

@@ -51,7 +51,12 @@ const copy: Record<string, { summary: string; description?: string }> = {
   list_templates: {
     summary: "查看可用模板",
     description:
-      "列出可用于创建沙箱的模板。返回 id、名称、镜像，以及默认 CPU、内存和磁盘。",
+      "列出可用于创建沙箱的模板。返回 id、名称、镜像，以及默认 CPU、内存和磁盘。完整配置请用 get_template。",
+  },
+  get_template: {
+    summary: "查看模板详情",
+    description:
+      "按 id 返回模板的全部配置：镜像、仓库账号（密码不回传明文）、启动命令、资源、端口、环境变量、目录映射、文件映射和空闲关机。非创建人看不到仓库用户名。",
   },
   create_template: {
     summary: "创建模板",
