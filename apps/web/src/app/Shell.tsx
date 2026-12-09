@@ -90,23 +90,13 @@ export function Shell() {
         onClick: () => setMcpOpen(true),
       },
       {
-        key: "docs",
-        label: "接口文档",
-        onClick: () => navigateConsole("docs"),
-      },
-      {
-        key: "billing",
-        label: "用量账单",
-        onClick: () => navigateConsole("billing"),
-      },
-      {
         key: "password",
         label: "修改密码",
         onClick: () => setPasswordOpen(true),
       },
     ];
     return items;
-  }, [navigateConsole]);
+  }, []);
 
   if (!ready) {
     return null;

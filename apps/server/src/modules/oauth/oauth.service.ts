@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Prisma } from "@sealos-sandbox-manage/prisma";
 import { db } from "../../infrastructure/database";
 import type { PublicUser, UserRole } from "../auth/users";
-import { bootstrapClientConfig, oauthConfig } from "./oauth.config";
+import { oauthConfig } from "./oauth.config";
 import { isOAuthScope, OAUTH_SCOPES, type OAuthScope } from "./scopes";
 
 export const ACCESS_TOKEN_PREFIX = "sbo_";
@@ -645,30 +645,4 @@ export function noteOAuthTokenUse(secret: string): void {
       data: { lastUsedAt: new Date() },
     })
     .catch(() => undefined);
-}
-
-/** 服务启动时按环境变量初始化客户端；不配置则什么都不做。 */
-export async function ensureOAuthClientFromEnv(): Promise<void> {
-  const config = bootstrapClientConfig();
-  if (!config) return;
-  const allowed = config.allowedScopes.filter(isOAuthScope);
-  const allowedScopes = allowed.length > 0 ? allowed : [...OAUTH_SCOPES];
-
-  await db.oauthClient.upsert({
-    where: { clientId: config.clientId },
-    update: {
-      name: config.name,
-      description: config.description,
-      redirectUris: config.redirectUris,
-      allowedScopes,
-      enabled: true,
-    },
-    create: {
-      clientId: config.clientId,
-      name: config.name,
-      description: config.description,
-      redirectUris: config.redirectUris,
-      allowedScopes,
-    },
-  });
 }

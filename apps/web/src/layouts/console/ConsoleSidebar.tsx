@@ -7,7 +7,11 @@ import {
 } from "@/domains/auth/session-started";
 import { ConsoleBrandMark } from "./ConsoleBrandMark";
 import { ConsoleNavIcon } from "./nav-icons";
-import { CONSOLE_NAV, type ConsoleMenuKey } from "./nav";
+import {
+  CONSOLE_NAV_GROUPS,
+  type ConsoleMenuKey,
+  type ConsoleNavItem,
+} from "./nav";
 import { PRODUCT_NAME, PRODUCT_VERSION } from "@/domains/product";
 
 export type ConsoleProfileItem = {
@@ -40,7 +44,12 @@ function readDuration(): DurationParts {
     : { hours: 0, minutes: 0 };
 }
 
-const spring = "duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]";
+function versionLabel(value: string) {
+  if (value.length !== 8) return `v${value}`;
+  return `v${value.slice(0, 4)}.${value.slice(4, 6)}.${value.slice(6, 8)}`;
+}
+
+const spring = "duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 export function ConsoleSidebar({
   activeKey,
@@ -80,81 +89,77 @@ export function ConsoleSidebar({
     };
   }, [open]);
 
-  const menuItems: ConsoleProfileItem[] = [
-    ...(onOpenSystemSettings
-      ? [
-        {
-          key: "system-settings",
-          label: "系统设置",
-          onClick: onOpenSystemSettings,
-        },
-      ]
-      : []),
-    ...profileItems,
-  ];
+  const groups = CONSOLE_NAV_GROUPS.map((group) => {
+    if (group.id !== "platform") return group;
+    const items: ConsoleNavItem[] = [...group.items];
+    if (onOpenSystemSettings) {
+      items.push({ key: "settings", label: "系统设置" });
+    }
+    return { ...group, items };
+  });
 
   return (
     <aside
-      className="relative z-[2] flex min-h-0 min-w-0 flex-col bg-console-rail text-console-rail-text shadow-[inset_-0.5px_0_0_0_var(--color-console-hairline)]"
+      className="relative z-[2] flex min-h-0 min-w-0 flex-col bg-console-rail text-console-rail-text shadow-[inset_-1px_0_0_0_var(--color-console-rail-line)]"
       aria-label="控制台导航"
     >
-      <div className="flex shrink-0 items-center gap-2.5 px-5 pt-6 pb-4">
-        <ConsoleBrandMark size={24} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] leading-5 font-semibold tracking-[-0.02em]">
-            {PRODUCT_NAME}
-          </span>
-          <span className="mt-0.5 block truncate text-[11px] leading-3.5 text-console-muted tabular-nums">
-            {PRODUCT_VERSION}
-          </span>
+      <div className="flex shrink-0 items-center gap-2.5 px-4 pt-5 pb-4">
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-[6px] bg-console-accent text-console-on-accent"
+          aria-hidden
+        >
+          <ConsoleBrandMark size={18} className="text-console-on-accent" />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-[13px] leading-4 font-semibold tracking-[-0.01em]">
+          {PRODUCT_NAME}
         </span>
       </div>
 
-      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-3 pb-3">
-        {CONSOLE_NAV.map((item) => {
-          const active = item.key === activeKey;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              className={cn(
-                "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-console-sm border-0 px-3 text-left text-[15px] leading-5",
-                "transition-[background-color,color,transform]",
-                spring,
-                "active:scale-[0.99]",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
-                active
-                  ? "bg-console-accent-muted font-semibold text-console-accent"
-                  : "bg-transparent font-normal text-console-muted hover:bg-black/[0.04] hover:text-console-rail-text dark:hover:bg-white/[0.06]",
-              )}
-              aria-current={active ? "page" : undefined}
-              onClick={() => onNavigate(item.key)}
-            >
-              <span
-                className={cn(
-                  "inline-flex",
-                  active ? "text-console-accent" : "text-console-muted",
-                )}
-              >
-                <ConsoleNavIcon menuKey={item.key} />
-              </span>
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+      <nav className="console-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-3 pb-4">
+        {groups.map((group) => (
+          <div key={group.id} className="flex flex-col gap-0.5">
+            <div className="px-2.5 pb-1.5 pt-1 text-[11px] leading-4 font-medium text-console-rail-muted/75">
+              {group.label}
+            </div>
+            {group.items.map((item) => {
+              const active = item.key === activeKey;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={cn(
+                    "flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-console-sm border-0 px-3 text-left text-[14px] leading-5",
+                    "transition-[background-color,color]",
+                    spring,
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
+                    active
+                      ? "bg-white/[0.06] font-medium text-console-rail-text"
+                      : "bg-transparent font-normal text-console-rail-muted hover:bg-white/[0.04] hover:text-console-rail-text",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onNavigate(item.key)}
+                >
+                  <span className="inline-flex text-current">
+                    <ConsoleNavIcon menuKey={item.key} />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      <div className="relative shrink-0 px-3 pb-4" ref={rootRef}>
+      <div className="relative shrink-0 border-t border-console-rail-line px-3 py-2" ref={rootRef}>
         <button
           type="button"
           className={cn(
-            "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-console-sm border-0 bg-transparent px-2.5 py-2 text-left",
-            "transition-[background-color,transform]",
+            "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-console-sm border-0 bg-transparent px-2 py-1.5 text-left",
+            "transition-[background-color]",
             spring,
-            "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
-            "active:scale-[0.99]",
+            "hover:bg-white/[0.05]",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-console-accent",
-            open && "bg-black/[0.04] dark:bg-white/[0.08]",
+            open && "bg-white/[0.07]",
           )}
           aria-haspopup="menu"
           aria-expanded={open}
@@ -162,17 +167,17 @@ export function ConsoleSidebar({
           onClick={() => setOpen((value) => !value)}
         >
           <span
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-console-accent text-[13px] font-semibold text-console-on-accent"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-console-accent text-[12px] font-semibold text-console-on-accent"
             aria-hidden
           >
             {avatarInitials(username)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] leading-4 font-medium text-console-rail-text">
+            <span className="block truncate text-[12px] leading-4 font-medium text-console-rail-text">
               {username}
             </span>
             <span
-              className="mt-0.5 block truncate text-[11px] leading-3.5 text-console-muted tabular-nums"
+              className="block truncate text-[10px] leading-3.5 text-console-rail-muted tabular-nums"
               aria-live="polite"
             >
               会话 {duration.hours} 小时 {duration.minutes} 分
@@ -191,16 +196,16 @@ export function ConsoleSidebar({
             id={menuId}
             role="menu"
           >
-            {menuItems.map((item) => (
+            {profileItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 role="menuitem"
                 className={cn(
-                  "block min-h-11 w-full cursor-pointer rounded-console-sm border-0 bg-transparent px-3 text-left text-[15px] leading-5 text-console-text",
+                  "block min-h-10 w-full cursor-pointer rounded-console-sm border-0 bg-transparent px-3 text-left text-[14px] leading-5 text-console-text",
                   "transition-[background-color]",
                   spring,
-                  "hover:bg-black/[0.04] dark:hover:bg-white/[0.06]",
+                  "hover:bg-[#f2f4f7] dark:hover:bg-white/[0.06]",
                 )}
                 onClick={() => {
                   setOpen(false);
@@ -210,14 +215,25 @@ export function ConsoleSidebar({
                 {item.label}
               </button>
             ))}
+            <div className="my-1 h-px bg-console-line" />
+            <div
+              className="flex items-center justify-between px-3 py-1.5 text-[11px] text-console-muted"
+              role="presentation"
+            >
+              <span>版本</span>
+              <span className="font-console-mono tabular-nums">
+                {versionLabel(PRODUCT_VERSION)}
+              </span>
+            </div>
+            <div className="my-1 h-px bg-console-line" />
             <button
               type="button"
               role="menuitem"
               className={cn(
-                "block min-h-11 w-full cursor-pointer rounded-console-sm border-0 bg-transparent px-3 text-left text-[15px] leading-5 text-console-danger",
+                "block min-h-10 w-full cursor-pointer rounded-console-sm border-0 bg-transparent px-3 text-left text-[14px] leading-5 text-console-danger",
                 "transition-[background-color]",
                 spring,
-                "hover:bg-[rgba(255,59,48,0.06)] dark:hover:bg-[rgba(255,69,58,0.12)]",
+                "hover:bg-[rgba(217,45,32,0.08)]",
               )}
               onClick={() => {
                 setOpen(false);
@@ -237,7 +253,7 @@ function ChevronIcon({ open }: { open: boolean }) {
   return (
     <svg
       className={cn(
-        "size-4 shrink-0 text-console-muted transition-transform",
+        "size-4 shrink-0 text-console-rail-muted transition-transform",
         spring,
         open && "rotate-180",
       )}

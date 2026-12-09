@@ -49,8 +49,8 @@ export function ConsoleTagInput({
       className={cn(
         consoleControlChrome,
         "flex min-h-11 flex-wrap items-center gap-1.5 px-3.5 py-2",
-        "focus-within:bg-white focus-within:shadow-[var(--shadow-console-focus)]",
-        "dark:focus-within:bg-[#2c2c2e]",
+        "focus-within:border-console-accent focus-within:bg-white focus-within:shadow-[var(--shadow-console-focus)]",
+        "dark:focus-within:bg-[#1c1f26]",
         invalid && consoleControlInvalid,
         className,
       )}
@@ -58,7 +58,7 @@ export function ConsoleTagInput({
       {value.map((tag) => (
         <span
           key={tag}
-          className="inline-flex min-h-7 items-center gap-1 rounded-console-sm bg-console-accent-muted px-2 text-[13px] leading-none text-console-accent"
+          className="inline-flex min-h-6 items-center gap-1 rounded-console-sm bg-console-accent-muted px-2 text-[12px] leading-none text-console-accent"
         >
           {tag}
           <button
@@ -73,7 +73,7 @@ export function ConsoleTagInput({
         </span>
       ))}
       <input
-        className="h-7 min-w-[8rem] flex-1 border-0 bg-transparent p-0 text-[15px] leading-5 text-console-text outline-none placeholder:text-console-placeholder disabled:cursor-not-allowed"
+        className="h-6 min-w-[8rem] flex-1 border-0 bg-transparent p-0 text-[14px] leading-5 text-console-text outline-none placeholder:text-console-placeholder disabled:cursor-not-allowed"
         value={draft}
         disabled={disabled}
         placeholder={value.length ? "继续添加" : placeholder}

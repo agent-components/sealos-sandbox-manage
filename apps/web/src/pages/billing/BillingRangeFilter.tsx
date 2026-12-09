@@ -16,7 +16,7 @@ export function BillingRangeFilter({
   onRangeChange,
 }: BillingRangeFilterProps) {
   return (
-    <div className="flex min-w-0 flex-[1_1_360px] items-center justify-end gap-3 text-[13px] leading-none text-console-muted max-[720px]:flex-wrap">
+    <div className="flex min-w-0 flex-wrap items-center justify-start gap-3 text-[13px] leading-none text-console-muted min-[1100px]:justify-end">
       <span>统计区间</span>
       <ConfigProvider theme={BILLING_PICKER_THEME}>
         <DatePicker.RangePicker

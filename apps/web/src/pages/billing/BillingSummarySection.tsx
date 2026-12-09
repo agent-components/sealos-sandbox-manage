@@ -36,16 +36,13 @@ export function BillingSummarySection({
       </div>
       <BillingShareBar usage={total} />
       <BillingLegend />
-      <div className="grid grid-cols-4 gap-3 max-[720px]:grid-cols-2">
+      <div className="grid grid-cols-4 gap-4 border-t border-console-line pt-4 max-[720px]:grid-cols-2">
         {BILLING_METRICS.map((metric) => (
-          <div
-            key={metric.label}
-            className="flex min-h-[68px] flex-col gap-2 rounded-console-sm border-0 bg-black/[0.03] px-3.5 py-3 dark:bg-white/[0.05]"
-          >
+          <div key={metric.label} className="flex flex-col gap-1.5">
             <span className="text-xs leading-none text-console-muted">
               {metric.label}
             </span>
-            <span className="font-console-mono text-base font-medium leading-snug text-console-text">
+            <span className="font-console-mono text-[15px] font-medium leading-snug text-console-text">
               {yuan(total[metric.costKey])}
             </span>
           </div>

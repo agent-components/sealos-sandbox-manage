@@ -5,6 +5,7 @@ import type { BillingPrices, RegionAdmin } from "@/api/types";
 import { ClearRegionDialog } from "./ClearRegionDialog";
 import { ClusterSettingsPanel } from "./ClusterSettingsPanel";
 import { LogRetentionPanel } from "./LogRetentionPanel";
+import { OAuthClientsPanel } from "./OAuthClientsPanel";
 import { RegionEditForm } from "./RegionEditForm";
 import { SettingsSectionNav } from "./SettingsSectionNav";
 import { parsePrice, parseRetentionDays, type SettingsSection } from "./helpers";
@@ -180,10 +181,15 @@ export function SettingsPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-5 text-console-text">
-      <header className="flex min-h-11 items-center justify-between gap-6">
-        <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
-          系统设置
-        </h1>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
+            系统设置
+          </h1>
+          <p className="m-0 text-[13px] leading-5 text-console-muted">
+            管理集群区域凭证、日志保留与 OAuth 应用。
+          </p>
+        </div>
       </header>
 
       {editing ? (
@@ -204,7 +210,7 @@ export function SettingsPage() {
           onSave={saveRegion}
         />
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1">
+        <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] content-start items-start gap-4 max-[960px]:grid-cols-1">
           <SettingsSectionNav section={section} onSectionChange={setSection} />
 
           <div className="min-w-0">
@@ -217,7 +223,7 @@ export function SettingsPage() {
                 onSetDefault={setDefault}
                 onRequestClear={setClearing}
               />
-            ) : (
+            ) : section === "logs" ? (
               <LogRetentionPanel
                 enabled={enabled}
                 days={days}
@@ -231,6 +237,8 @@ export function SettingsPage() {
                 }}
                 onSave={saveLogs}
               />
+            ) : (
+              <OAuthClientsPanel />
             )}
           </div>
         </div>

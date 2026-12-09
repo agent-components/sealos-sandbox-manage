@@ -1,7 +1,15 @@
-export function ConsoleBrandMark({ size = 28 }: { size?: number }) {
+import { cn } from "@/shared/lib/cn";
+
+export function ConsoleBrandMark({
+  size = 28,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
-      className="block shrink-0 text-console-text"
+      className={cn("block shrink-0", className)}
       width={size}
       height={size}
       viewBox="0 0 28 28"

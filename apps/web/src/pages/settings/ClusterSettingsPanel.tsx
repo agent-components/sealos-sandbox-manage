@@ -47,8 +47,8 @@ export function ClusterSettingsPanel({
       <div className={settingsThead} role="row">
         <span>区域</span>
         <span>凭证</span>
-        <span>CPU 单价</span>
-        <span>更新时间</span>
+        <span className="max-[1100px]:hidden">CPU 单价</span>
+        <span className="max-[1100px]:hidden">更新时间</span>
         <span className="is-end">操作</span>
       </div>
       {list.map((row) => {
@@ -69,8 +69,12 @@ export function ClusterSettingsPanel({
                 {row.configured ? "已配置" : "未配置"}
               </span>
             </span>
-            <span className={settingsMono}>{row.prices.cpu}</span>
-            <span className={settingsTime}>{formatTime(row.updatedAt)}</span>
+            <span className={cn(settingsMono, "max-[1100px]:hidden")}>
+              {row.prices.cpu}
+            </span>
+            <span className={cn(settingsTime, "max-[1100px]:hidden")}>
+              {formatTime(row.updatedAt)}
+            </span>
             <div className={settingsActions}>
               <button
                 type="button"

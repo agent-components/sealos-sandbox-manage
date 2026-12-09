@@ -105,11 +105,70 @@ function TokensIcon() {
   );
 }
 
+function BillingIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+      <rect
+        x="1.75"
+        y="3.5"
+        width="12.5"
+        height="9"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M1.75 6.5h12.5M4.5 10h3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function DocsIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d="M4 1.75h5.5L13 5.25v9H4a1 1 0 0 1-1-1v-10.5a1 1 0 0 1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.25 1.75v3.75H13M5.5 8h5M5.5 10.5h5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function SettingsIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d="M6.5 2.25h3l.4 1.6c.35.16.68.36.98.6l1.57-.5 1.5 2.6-1.18 1.16a6.4 6.4 0 0 1 0 1.18l1.18 1.16-1.5 2.6-1.57-.5c-.3.24-.63.44-.98.6l-.4 1.6h-3l-.4-1.6a6 6 0 0 1-.98-.6l-1.57.5-1.5-2.6 1.18-1.16a6.4 6.4 0 0 1 0-1.18L2.05 6.55l1.5-2.6 1.57.5c.3-.24.63-.44.98-.6l.4-1.6Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 const ICONS: Partial<Record<ConsoleMenuKey, () => ReactElement>> = {
   overview: OverviewIcon,
   sandboxes: SandboxesIcon,
   templates: TemplatesIcon,
   tokens: TokensIcon,
+  billing: BillingIcon,
+  docs: DocsIcon,
+  settings: SettingsIcon,
 };
 
 export function ConsoleNavIcon({ menuKey }: { menuKey: ConsoleMenuKey }) {

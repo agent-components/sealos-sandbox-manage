@@ -1,6 +1,7 @@
 import { authRouter } from './modules/auth/auth.router';
 import { billingRouter } from './modules/billing/billing.router';
 import { callLogRouter } from './modules/callLogs/call-log.router';
+import { oauthClientRouter } from './modules/oauth/oauth-client.router';
 import { overviewRouter } from './modules/overview/overview.router';
 import { regionRouter } from './modules/regions/region.router';
 import { sandboxRouter } from './modules/sandboxes/sandbox.router';
@@ -15,6 +16,7 @@ export const appRouter = router({
   sandboxes: sandboxRouter,
   templates: templateRouter,
   tokens: tokenRouter,
+  oauthClients: oauthClientRouter,
   callLogs: callLogRouter,
   overview: overviewRouter,
   billing: router({

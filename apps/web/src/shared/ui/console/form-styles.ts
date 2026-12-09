@@ -15,7 +15,7 @@ export const tfcHeader = "flex items-start justify-between gap-6";
 export const tfcHeaderCopy = "flex min-w-0 flex-col gap-2.5";
 
 export const tfcHeaderTitle =
-  "m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text";
+  "m-0 text-[24px] font-semibold leading-8 tracking-[-0.02em] text-console-text";
 
 export const tfcHeaderDesc =
   "m-0 text-[13px] leading-[1.55] text-console-muted";
@@ -33,7 +33,7 @@ export const tfcBtnPrimary = cn(
 );
 
 export const tfcBody =
-  "grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1";
+  "grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] content-start items-start gap-4 max-[960px]:grid-cols-1";
 
 export const tfcNav = cn(
   consoleSurface,
@@ -51,11 +51,11 @@ export const tfcFields = "flex max-w-[964px] flex-col gap-[22px]";
 
 export const tfcField = "flex flex-col gap-2";
 
-export const tfcLabel = "text-xs font-medium text-console-muted";
+export const tfcLabel = "text-[12px] font-medium text-console-muted";
 
 export const tfcRequired = "text-console-danger";
 
-export const tfcHint = "text-[11px] text-console-muted";
+export const tfcHint = "text-[12px] text-console-muted";
 
 export const tfcError = "text-xs text-console-danger";
 
@@ -104,7 +104,8 @@ export const tfcTable = cn(
 );
 
 export const tfcThead = cn(
-  "grid h-11 items-center gap-3 px-3 text-[11px] text-console-muted",
+  "grid h-10 items-center gap-3 px-3 text-[12px] font-medium text-console-muted",
+  "bg-[#f9fafb] dark:bg-white/[0.03]",
   consoleHairline
 );
 

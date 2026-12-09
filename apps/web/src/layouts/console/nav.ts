@@ -12,17 +12,38 @@ export type ConsoleNavItem = {
   label: string;
 };
 
-export const CONSOLE_NAV: ConsoleNavItem[] = [
-  { key: "overview", label: "总览" },
-  { key: "sandboxes", label: "沙箱" },
-  { key: "templates", label: "模板" },
-  { key: "tokens", label: "令牌" },
+export type ConsoleNavGroup = {
+  id: string;
+  label: string;
+  items: ConsoleNavItem[];
+};
+
+export const CONSOLE_NAV_GROUPS: ConsoleNavGroup[] = [
+  {
+    id: "workspace",
+    label: "工作台",
+    items: [
+      { key: "overview", label: "总览" },
+      { key: "sandboxes", label: "沙箱" },
+      { key: "templates", label: "模板" },
+      { key: "tokens", label: "令牌" },
+    ],
+  },
+  {
+    id: "platform",
+    label: "平台",
+    items: [
+      { key: "billing", label: "用量账单" },
+      { key: "docs", label: "接口文档" },
+    ],
+  },
 ];
 
+/** 工作台主导航；保留旧导出，避免影响已有引用。 */
+export const CONSOLE_NAV: ConsoleNavItem[] = CONSOLE_NAV_GROUPS[0].items;
+
 const CONSOLE_PAGES: ConsoleNavItem[] = [
-  ...CONSOLE_NAV,
-  { key: "docs", label: "接口文档" },
-  { key: "billing", label: "用量账单" },
+  ...CONSOLE_NAV_GROUPS.flatMap((group) => group.items),
   { key: "settings", label: "系统设置" },
 ];
 

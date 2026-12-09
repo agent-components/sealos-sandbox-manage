@@ -79,7 +79,7 @@ OpenAPI 调用会写入 `public.call_logs`；结果正文可选存到 MinIO。
 - `GET /oauth/scopes`：授权范围分组（供授权页展示）
 - `GET /.well-known/oauth-authorization-server`：元数据
 
-客户端通过环境变量初始化（见 `apps/server/.env.example` 的 OAuth 段）；未配置时不创建任何客户端。访问令牌前缀 `sbo_`，刷新令牌前缀 `sbr_`，只存哈希。控制台「令牌」页的 PAT 在迁移期继续可用。
+客户端由管理员在控制台「系统设置 → 应用」中注册、启停和删除，不再通过环境变量初始化。访问令牌前缀 `sbo_`，刷新令牌前缀 `sbr_`，只存哈希。控制台「令牌」页的 PAT 在迁移期继续可用。
 
 ## 数据库
 

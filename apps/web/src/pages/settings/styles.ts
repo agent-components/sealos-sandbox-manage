@@ -10,13 +10,16 @@ import { cn } from "@/shared/lib/cn";
 export const settingsTable = cn(consoleSurface, "overflow-hidden rounded-console-md");
 
 export const settingsThead = cn(
-  "grid h-11 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_148px] items-center gap-3 px-4 text-[11px] text-console-muted",
+  "grid h-10 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_168px] items-center gap-3 px-4 text-[12px] font-medium text-console-muted",
+  "bg-[#f9fafb] dark:bg-white/[0.03]",
+  "max-[1100px]:grid-cols-[minmax(130px,1fr)_100px_168px] max-[1100px]:gap-2",
   "[&_.is-end]:justify-self-end",
   consoleHairline,
 );
 
 export const settingsRow = cn(
-  "grid min-h-14 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_148px] items-center gap-3 px-4 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+  "grid min-h-14 grid-cols-[minmax(160px,1.5fr)_84px_100px_156px_168px] items-center gap-3 px-4 hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+  "max-[1100px]:grid-cols-[minmax(130px,1fr)_100px_168px] max-[1100px]:gap-2",
   consoleHairline,
 );
 
@@ -32,22 +35,22 @@ export const settingsMono = "font-console-mono text-xs text-console-muted";
 export const settingsTime = "font-console-mono text-xs text-console-muted";
 
 export const settingsTag =
-  "inline-flex h-6 items-center whitespace-nowrap rounded-console-sm border-0 bg-console-accent-muted px-1.5 text-[11px] font-medium leading-none text-console-accent";
+  "inline-flex h-6 items-center whitespace-nowrap rounded-[6px] border-0 bg-console-accent-muted px-2 text-[12px] font-medium leading-none text-console-accent";
 
 export const settingsStatus =
-  "inline-flex h-6 items-center whitespace-nowrap rounded-console-sm border-0 bg-black/[0.04] px-1.5 text-[11px] font-medium leading-none text-console-muted dark:bg-white/[0.08]";
+  "inline-flex h-6 items-center whitespace-nowrap rounded-[6px] border-0 bg-[rgba(247,144,9,0.12)] px-2 text-[12px] font-medium leading-none text-console-warning-text";
 
 export function settingsStatusOn(configured: boolean) {
   return cn(
     settingsStatus,
-    configured && "bg-console-accent-muted text-console-accent",
+    configured && "bg-[rgba(18,183,106,0.1)] text-console-success-text",
   );
 }
 
-export const settingsActions = "flex items-center justify-self-end gap-3";
+export const settingsActions = "flex items-center justify-self-end gap-1";
 
 export const settingsLink =
-  "cursor-pointer border-0 bg-transparent p-0 font-inherit text-xs text-console-accent outline-none hover:enabled:opacity-90 disabled:cursor-not-allowed disabled:text-console-placeholder";
+  "cursor-pointer rounded-console-sm border-0 bg-transparent px-1 py-1 font-inherit text-[13px] whitespace-nowrap text-console-accent outline-none hover:enabled:bg-console-accent-muted disabled:cursor-not-allowed disabled:text-console-placeholder";
 
 export const settingsLinkDanger = "text-console-danger";
 

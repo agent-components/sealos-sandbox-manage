@@ -1,6 +1,7 @@
 import type { RegionBillingGroup } from "@/api/types";
 import { cn } from "@/shared/lib/cn";
 import { consoleSurface } from "@/shared/ui/console/control";
+import { ConsoleEmptyState } from "@/shared/ui/console/ConsoleEmptyState";
 import { yuan } from "./format";
 import { BillingChevron } from "./BillingChevron";
 import { BillingBreakdown } from "./BillingUsageCharts";
@@ -19,17 +20,15 @@ export function BillingRegionsPanel({
 }: BillingRegionsPanelProps) {
   return (
     <section aria-label="按区域">
-      <h2 className="m-0 mb-3 text-sm font-medium leading-snug text-console-text">
+      <h2 className="m-0 mb-3 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-console-text">
         按区域
       </h2>
       {regions.length === 0 ? (
-        <div
-          className={cn(
-            consoleSurface,
-            "px-4 py-7 text-center text-[13px] text-console-muted",
-          )}
-        >
-          该区间暂无用量
+        <div className={cn(consoleSurface, "overflow-hidden")}>
+          <ConsoleEmptyState
+            title="该区间暂无用量"
+            description="调整统计区间，或先创建并运行沙箱。"
+          />
         </div>
       ) : (
         <div className="flex flex-col gap-2">

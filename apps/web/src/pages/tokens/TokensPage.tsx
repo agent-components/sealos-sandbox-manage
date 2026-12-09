@@ -3,7 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { trpc } from "@/api/trpc";
 import { cn } from "@/shared/lib/cn";
 import { ConsolePagination } from "@/shared/ui/console/ConsolePagination";
-import { consoleHairline, consoleSurface } from "@/shared/ui/console/control";
+import { ConsoleEmptyState } from "@/shared/ui/console/ConsoleEmptyState";
+import {
+  consoleHairline,
+  consolePrimaryButton,
+  consoleRow,
+  consoleSurface,
+  consoleTableHead,
+} from "@/shared/ui/console/control";
 import {
   CreateTokenDialog,
   DeleteTokenDialog,
@@ -14,7 +21,7 @@ import {
 const PAGE_SIZE = 10;
 
 const TOKEN_TABLE_GRID =
-  "grid grid-cols-[minmax(120px,1fr)_112px_minmax(120px,1.1fr)_148px_148px_132px] items-center gap-3 px-4 max-[1100px]:grid-cols-[minmax(100px,1fr)_100px_minmax(88px,0.8fr)_120px]";
+  "grid grid-cols-[minmax(120px,1fr)_112px_minmax(140px,1.1fr)_140px_140px_132px] items-center gap-3 px-4 max-[1200px]:grid-cols-[minmax(100px,1fr)_minmax(100px,1fr)_132px] max-[1200px]:gap-2";
 
 type TokenRow = Awaited<
   ReturnType<typeof trpc.tokens.list.query>
@@ -31,12 +38,12 @@ function formatTime(value?: string | null) {
   return `${month}月${day}日 ${hh}:${mm}`;
 }
 
-function permissionText(keys: string[], catalog: TokenPermissionOption[]) {
-  if (keys.length === 0) return "—";
+function permissionLabels(keys: string[], catalog: TokenPermissionOption[]) {
+  if (keys.length === 0) return [];
   const labels = catalog
     .filter((item) => keys.includes(item.key))
     .map((item) => item.label);
-  return (labels.length > 0 ? labels : keys).join("、");
+  return labels.length > 0 ? labels : keys;
 }
 
 export function TokensPage() {
@@ -150,14 +157,19 @@ export function TokensPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
-      <header className="flex min-h-11 shrink-0 items-center justify-between gap-6">
-        <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
-          令牌
-        </h1>
+    <div className="flex min-h-full flex-col gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
+            令牌
+          </h1>
+          <p className="m-0 text-[13px] leading-5 text-console-muted">
+            为 OpenAPI 与 MCP 调用创建访问令牌。
+          </p>
+        </div>
         <button
           type="button"
-          className="h-11 shrink-0 cursor-pointer rounded-console-sm border-0 bg-console-accent px-4 text-[13px] font-semibold leading-none text-console-on-accent transition-opacity hover:opacity-90"
+          className={consolePrimaryButton}
           onClick={() => setCreateOpen(true)}
         >
           创建令牌
@@ -165,22 +177,26 @@ export function TokensPage() {
       </header>
 
       <section
-        className={`${consoleSurface} flex min-h-0 flex-1 flex-col overflow-hidden`}
+        className={cn(
+          consoleSurface,
+          "flex min-h-[260px] max-h-[calc(100dvh-250px)] flex-col overflow-hidden",
+        )}
         aria-label="令牌列表"
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable]">
+        <div className="console-scroll flex min-h-0 flex-1 flex-col overflow-auto">
           <div
             className={cn(
-              "sticky top-0 z-[1] h-11 shrink-0 bg-console-panel text-[11px] text-console-muted",
+              "sticky top-0 z-[1] h-10 shrink-0",
+              consoleTableHead,
               consoleHairline,
               TOKEN_TABLE_GRID,
             )}
           >
             <span>名称</span>
-            <span>令牌</span>
+            <span className="max-[1200px]:hidden">令牌</span>
             <span>权限</span>
-            <span className="max-[1100px]:hidden">创建时间</span>
-            <span className="max-[1100px]:hidden">最近使用</span>
+            <span className="max-[1200px]:hidden">创建时间</span>
+            <span className="max-[1200px]:hidden">最近使用</span>
             <span className="text-right">操作</span>
           </div>
 
@@ -189,50 +205,87 @@ export function TokensPage() {
               加载中…
             </div>
           ) : error && list.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-              {error}
-            </div>
+            <ConsoleEmptyState
+              className="flex-1"
+              title="加载令牌失败"
+              description={error}
+              actionLabel="重试"
+              onAction={() => void load()}
+            />
           ) : list.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center text-[13px] text-console-muted">
-              暂无令牌，点击右上角创建。
-            </div>
+            <ConsoleEmptyState
+              className="flex-1"
+              title="还没有访问令牌"
+              description="创建令牌后，即可通过 OpenAPI 或 MCP 调用沙箱。"
+              actionLabel="创建令牌"
+              onAction={() => setCreateOpen(true)}
+            />
           ) : (
             list.map((item) => {
-              const permissions = permissionText(item.permissions, catalog);
+              const labels = permissionLabels(item.permissions, catalog);
+              const shown = labels.slice(0, 2);
+              const rest = labels.length - shown.length;
               return (
                 <div
                   key={item.id}
                   className={cn(
-                    "min-h-[52px] transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]",
+                    "min-h-[60px] py-2",
+                    consoleRow,
                     consoleHairline,
                     TOKEN_TABLE_GRID,
                   )}
                 >
                   <span
-                    className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-console-text"
+                    className="overflow-hidden text-[14px] leading-5 font-medium text-ellipsis whitespace-nowrap text-console-text"
                     title={item.name}
                   >
                     {item.name}
                   </span>
-                  <span className="font-console-mono text-xs text-console-muted">
+                  <span className="font-console-mono text-[12px] text-console-muted max-[1200px]:hidden">
                     {item.prefix}…
                   </span>
-                  <span
-                    className="overflow-hidden text-xs text-ellipsis whitespace-nowrap text-console-muted"
-                    title={permissions}
+                  <div
+                    className="flex min-w-0 items-center gap-1 overflow-hidden"
+                    title={labels.join("、")}
                   >
-                    {permissions}
-                  </span>
-                  <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
+                    {shown.length === 0 ? (
+                      <span className="text-[12px] text-console-muted">—</span>
+                    ) : (
+                      <>
+                        {shown.map((label, index) => (
+                          <span
+                            key={label}
+                            className={cn(
+                              "inline-flex h-6 shrink-0 items-center rounded-console-sm bg-[#f2f4f7] px-2 text-[12px] whitespace-nowrap text-console-muted dark:bg-white/[0.06]",
+                              index > 0 && "max-[1200px]:hidden",
+                            )}
+                          >
+                            {label}
+                          </span>
+                        ))}
+                        {rest > 0 ? (
+                          <span className="inline-flex h-6 shrink-0 items-center rounded-console-sm bg-[#f2f4f7] px-2 text-[12px] whitespace-nowrap text-console-muted max-[1200px]:hidden dark:bg-white/[0.06]">
+                            +{rest}
+                          </span>
+                        ) : null}
+                        {labels.length > 1 ? (
+                          <span className="hidden h-6 shrink-0 items-center rounded-console-sm bg-[#f2f4f7] px-2 text-[12px] whitespace-nowrap text-console-muted max-[1200px]:inline-flex dark:bg-white/[0.06]">
+                            +{labels.length - 1}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                  <span className="text-[12px] whitespace-nowrap text-console-muted max-[1200px]:hidden">
                     {formatTime(item.createdAt)}
                   </span>
-                  <span className="text-xs whitespace-nowrap text-console-muted max-[1100px]:hidden">
+                  <span className="text-[12px] whitespace-nowrap text-console-muted max-[1200px]:hidden">
                     {formatTime(item.lastUsedAt)}
                   </span>
-                  <div className="flex items-center justify-end gap-3">
+                  <div className="flex items-center justify-end gap-0.5">
                     <button
                       type="button"
-                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="cursor-pointer rounded-console-sm border-0 bg-transparent px-1.5 py-1 text-[13px] text-console-accent hover:bg-console-accent-muted disabled:cursor-not-allowed disabled:opacity-40"
                       disabled={copyingId === item.id}
                       onClick={() => void copyToken(item.id)}
                     >
@@ -240,14 +293,14 @@ export function TokensPage() {
                     </button>
                     <button
                       type="button"
-                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-accent hover:opacity-80"
+                      className="cursor-pointer rounded-console-sm border-0 bg-transparent px-1.5 py-1 text-[13px] text-console-accent hover:bg-console-accent-muted"
                       onClick={() => setEditing(item)}
                     >
                       编辑
                     </button>
                     <button
                       type="button"
-                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-console-danger hover:opacity-80"
+                      className="cursor-pointer rounded-console-sm border-0 bg-transparent px-1.5 py-1 text-[13px] text-console-danger hover:bg-[rgba(217,45,32,0.08)]"
                       onClick={() => setDeleting(item)}
                     >
                       删除
@@ -258,14 +311,16 @@ export function TokensPage() {
             })
           )}
         </div>
-      </section>
 
-      <ConsolePagination
-        current={current}
-        pageSize={PAGE_SIZE}
-        total={total}
-        onChange={setCurrent}
-      />
+        <div className="shrink-0 border-t border-console-line px-4 py-1.5">
+          <ConsolePagination
+            current={current}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onChange={setCurrent}
+          />
+        </div>
+      </section>
 
       {createOpen ? (
         <CreateTokenDialog

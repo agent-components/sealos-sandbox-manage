@@ -2,11 +2,12 @@ import type { BillingPrices } from "@/api/types";
 
 export const MAX_RETENTION_DAYS = 3650;
 
-export type SettingsSection = "cluster" | "logs";
+export type SettingsSection = "cluster" | "logs" | "clients";
 
 export const SECTIONS: { key: SettingsSection; label: string }[] = [
   { key: "cluster", label: "集群" },
   { key: "logs", label: "日志保留" },
+  { key: "clients", label: "应用" },
 ];
 
 export const PRICE_FIELDS: { key: keyof BillingPrices; label: string }[] = [

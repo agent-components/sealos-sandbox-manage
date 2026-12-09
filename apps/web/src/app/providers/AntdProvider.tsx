@@ -31,10 +31,12 @@ export function AntdProvider({ children }: { children: ReactNode }) {
     () => ({
       algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
       token: {
-        colorPrimary: "#0071e3",
-        borderRadius: 10,
+        colorPrimary: "#2563eb",
+        borderRadius: 8,
+        controlHeight: 40,
+        fontSize: 14,
         fontFamily:
-          '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif',
+          '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "PingFang SC", "Noto Sans SC", sans-serif',
       },
     }),
     [dark],

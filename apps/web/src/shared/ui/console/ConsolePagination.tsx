@@ -1,5 +1,4 @@
 import { cn } from "@/shared/lib/cn";
-import { consoleGhostButton } from "@/shared/ui/console/control";
 
 function buildPageItems(current: number, totalPages: number) {
   if (totalPages <= 5) {
@@ -17,10 +16,8 @@ function buildPageItems(current: number, totalPages: number) {
   return items;
 }
 
-const pageBtnClass = cn(
-  consoleGhostButton,
-  "size-11 min-h-11 px-0 font-console-mono text-xs text-console-muted",
-);
+const pageBtnClass =
+  "inline-flex size-9 cursor-pointer items-center justify-center rounded-console-sm border border-console-line bg-console-panel font-console-mono text-[12px] text-console-muted transition-colors hover:bg-[#f9fafb] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]";
 
 export function ConsolePagination({
   current,
@@ -37,9 +34,9 @@ export function ConsolePagination({
   const items = buildPageItems(current, totalPages);
 
   return (
-    <div className="grid min-h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4">
-      <div className="text-xs text-console-muted">共 {total} 条</div>
-      <div className="inline-flex items-center gap-1.5">
+    <div className="grid min-h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div className="text-[12px] text-console-muted">共 {total} 条</div>
+      <div className="inline-flex items-center gap-1">
         <button
           type="button"
           className={pageBtnClass}
@@ -53,7 +50,7 @@ export function ConsolePagination({
           item === "ellipsis" ? (
             <span
               key={`e-${index}`}
-              className="w-11 text-center font-console-mono text-xs text-console-muted"
+              className="w-9 text-center font-console-mono text-[12px] text-console-muted"
             >
               …
             </span>
@@ -64,7 +61,7 @@ export function ConsolePagination({
               className={cn(
                 pageBtnClass,
                 item === current &&
-                  "bg-console-accent-muted text-console-accent hover:bg-console-accent-muted",
+                  "border-transparent bg-console-accent-muted text-console-accent hover:bg-console-accent-muted",
               )}
               onClick={() => onChange(item)}
             >
@@ -82,7 +79,7 @@ export function ConsolePagination({
           ›
         </button>
       </div>
-      <div className="text-right text-xs text-console-muted">
+      <div className="text-right text-[12px] text-console-muted">
         每页 {pageSize} 条
       </div>
     </div>

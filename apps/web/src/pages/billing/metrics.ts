@@ -3,8 +3,8 @@ export const BILLING_METRICS: Array<{
   label: string;
   color: string;
 }> = [
-  { costKey: "cpuCost", label: "CPU", color: "#0e8f80" },
-  { costKey: "memoryCost", label: "内存", color: "#3d7a9a" },
-  { costKey: "storageCost", label: "存储", color: "#8aa0ae" },
-  { costKey: "portCost", label: "端口", color: "#c47b4a" },
+  { costKey: "cpuCost", label: "CPU", color: "#2563eb" },
+  { costKey: "memoryCost", label: "内存", color: "#60a5fa" },
+  { costKey: "storageCost", label: "存储", color: "#93c5fd" },
+  { costKey: "portCost", label: "端口", color: "#cbd5e1" },
 ];

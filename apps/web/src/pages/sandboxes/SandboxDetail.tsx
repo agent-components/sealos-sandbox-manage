@@ -121,7 +121,7 @@ export function SandboxDetail({
     <div className={sdcRoot}>
       <PageHeader onBack={onBack} />
 
-      <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] items-start gap-4 max-[960px]:grid-cols-1">
+      <div className="grid min-h-0 flex-1 grid-cols-[180px_minmax(0,1fr)] content-start items-start gap-4 max-[960px]:grid-cols-1">
         <SectionNav
           section={section}
           onSectionChange={setSection}

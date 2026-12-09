@@ -62,10 +62,15 @@ export function BillingPage() {
       aria-busy={loading}
     >
       <header className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-[720px]:flex-col max-[720px]:items-stretch">
-          <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
-            用量账单
-          </h1>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 max-[1100px]:flex-col max-[1100px]:items-stretch">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="m-0 text-[28px] font-semibold leading-8 tracking-[-0.03em] text-console-text">
+              用量账单
+            </h1>
+            <p className="m-0 text-[13px] leading-5 text-console-muted">
+              按统计区间查看各区域与沙箱的资源用量。
+            </p>
+          </div>
           <BillingRangeFilter range={range} onRangeChange={setRange} />
         </div>
       </header>

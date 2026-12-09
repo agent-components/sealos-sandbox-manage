@@ -10,7 +10,7 @@ export function PageHeader({
   return (
     <header className="flex items-start justify-between gap-6">
       <div className="flex min-w-0 flex-col gap-2.5">
-        <h1 className="m-0 text-[22px] font-semibold leading-[1.15] tracking-[-0.3px] text-console-text">
+        <h1 className="m-0 text-[24px] font-semibold leading-8 tracking-[-0.02em] text-console-text">
           沙箱详情
         </h1>
         {error ? (

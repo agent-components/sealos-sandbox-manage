@@ -18,7 +18,7 @@ export function BillingSandboxUsageTable({
       <div
         className={cn(
           billingTableGrid,
-          "h-11 bg-black/[0.02] text-xs text-console-muted dark:bg-white/[0.03]",
+          "h-10 bg-[#f9fafb] text-[12px] font-medium text-console-muted dark:bg-white/[0.03]",
           consoleHairline,
         )}
         role="row"

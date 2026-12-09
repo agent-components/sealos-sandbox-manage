@@ -15,7 +15,7 @@ const sdcBtn =
 export const sdcBtnGhost = cn(sdcBtn, consoleGhostButton);
 export const sdcBtnPrimary = cn(
   sdcBtn,
-  "border-0 bg-console-accent font-semibold text-console-on-accent hover:opacity-90",
+  "border-0 bg-console-accent font-semibold text-console-on-accent hover:bg-[#1d4ed8] dark:hover:bg-[#2f6feb]",
 );
 export const sdcBtnDanger = cn(
   sdcBtn,
@@ -40,18 +40,19 @@ export const consoleSwitch = (on: boolean) =>
     on && "bg-console-accent after:translate-x-5",
   );
 export const sdcTableHead = cn(
-  "grid h-11 items-center gap-3 px-3 text-[11px] text-console-muted",
+  "grid h-10 items-center gap-3 px-3 text-[12px] font-medium text-console-muted",
+  "bg-[#f9fafb] dark:bg-white/[0.03]",
   consoleHairline,
 );
 export const sdcTableRow = cn(
-  "grid min-h-[68px] items-center gap-3 px-3 py-2.5 text-[13px] text-console-text",
+  "grid min-h-[64px] items-center gap-3 px-3 py-2.5 text-[13px] text-console-text",
   consoleHairline,
 );
 export const sdcKv = "flex max-w-[964px] flex-col gap-4";
 export const sdcKvItem = "flex flex-col gap-2";
-export const sdcLabel = "text-[11px] text-console-muted";
+export const sdcLabel = "text-[12px] text-console-muted";
 export const sdcValue = "text-[13px] break-words text-console-text";
-export const sdcHint = "text-[11px] text-console-muted";
+export const sdcHint = "text-[12px] text-console-muted";
 export const sdcTableWrap = cn(
   consoleSurface,
   "flex flex-col overflow-hidden rounded-console-md",

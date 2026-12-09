@@ -45,15 +45,16 @@ function bannerMessage(error: string) {
 }
 
 const controlInputClass = cn(
-  "h-11 w-full rounded-console-sm border-0 bg-black/[0.04] py-0 pr-12 pl-11 text-[17px] leading-5 text-console-text outline-none",
-  "placeholder:text-console-muted",
-  "transition-[box-shadow,background-color] ",
+  "h-11 w-full rounded-console-sm border border-console-line bg-[#f8f9fb] py-0 pr-12 pl-11 text-[15px] leading-5 text-console-text outline-none",
+  "placeholder:text-console-placeholder",
+  "transition-[box-shadow,background-color,border-color] ",
   spring,
-  "focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
+  "hover:border-[#d0d5dd] hover:bg-white",
+  "focus:border-console-accent focus:bg-white focus:shadow-[var(--shadow-console-focus)]",
   "disabled:opacity-60",
-  "dark:bg-white/[0.07] dark:focus:bg-[#2c2c2e]",
-  "autofill:shadow-[inset_0_0_0_1000px_rgba(0,0,0,0.04)] autofill:[-webkit-text-fill-color:var(--color-console-text)]",
-  "dark:autofill:shadow-[inset_0_0_0_1000px_#2c2c2e]",
+  "dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.06] dark:focus:bg-[#1c1f26]",
+  "autofill:shadow-[inset_0_0_0_1000px_#f8f9fb] autofill:[-webkit-text-fill-color:var(--color-console-text)]",
+  "dark:autofill:shadow-[inset_0_0_0_1000px_#16181d]",
 );
 
 
@@ -279,7 +280,7 @@ export function LoginForm({
         type="submit"
         className={cn(
           "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-console-sm border-0",
-          "bg-console-accent text-[17px] leading-5 font-semibold text-console-on-accent",
+          "bg-console-accent text-[15px] leading-5 font-semibold text-console-on-accent",
           "transition-[transform,opacity]",
           spring,
           showBanner ? "mt-5" : "mt-6",
