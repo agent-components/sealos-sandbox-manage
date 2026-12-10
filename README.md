@@ -38,14 +38,13 @@ pnpm dev:web      # http://localhost:8080
 
 服务启动时创建管理员。账号已存在则不修改密码；两个变量都未设置则跳过。
 
-生产：
+生产镜像在容器内安装依赖。先组装产物与 lockfile：
 
 ```bash
-cd sealos-sandbox-manage
 pnpm build:dist
-node dist/server/main.js
-# 或在仓库根目录：bash entrypoint.sh production
 ```
+
+`dist/` 含编译结果和 `pnpm-lock.yaml`，不含 `node_modules`。镜像构建时执行 `pnpm install --prod --frozen-lockfile`。
 
 ## 控制台
 
